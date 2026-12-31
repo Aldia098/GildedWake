@@ -26,7 +26,7 @@ internal static class GoldSaucerRunSettingsUi
     public static void Draw(GoldSaucerArcadeMachine machine, string moduleBlurb)
     {
         SaucyTheme.DrawSection(TriadStrings.RunMode, null, () => DrawRunMode(machine, moduleBlurb));
-        SaucyTheme.DrawSection(PluginUI.UsingGuide ? "雇员探险" : "AutoRetainer", null, () => DrawAutoRetainerIntegration(machine));
+        SaucyTheme.DrawSection("雇员探险", null, () => DrawAutoRetainerIntegration(machine));
     }
 
     // Long descriptions should wrap above the input. Reserve the same space on
@@ -136,22 +136,13 @@ internal static class GoldSaucerRunSettingsUi
 
         if (AutoRetainerPause.IsHandling)
         {
-            SaucyTheme.TextDisabledWrapped(DependenciesStrings.WaitingForAutoRetainer);
+            SaucyTheme.TextDisabledWrapped("正在处理雇员探险…");
         }
         else if (RetainerBellTrip.IsActive)
         {
             SaucyTheme.TextDisabledWrapped(GamesStrings.VisitingASummoningBell);
         }
 
-        if (PluginUI.UsingGuide) return;
-
-        ImGui.Dummy(new(0, 4));
-        PluginDependenciesUi.Draw(
-            DependenciesStrings.OptionalPluginForRetainerVentureAutomation,
-            [
-                PluginDependenciesUi.AutoRetainerPlugin(DependenciesStrings.CollectsAndReassignsRetainerVenturesSaucyEnablesItAtTheBellA),
-                PluginDependenciesUi.MappingTheRealmPlugin(DependenciesStrings.WalksToTheNearestSummoningBellAndBack)
-            ]);
     }
 
     private static void ApplyMatchCount(

@@ -3,7 +3,8 @@
 [CmdletBinding()]
 param(
     [string]$DalamudHome = $env:DALAMUD_HOME,
-    [string]$OfflineSource
+    [string]$OfflineSource,
+    [string]$SqPack
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,11 +22,11 @@ $originalHome = $env:DALAMUD_HOME
 $env:DALAMUD_HOME = (Resolve-Path -LiteralPath $DalamudHome).Path
 Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
-    $buildFlags = @("-p:DalamudLibPath=$env:DALAMUD_HOME/", '-p:UseSharedCompilation=false')
+    $buildFlags = @('-m:1', "-p:DalamudLibPath=$env:DALAMUD_HOME/", '-p:UseSharedCompilation=false')
     $restoreFlags = @()
     if ($OfflineSource) { $restoreFlags = @('--source', $OfflineSource, '-p:NuGetAudit=false') }
     $project = 'GildedWake/GildedWake.csproj'
-    $tests = 'Arrival','ChocoboPlannerTests','ChocoboRaceDodgeTests','Leap','Rescue','Starry'
+    $tests = 'Arrival','ChocoboPlannerTests','ChocoboRaceDodgeTests','Leap','Rescue','Starry','Standalone'
     $tools = 'GuideFixtures','RescueMaps'
     $target = 'GildedWake/bin/Release'
     $artifacts = Join-Path $PWD 'artifacts'
@@ -55,7 +56,10 @@ try {
     $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "$target/GildedWake/latest.zip").Path)
     try {
         $files = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\','/') })
-        foreach ($file in @('GildedWake.dll','GildedWake.json','ECommons.dll','PunishLib.dll','NAudio.dll',
+        foreach ($file in @('GildedWake.dll','GildedWake.json','GildedWake.Navigation.dll','ZstdSharp.dll',
+               'licenses/MappingTheRealm-AGPL.md','licenses/Questionable-AGPL.md','licenses/BossMod-BSD-3-Clause.md',
+               'licenses/AutoRetainer-BSD-3-Clause.md','licenses/NAudio-MIT.md','licenses/ECommons-MIT.md',
+               'licenses/ZstdSharp-MIT.md','ECommons.dll','PunishLib.dll','NAudio.dll',
                'zh-Hans/GildedWake.resources.dll','licenses/LICENSE','licenses/LICENSE-FusionPixel.txt',
                'licenses/NOTICE.md','licenses/Saucy-BSD-3-Clause.md','licenses/THIRD-PARTY.md',
                'licenses/Genesis-LICENSE.txt','licenses/PunishLib-LICENCE.md','Games/Leap/NOTICE.md',
@@ -75,12 +79,19 @@ try {
     foreach ($name in $tests) {
         $parameters = @()
         if ($name -in 'Leap','Rescue') { $parameters = @($dll) }
+        if ($name -eq 'Standalone') {
+            $parameters = @((Resolve-Path "$target/GildedWake/latest.zip").Path, $env:DALAMUD_HOME)
+            if ($SqPack) { $parameters += (Resolve-Path -LiteralPath $SqPack).Path }
+        }
         if ($name -eq 'Starry') {
             $parameters = @((Join-Path $artifacts 'native'), (Resolve-Path 'preview/src/fixtures.json').Path)
         }
         Invoke-DotNetStep run --project "tests/$name/$name.csproj" -c Release --no-build -- @parameters
     }
-    Write-Host 'All six offline suites passed.'
+    if ($SqPack) {
+        Invoke-DotNetStep run --project tests/GuideFixtures/GuideFixtures.csproj -c Release --no-build -- $SqPack --verify-package "$target/GildedWake/latest.zip"
+    }
+    Write-Host "All $($tests.Count) offline suites passed."
 } finally {
     $env:DALAMUD_HOME = $originalHome
     Pop-Location

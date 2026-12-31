@@ -37,7 +37,7 @@ internal static unsafe class TriadCupPrize
             return;
         }
 
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
             Svc.Chat.PrintError(ChatStrings.InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy);
             return;

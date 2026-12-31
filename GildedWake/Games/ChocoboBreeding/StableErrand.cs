@@ -807,9 +807,9 @@ internal static unsafe class StableErrand
         }
 
         Status = travelling;
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
-            Fail("MappingTheRealm is missing");
+            Fail("内置寻路暂不可用。");
             return;
         }
 

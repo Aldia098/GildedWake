@@ -216,12 +216,14 @@ public unsafe partial class PluginUI
         int palette = Math.Clamp(C.GuidePalette, 0, 2);
         var pins = C.StarryPinned ??= [];
         bool wasMenu = _stars.Library;
-        bool active = _banner.ModuleStatus != ModuleDisplayNames.Idle || BreedingTile.Switch!.IsOn()
+        bool active = ParkQuest.IsRunning || RetainerBellTrip.IsActive || _banner.ModuleStatus != ModuleDisplayNames.Idle || BreedingTile.Switch!.IsOn()
             || Pages.Any(ActualRun);
         view.Header(_banner.Mgp, _banner.SessionDelta, !_stars.Library && _selectedNav == NavItem.Home, active);
         if (_stars.CloseWindow) { IsOpen = false; return; }
         if (_stars.Minimized) CaptureRibbonAnchor();
         DrawMapProgress();
+        if (ParkQuest.IsRunning) ImGui.TextWrapped($"任务引导　{ParkQuest.Status}");
+        if (AutoRetainerPause.WaitingForPlayer) ImGui.TextWrapped("请手动处理雇员窗口，退出传唤铃后继续。");
         using (var body = ImRaii.Child(_stars.Library ? "###StarLibrary" : $"###StarBody{_selectedNav}", Vector2.Zero, false))
         {
             if (body)

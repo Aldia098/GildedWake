@@ -93,7 +93,7 @@ internal static partial class ArrivalSession
         if (key == null) character = 0;
     }
 
-    private static bool OtherRun => GoldSaucerGateRunner.IsRunning || RetainerBellTrip.IsActive ||
+    private static bool OtherRun => ParkQuest.IsRunning || GoldSaucerGateRunner.IsRunning || RetainerBellTrip.IsActive ||
         AutoRetainerPause.IsBlocking || ChocoboRacing.ChocoboRacingSession.IsEnabled ||
         ChocoboBreeding.BreedingRun.IsRunning || ChocoboBreeding.StableErrand.IsRunning ||
         TriadRunSession.ModuleEnabled || TriadCardTour.IsRunning || TriadBattlehallCup.IsRunning ||

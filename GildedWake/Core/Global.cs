@@ -1,3 +1,4 @@
+global using Saucy.Quests;
 global using Dalamud.Interface.Utility;
 global using Dalamud.Plugin.Services;
 global using ECommons.DalamudServices;

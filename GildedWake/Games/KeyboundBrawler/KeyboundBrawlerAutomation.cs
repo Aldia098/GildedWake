@@ -612,9 +612,9 @@ internal static unsafe class KeyboundBrawlerAutomation
 
         if (!ObjectHelper.IsInInteractRange(npc))
         {
-            if (!MappingTheRealm.IsInstalled)
+            if (!MappingTheRealm.Available)
             {
-                BrawlerStatus = "Move closer to entry NPC (MappingTheRealm unavailable)";
+                BrawlerStatus = "内置寻路暂不可用，请靠近报名 NPC。";
                 return;
             }
 

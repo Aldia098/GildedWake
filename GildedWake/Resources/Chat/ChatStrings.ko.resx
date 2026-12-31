@@ -45,10 +45,10 @@
     <value>[GildedWake] {0}에 도착했습니다. 트리플 트라이어드를 시작합니다...</value>
   </data>
   <data name="AutoRetainerFinishedResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] AutoRetainer 작업이 끝나 자동화를 재개합니다.</value>
+    <value>[GildedWake] Retainers finished. Resuming.</value>
   </data>
   <data name="AutoRetainerPauseTimedOutResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] AutoRetainer 일시 정지 시간이 초과되어 자동화를 재개합니다.</value>
+    <value>[GildedWake] Retainer check timed out. Please check the bell.</value>
   </data>
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[GildedWake] 초코보 레이스를 {0}회 마쳤습니다. 끕니다.</value>
@@ -102,13 +102,13 @@
     <value>[GildedWake] GATE 자동 진행을 중지했습니다. 현재 라운드가 끝난 후 종료합니다.</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] GildedWake에서 NPC에게 이동하려면 MappingTheRealm을 설치하거나 업데이트하세요.</value>
+    <value>[GildedWake] 자동 이동을 이용할 수 없습니다. 직접 접근해 주세요.</value>
   </data>
   <data name="KeyboundBrawlerPlayedXMatchesAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] Keybound Brawler {0}회 완료. 자동 참가를 끕니다.</value>
   </data>
   <data name="MappingTheRealmIsBusyTryAgainInAMoment" xml:space="preserve">
-    <value>[GildedWake] MappingTheRealm이 사용 중입니다. 잠시 후 다시 시도하세요.</value>
+    <value>[GildedWake] 이동 중입니다. 잠시 후 다시 시도해 주세요.</value>
   </data>
   <data name="MGCCapReachedKeyboundBrawlerAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] MGC 한도에 도달했습니다. Keybound Brawler 자동 참가를 끕니다.</value>
@@ -190,7 +190,7 @@ GildedWake가 경로를 찾을 수 없습니다. 임무 찾기로 입장하세�
     <value>[GildedWake] {0} GATE를 건너뜁니다: {1}</value>
   </data>
   <data name="GateSkipBossModNotLoaded" xml:space="preserve">
-    <value>Boss Mod가 로드되지 않았습니다. 다른 플러그인에서 언로드했을 수 있습니다.</value>
+    <value>Automatic movement is unavailable for this GATE.</value>
   </data>
   <data name="GateSkipAutoMovementOff" xml:space="preserve">
     <value>해당 페이지에서 자동 이동이 꺼져 있습니다.</value>
@@ -202,7 +202,7 @@ GildedWake가 경로를 찾을 수 없습니다. 임무 찾기로 입장하세�
     <value>[GildedWake] 집사 준비 완료: 이번 라운드가 끝나면 가장 가까운 호출벨로 이동합니다.</value>
   </data>
   <data name="TravelNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] 이동하려면 MappingTheRealm이 필요합니다.</value>
+    <value>[GildedWake] 자동 이동을 이용할 수 없습니다. 직접 접근해 주세요.</value>
   </data>
   <data name="TravellingToTheCactpotCashier" xml:space="preserve">
     <value>[GildedWake] 당첨복권 교환원에게 이동합니다.</value>
@@ -247,7 +247,7 @@ GildedWake가 경로를 찾을 수 없습니다. 임무 찾기로 입장하세�
     <value>[GildedWake] 오픈 토너먼트 종료: {0}위, {1}점.</value>
   </data>
   <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] GATE 자동 순회에는 MappingTheRealm이 필요합니다.</value>
+    <value>[GildedWake] 자동 이동을 쓸 수 없어 순회를 시작할 수 없습니다.</value>
   </data>
   <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
     <value>[GildedWake] 지금은 {0}을(를) 할 수 없습니다. 다른 게임을 하고 {1}분 뒤에 다시 시도합니다.</value>

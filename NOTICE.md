@@ -16,13 +16,20 @@ Aldia098 维护的非官方开发预览。用于 FF14 金碟游乐场。项目�
 | [Kagekazu / Genesis](https://github.com/Kagekazu/Genesis/tree/30458f45c055a47d691cc00323cd0b94cbff6ee7) | 界面主题和控件。保留[许可](Genesis/LICENSE)，调整了 SaucyLook。 |
 | [OhKannaDuh / Ocelot](https://github.com/OhKannaDuh/Ocelot) 和 [PunishXIV / WrathCombo](https://github.com/PunishXIV/WrathCombo) | Genesis 引用的控件与缓动，见[上游署名](Genesis/THIRD-PARTY.md)。 |
 | [PunishXIV / PunishLib](https://github.com/PunishXIV/PunishLib/tree/96c0cefa8ebf948b3d3d71d85994c61dc8430b5c) | 随源码附带的公共组件，保留[许可](PunishLib/LICENCE.md)。 |
-| [NightmareXIV / ECommons](https://github.com/NightmareXIV/ECommons) 和 [naudio / NAudio](https://github.com/naudio/NAudio) | 通过 NuGet 引入的公共服务和音频播放库，版本见工程及锁文件。 |
+| [NightmareXIV / ECommons](https://github.com/NightmareXIV/ECommons) 和 [naudio / NAudio](https://github.com/naudio/NAudio) | 随包提供公共服务和音频播放库。保留 [ECommons 许可](licenses/ECommons-MIT.md) 和 [NAudio 许可](licenses/NAudio-MIT.md)。 |
+| [oleg-st / ZstdSharp](https://github.com/oleg-st/ZstdSharp/tree/0ee6121aaa173b42e68d3c6c8816a68e910e0557) | 地图缓存压缩，ZstdSharp.Port 0.8.7，见 [MIT 许可](licenses/ZstdSharp-MIT.md)。 |
 | [TakWolf / Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) | 字体按界面用字制作子集，调整基线和少量符号映射后改名 Guide12。保留 [SIL OFL 1.1](GildedWake/Art/Pixel/LICENSE-FusionPixel.txt)。 |
 | [goatcorp / Dalamud](https://github.com/goatcorp/Dalamud) | 插件宿主和开发接口。仓库不包含游戏客户端或宿主二进制。 |
 
-## 联动项目
+## 内置功能和参考项目
 
-[PunishXIV / MappingTheRealm](https://github.com/PunishXIV/MappingTheRealm)、[awgil / ffxiv_bossmod](https://github.com/awgil/ffxiv_bossmod)、[PunishXIV / AutoRetainer](https://github.com/PunishXIV/AutoRetainer)、[PunishXIV / Questionable](https://github.com/PunishXIV/Questionable)、[PunishXIV / YesAlready](https://github.com/PunishXIV/YesAlready) 提供可选的外部接口。仓库内包含调用这些接口的适配代码，未打包上述插件本身。
+- [PunishXIV / MappingTheRealm](https://github.com/PunishXIV/MappingTheRealm/tree/7c5dd95e59cf1b16abc9e6d158a03ef015d8f2ad2f2ac47e71bd58aa114cefdd) 的地形、导航及跨区数据放在 Wayfinding。源项目最初来自 [awgil / ffxiv_navmesh](https://github.com/awgil/ffxiv_navmesh)。保留 [AGPL-3.0](licenses/MappingTheRealm-AGPL.md)。本项目去除独立插件入口、菜单和公开调用通道，增加进程内路线调用、独立缓存、按需启停和国服接口适配。
+- [awgil / ffxiv_bossmod](https://github.com/awgil/ffxiv_bossmod) 的快刀斩魔模块为舞台范围、竹子动作与攻击几何提供参考。保留 [BSD 3-Clause](licenses/BossMod-BSD-3-Clause.md)。本项目自行计算安全落点和转移路径，手动输入后交还控制。
+- [PunishXIV / AutoRetainer](https://github.com/PunishXIV/AutoRetainer/tree/a1665775f607b886a282d39df9b8663f0e508b4b) 的传唤铃与雇员菜单交互提供参考，保留 [BSD 3-Clause](licenses/AutoRetainer-BSD-3-Clause.md)。这里只处理当前角色已完成的同一项探险，独立核对身份、到期时间、背包和费用。
+- [PunishXIV / Questionable](https://github.com/PunishXIV/Questionable/tree/25aa0505efe96a238e3712a6c4bb3a3b84c9f305) 提供任务路线与对话表结构，保留 [AGPL-3.0](licenses/Questionable-AGPL.md)。[转换工具](tools/quest-routes.py) 选取国服幻卡与配种解锁所需路线，保留原始作者与源文件名，补充三个国服条目。执行器位于 GildedWake/Quests，仅处理当前指定任务。
+- [PunishXIV / YesAlready](https://github.com/PunishXIV/YesAlready) 和 [NightmareXIV / TextAdvance](https://github.com/NightmareXIV/TextAdvance) 仅涉及已有插件的对话互斥。未安装时不会请求它们执行任何操作。
+
+以上变更随 0.1.0.1 实测版提供。插件仅在宿主中加载一个入口，不提供上述项目的通用功能或独立设置窗口。
 
 ## 许可与边界
 

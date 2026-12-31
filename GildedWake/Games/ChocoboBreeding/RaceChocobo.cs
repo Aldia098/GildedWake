@@ -161,7 +161,7 @@ internal static unsafe class RaceChocobo
 
     public static bool CanCover => QuestManager.IsQuestComplete(CoveringQuest);
 
-    public static bool TryStartCoveringQuest() => QuestionableTriad.TryStartSingleQuest(CoveringQuest);
+    public static bool TryStartCoveringQuest() => ParkQuest.Start(CoveringQuest);
 
     public static string Describe(BreedingStep step) => step.Kind switch
     {

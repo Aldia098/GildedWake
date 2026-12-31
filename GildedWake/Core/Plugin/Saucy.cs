@@ -60,6 +60,7 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
             HelpMessage = string.Join(
                 '\n',
                 CoreStrings.OpensTheSaucyMenu,
+                "/gwake status → 查看内置寻路、雇员和任务状态",
                 CoreStrings.SaucyStopStopAllNavigationAndAutomation,
                 CoreStrings.SaucyTtGoEnableTripleTriadAutomation,
                 CoreStrings.SaucyTtStopStopTripleTriadAutomation,
@@ -188,7 +189,6 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
 
         _triadCollectionHost = new(pluginInterface);
 
-        SubscriptionManager.Subscribe();
         Svc.Framework.Update += RunBot;
 #if DEBUG
         TriadTournamentLogger.Enable();
@@ -224,13 +224,10 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
             PrepareTriadSessionForPluginUnload();
             _triadCollectionHost?.Dispose();
             YesAlready.ResumeIfPausedBySaucy();
-            if (travelCommandRoute is { IsCompleted: false })
-            {
-                MappingTheRealm.Stop();
-            }
-
-            SubscriptionManager.DisposeAll();
+            RetainerBellTrip.Stop();
+            ParkQuest.Stop();
             TriadMapNavigation.CancelActiveNavigation();
+            MappingTheRealm.Shutdown();
             _triadCollectionHost = null;
             lock (_lockObj) { DisposeAudio(); }
             ModuleManager.Dispose();
@@ -286,6 +283,7 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
 
     internal static void StopEverything()
     {
+        ParkQuest.Stop();
         ArrivalSession.DisarmAll();
         RescueSession.Stop();
         LeapSession.Stop();
@@ -299,10 +297,7 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         ChocoboBreeding.StableErrand.Stop();
         RetainerBellTrip.Stop();
         JumboCactpot.JumboCactpotBrokerPath.CancelCashierTalk();
-        if (travelCommandRoute is { IsCompleted: false })
-        {
-            MappingTheRealm.Stop();
-        }
+        MappingTheRealm.Stop();
 
         TriadRunSession.StopAllAutomation(announce: false);
         SwitchOffArcadeMachines();
@@ -328,6 +323,14 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
             return;
         }
 
+        if (args.Length == 1 && args[0].Equals("status", StringComparison.OrdinalIgnoreCase))
+        {
+            var bell = AutoRetainerPause.WaitingForPlayer ? "等待手动处理" :
+                AutoRetainerPause.IsHandling ? "续派中" : RetainerBellTrip.IsActive ? "往返途中" : "待命";
+            Svc.Chat.Print($"金碟夜航 {typeof(Saucy).Assembly.GetName().Version}　寻路 {MappingTheRealm.Status}　雇员 {bell}　任务 {ParkQuest.Status}");
+            return;
+        }
+
         if (args.Length >= 1 && args[0].Equals("d", StringComparison.OrdinalIgnoreCase))
         {
             _pluginUi.ToggleDebug();
@@ -342,7 +345,7 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         if (args.Length >= 2 && args[1].Equals("go", StringComparison.OrdinalIgnoreCase) &&
             (args[0].Equals("jumbo", StringComparison.OrdinalIgnoreCase) || args[0].Equals("brawler", StringComparison.OrdinalIgnoreCase)))
         {
-            if (!MappingTheRealm.IsInstalled)
+            if (!MappingTheRealm.Available)
             {
                 Svc.Chat.PrintError(ChatStrings.TravelNeedsMappingTheRealm);
                 return;

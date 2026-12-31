@@ -45,10 +45,10 @@
     <value>[GildedWake] {0}に到着しました。トリプルトライアドを開始します...</value>
   </data>
   <data name="AutoRetainerFinishedResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] AutoRetainerが完了しました。自動化を再開します。</value>
+    <value>[GildedWake] Retainers finished. Resuming.</value>
   </data>
   <data name="AutoRetainerPauseTimedOutResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] AutoRetainerの一時停止がタイムアウトしました。自動化を再開します。</value>
+    <value>[GildedWake] Retainer check timed out. Please check the bell.</value>
   </data>
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[GildedWake] チョコボレースを{0}回終えました。オフにします。</value>
@@ -102,13 +102,13 @@
     <value>[GildedWake] GATEランナーを停止しました。現在のラウンドを完了してから停止します。</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] GildedWakeからNPCへ移動するには、MappingTheRealmをインストールまたは更新してください。</value>
+    <value>[GildedWake] 自動移動を利用できません。手動で近づいてください。</value>
   </data>
   <data name="KeyboundBrawlerPlayedXMatchesAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] キーバウンド・ブロウラーを{0}戦プレイしました。自動申請を無効にしました。</value>
   </data>
   <data name="MappingTheRealmIsBusyTryAgainInAMoment" xml:space="preserve">
-    <value>[GildedWake] MappingTheRealmは処理中です。少し待ってから再試行してください。</value>
+    <value>[GildedWake] 移動中です。しばらくしてからお試しください。</value>
   </data>
   <data name="MGCCapReachedKeyboundBrawlerAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] MGCの上限に達しました。キーバウンド・ブロウラーの自動申請を無効にしました。</value>
@@ -190,7 +190,7 @@
     <value>[GildedWake] {0}GATEをスキップします: {1}</value>
   </data>
   <data name="GateSkipBossModNotLoaded" xml:space="preserve">
-    <value>Boss Modが読み込まれていません。他のプラグインがアンロードした可能性があります。</value>
+    <value>Automatic movement is unavailable for this GATE.</value>
   </data>
   <data name="GateSkipAutoMovementOff" xml:space="preserve">
     <value>このページで自動移動がオフになっています。</value>
@@ -202,7 +202,7 @@
     <value>[GildedWake] リテイナーの準備ができました。このラウンドの後、最寄りの呼び鈴へ向かいます。</value>
   </data>
   <data name="TravelNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] 移動にはMappingTheRealmが必要です。</value>
+    <value>[GildedWake] 自動移動を利用できません。手動で近づいてください。</value>
   </data>
   <data name="TravellingToTheCactpotCashier" xml:space="preserve">
     <value>[GildedWake] 当選くじ交換窓口へ移動します。</value>
@@ -247,7 +247,7 @@
     <value>[GildedWake] オフィシャルトーナメント終了：{0}位、勝ち点{1}。</value>
   </data>
   <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] G.A.T.E.の自動巡回にはMappingTheRealmが必要です。</value>
+    <value>[GildedWake] 自動移動が使えないため、GATE巡回を開始できません。</value>
   </data>
   <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
     <value>[GildedWake] {0}は現在プレイできません。他のゲームに移り、{1}分後に再試行します。</value>

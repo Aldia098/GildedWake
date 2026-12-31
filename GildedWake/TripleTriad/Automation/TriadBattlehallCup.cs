@@ -108,7 +108,7 @@ internal static unsafe partial class TriadBattlehallCup
             return;
         }
 
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
             Svc.Chat.PrintError(ChatStrings.InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy);
             return;

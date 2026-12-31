@@ -42,7 +42,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ActivatesTheVBMAIPresetSoBossModSSliceIsRightModuleCanPathYo" xml:space="preserve">
-    <value>啟用 VBM AI 預設，讓 Boss Mod 的快刀斬魔模組引導你避開危險區域。</value>
+    <value>Avoid falling bamboo and charges. Manual movement returns control to you.</value>
   </data>
   <data name="AlsoPlayASound" xml:space="preserve">
     <value>同時播放音效</value>
@@ -51,7 +51,7 @@
     <value>小遊戲計時高於此值時一律加倍下注。剩餘時間不足以再玩一輪時領取獎勵。</value>
   </data>
   <data name="AutomaticMovementBossModVBMAI" xml:space="preserve">
-    <value>自動移動（Boss Mod VBM AI）</value>
+    <value>Avoid hazards automatically</value>
   </data>
   <data name="AutomaticMovement" xml:space="preserve">
     <value>自動移動</value>
@@ -93,7 +93,7 @@
     <value>只計勝場</value>
   </data>
   <data name="CyclesThroughEnabledGATEsAirForceOneSliceIsRightAndAnyWayThe" xml:space="preserve">
-    <value>輪流參加已啟用的 GATE：空軍裝甲駕駛員、快刀斬魔、噴風中的幸存者。需要 MappingTheRealm。快刀斬魔也需要 Boss Mod 和自動移動；噴風中的幸存者需要自動移動。</value>
+    <value>依時刻表參加巡迴中勾選的機遇任務。</value>
   </data>
   <data name="Daily33Scratcher" xml:space="preserve">
     <value>每日 3×3 刮刮樂</value>
@@ -168,7 +168,7 @@
     <value>偵測到手動輸入，控制已暫停（{0:F1} 秒）</value>
   </data>
   <data name="MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional" xml:space="preserve">
-    <value>必須安裝 MappingTheRealm。Boss Mod 為選用，可在快刀斬魔中協助閃避。AutoRetainer 為選用，用於前往傳喚鈴。</value>
+    <value>The tour uses built-in navigation. Bell visits are optional.</value>
   </data>
   <data name="MaximumTypingTimePerCharacterMs" xml:space="preserve">
     <value>每個字元的最長輸入時間（毫秒）</value>
@@ -258,7 +258,7 @@
     <value>偏好賽道線</value>
   </data>
   <data name="ProvidesTheSliceIsRightBossModuleHazardZonesAndTheVBMAIPrese" xml:space="preserve">
-    <value>提供快刀斬魔的 Boss 模組（危險區域）及 GildedWake 在 GATE 期間啟用的 VBM AI 預設。請在 Boss Mod 設定中保持金碟遊樂場的快刀斬魔模組啟用。</value>
+    <value>Show the danger zones and move to safety when enabled.</value>
   </data>
   <data name="PunchTheCactuar" xml:space="preserve">
     <value>痛擊仙人掌</value>
@@ -438,10 +438,10 @@
     <value>正在前往傳喚鈴</value>
   </data>
   <data name="VisitASummoningBellBetweenGATEsWhenRetainersAreReady" xml:space="preserve">
-    <value>雇員就緒時在機遇任務之間前往傳喚鈴</value>
+    <value>空檔收取並續派原探險（消耗探險幣）</value>
   </data>
   <data name="BellTripHelp" xml:space="preserve">
-    <value>僅在下一場機遇任務至少還有 10 分鐘時進行。先打完目前這一局，前往最近的城市傳喚鈴，然後帶你回到金碟遊樂場。</value>
+    <value>距離下一場至少 10 分鐘時才去傳喚鈴。只續派已完成的原探險，結束後繼續巡迴。請預留探險幣和至少兩格背包空間。</value>
   </data>
   <data name="Pacing" xml:space="preserve">
     <value>節奏</value>
@@ -645,10 +645,10 @@
     <value>繁殖需要完成陸行鳥廣場的陸行鳥管理人的任務「{0}」。任意一隻競賽陸行鳥達到等級 40 後即可接取。</value>
   </data>
   <data name="LetQuestionableDoTheQuest" xml:space="preserve">
-    <value>讓 Questionable 完成任務</value>
+    <value>Start quest guidance</value>
   </data>
   <data name="QuestionableIsDoingTheQuest" xml:space="preserve">
-    <value>Questionable 正在完成繁殖所需的任務</value>
+    <value>Guiding the breeding unlock quest</value>
   </data>
   <data name="JoinOpenTournaments" xml:space="preserve">
     <value>參加九宮幻卡公開賽</value>
@@ -1083,7 +1083,7 @@
     <value>請先登記一隻參賽鳥。</value>
   </data>
   <data name="GoalNav" xml:space="preserve">
-    <value>自動跑腿需要啟用 MappingTheRealm。</value>
+    <value>內建尋路暫不可用，請手動靠近。</value>
   </data>
   <data name="GoalInvalid" xml:space="preserve">
     <value>此羽色不在賽鳥色表內，請重新選擇。</value>

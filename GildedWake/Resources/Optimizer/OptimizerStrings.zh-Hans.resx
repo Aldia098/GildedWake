@@ -132,7 +132,7 @@
     <value>[GildedWake] 正在使用配置槽位 {1} 中 {0} 的现有优化卡组。</value>
   </data>
   <data name="WaitingForMappingTheRealmBeforeBuildingDeck" xml:space="preserve">
-    <value>[GildedWake] 寻路就绪后继续构建卡组…</value>
+    <value>寻路就绪后继续构建卡组。</value>
   </data>
   <data name="WaitingForZoneRouteBeforeBuildingDeck" xml:space="preserve">
     <value>[GildedWake] 正在等待跨区路线后再构建卡组…</value>

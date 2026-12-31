@@ -204,7 +204,7 @@
     <value>陆行鸟繁殖</value>
   </data>
   <data name="PreparingTheZoneMapX" xml:space="preserve">
-    <value>正在准备区域地图　{0}%</value>
+    <value>正在准备当前区域的地图　{0}%</value>
   </data>
   <data name="ThemeTooltip" xml:space="preserve">
     <value>{0} 主题</value>
@@ -231,7 +231,7 @@
     <value>不支持</value>
   </data>
   <data name="NeedsBossMod" xml:space="preserve">
-    <value>自动避让不可用</value>
+    <value>自动避让</value>
   </data>
   <data name="Minigames" xml:space="preserve">
     <value>小游戏</value>

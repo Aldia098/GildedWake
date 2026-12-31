@@ -171,13 +171,13 @@
     <value>对局进行中…</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToThisNPC" xml:space="preserve">
-    <value>暂时无法自动前往，请自行靠近该角色。</value>
+    <value>内置寻路暂不可用，请手动靠近。</value>
   </data>
   <data name="InstallQuestionableQstToStartQuestsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] 自动接取任务暂不可用，请手动接取。</value>
+    <value>任务引导暂不可用。</value>
   </data>
   <data name="InstallQuestionableQstToStartThisQuest" xml:space="preserve">
-    <value>请手动接取此任务。</value>
+    <value>任务引导暂不可用。</value>
   </data>
   <data name="LastBuildTimedOutStillGeneratingNew" xml:space="preserve">
     <value>上次构建已超时 · 仍在生成新卡组…</value>
@@ -270,7 +270,7 @@
     <value>附近没有九宫幻卡 NPC（{0}）。请靠近想要对战的 NPC。</value>
   </data>
   <data name="NotSupportedInQuestionableYet" xml:space="preserve">
-    <value>此任务暂不支持自动执行。</value>
+    <value>暂无内置任务路线。</value>
   </data>
   <data name="NoUsableDecks" xml:space="preserve">
     <value>没有可用的卡组</value>
@@ -330,13 +330,13 @@
     <value>越高构建卡组越快，但占用更多 CPU。游戏卡顿时请调低。</value>
   </data>
   <data name="PausedQuestionableIsRunning" xml:space="preserve">
-    <value>已暂停，正在执行任务</value>
+    <value>任务引导期间已暂停</value>
   </data>
   <data name="PausesBackgroundDeckBuildsWhileQuestionableQstIsQuestingMatc" xml:space="preserve">
     <value>只暂停后台卡组构建。向 NPC 挑战时仍会构建卡组。</value>
   </data>
   <data name="PauseWhileQuestionableIsRunning" xml:space="preserve">
-    <value>自动执行任务时暂停优化</value>
+    <value>任务引导期间暂停优化</value>
   </data>
   <data name="PicksADeckAtDeckSelectDefaultHighestOpeningWinAmongYourProfi" xml:space="preserve">
     <value>选择卡组时，挑选预计胜率最高的配置卡组。如果没有满 5 张的卡组，则使用游戏的推荐卡组。</value>
@@ -348,7 +348,7 @@
     <value>可能的卡组数：{0}</value>
   </data>
   <data name="PrerequisitesNotMetYetCheckQuestionableQst" xml:space="preserve">
-    <value>请先完成前置任务。</value>
+    <value>请检查任务接取条件。</value>
   </data>
   <data name="ProfileDeckInSlotXStillGeneratingNew" xml:space="preserve">
     <value>配置槽位 {0} 中已有卡组 · 仍在生成新卡组…</value>
@@ -363,10 +363,10 @@
     <value>任务已接受。</value>
   </data>
   <data name="QuestionableCouldNotStartX" xml:space="preserve">
-    <value>[GildedWake] 无法自动接取“{0}”。</value>
+    <value>未能开始引导《{0}》。</value>
   </data>
   <data name="QuestUnavailableInQuestionable" xml:space="preserve">
-    <value>该任务暂时无法自动执行。</value>
+    <value>此任务没有内置路线。</value>
   </data>
   <data name="QuestX" xml:space="preserve">
     <value>任务 #{0}</value>
@@ -396,7 +396,7 @@
     <value>选择卡组</value>
   </data>
   <data name="SentXToQuestionable" xml:space="preserve">
-    <value>[GildedWake] 已请求自动执行“{0}”。</value>
+    <value>正在引导《{0}》。</value>
   </data>
   <data name="ShowDeckAutomationMessagesInChat" xml:space="preserve">
     <value>在聊天栏显示卡组自动化消息</value>
@@ -426,7 +426,7 @@
     <value>从 GildedWake 的卡牌和 NPC 搜索中启动九宫幻卡解锁任务。</value>
   </data>
   <data name="StartXWithQuestionable" xml:space="preserve">
-    <value>自动执行“{0}”</value>
+    <value>引导完成《{0}》</value>
   </data>
   <data name="StopAfterFirstCardDrop" xml:space="preserve">
     <value>首次掉落卡牌后停止</value>

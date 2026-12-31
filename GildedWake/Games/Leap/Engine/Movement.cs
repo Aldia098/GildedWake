@@ -100,6 +100,7 @@ public sealed unsafe class Movement : IDisposable
         {
             // 传统模式：输入相对于镜头。
             var camera = CameraManager.Instance()->GetActiveCamera();
+            if (camera == null) return;
             var relative = angle - (camera->DirH + MathF.PI);
             *left = MathF.Sin(relative);
             *forward = MathF.Cos(relative);

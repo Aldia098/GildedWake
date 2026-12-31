@@ -102,16 +102,16 @@
     <value>休憩する</value>
   </data>
   <data name="WaitingForAutoRetainer" xml:space="preserve">
-    <value>AutoRetainerを待機中…</value>
+    <value>Handling retainers…</value>
   </data>
   <data name="XRepositoryIsAlreadyAdded" xml:space="preserve">
     <value>[GildedWake] {0} のリポジトリはすでに追加されています。</value>
   </data>
   <data name="VisitASummoningBellWhenRetainersAreReady" xml:space="preserve">
-    <value>リテイナーの準備ができたら呼び鈴へ立ち寄る</value>
+    <value>プレイの合間に完了した依頼を再依頼する</value>
   </data>
   <data name="BellTripArcadeHelp" xml:space="preserve">
-    <value>ラウンドの合間に、近くの呼び鈴を使うか最寄りの街の呼び鈴へ移動し、この機械へ戻って続けます。</value>
+    <value>終了後、呼び鈴で同じ依頼を再依頼してから戻ります。ベンチャースクリップを消費します。</value>
   </data>
   <data name="WalksToTheNearestSummoningBellAndBack" xml:space="preserve">
     <value>最寄りの呼び鈴まで移動して戻ります。</value>

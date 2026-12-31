@@ -1,5 +1,5 @@
 // 金碟夜航. The transparent mark uses a 48 px master. The launcher has its own 64 px night tile.
-const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.0',owner:'Aldia098'};
+const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.1',owner:'Aldia098'};
 function wakeArt(framed=false){
  const {c,g,b,l,p,o,star,path,cut}=inkGrid(framed?64:48,framed?64:48);
  const ink='#100e25',plum='#472648',umber='#924237',bronze='#d47938',amber='#ffb54c',
@@ -67,9 +67,11 @@ const wakeCredits=[
  ['naudio','NAudio','提示音播放'],
  ['PunishXIV','WrathCombo','Genesis 中的缓动效果'],
  ['TakWolf','fusion-pixel-font','像素字体'],
- ['PunishXIV','MappingTheRealm','寻路联动'],
- ['awgil','ffxiv_bossmod','Boss Mod · 机遇走位联动'],
- ['PunishXIV','AutoRetainer','雇员探险联动'],
- ['PunishXIV','Questionable','任务联动'],
- ['PunishXIV','YesAlready','确认对话联动']
+ ['PunishXIV','MappingTheRealm','内置寻路与跨区路线'],
+ ['awgil','ffxiv_navmesh','寻路组件的早期基础'],
+ ['oleg-st','ZstdSharp','地图缓存压缩'],
+ ['awgil','ffxiv_bossmod','快刀斩魔 · 危险范围参考'],
+ ['PunishXIV','AutoRetainer','雇员探险 · 传唤铃交互参考'],
+ ['PunishXIV','Questionable','幻卡与配种 · 任务路线'],
+ ['PunishXIV','YesAlready','确认框冲突处理']
 ];

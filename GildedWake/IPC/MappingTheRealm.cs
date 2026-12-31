@@ -1,6 +1,7 @@
-using ECommons.EzIpcManager;
+extern alias Wayfinding;
+using Nav = Wayfinding::MappingTheRealm.Navigation;
+using Travel = Wayfinding::MappingTheRealm.TravelHost;
 using System;
-using System.Linq;
 using System.Numerics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,87 +10,94 @@ namespace Saucy.IPC;
 
 internal static class MappingTheRealm
 {
-    // ApiVersion is still 1 in 2.0, so it can't tell the older ones apart.
-    private static readonly Version MinVersion = new(2, 0, 0, 0);
-
-    private static readonly object Queued = new { QueueIfBusy = true };
-
+    private static Nav.NavigationSession? session;
+    private static Nav.NavigationStorage? storage;
+    private static Exception? failure;
+    private static long lastUse;
+    private static uint lastTerritory;
+    private const long KeepWarmMs = 120000;
     private static Task npcWalk = Task.CompletedTask;
-    private static CancellationTokenSource npcWalkCancel = new();
+    private static CancellationTokenSource? npcWalkCancel;
 
-    [EzIPC("IsPathing")]
-    private static Func<bool> IsPathingRpc = null!;
+    // Inspecting a status or opening the guide must not start a map build.
+    public static bool Available => failure == null;
+    internal static string Status => failure != null ? "初始化失败" : session == null ? "待命" :
+        IsWaitingForMap() || MapProgress != null ? "准备地图" : IsPathing() ? "移动中" : "就绪";
 
-    [EzIPC("IsMoving")]
-    private static Func<bool> IsMovingRpc = null!;
+    private static Travel Routes
+    {
+        get
+        {
+            if (session != null) return session.Travel;
+            if (failure != null) throw new InvalidOperationException("内置寻路不可用，请查看日志。", failure);
+            try
+            {
+                var plugin = Svc.PluginInterface;
+                Nav.GameBindings.Initialize(plugin);
+                storage = new Nav.NavigationStorage(plugin);
+                Nav.NavigationPreferences.Current.Movement.CancelOnInput = true;
+                session = new Nav.NavigationSession(plugin, storage);
+                lastUse = Environment.TickCount64;
+                lastTerritory = Svc.ClientState.TerritoryType;
+                session.Update(Svc.Framework);
+                Svc.Log.Information("[夜航] 内置寻路已就绪。");
+                return session.Travel;
+            }
+            catch (Exception ex)
+            {
+                Fault(ex);
+                throw;
+            }
+        }
+    }
 
-    [EzIPC("IsPathfinding")]
-    private static Func<bool> IsPathfindingRpc = null!;
+    internal static void Tick(IFramework framework)
+    {
+        if (session == null) return;
+        if (!Svc.ClientState.IsLoggedIn)
+        {
+            Shutdown();
+            return;
+        }
+        try
+        {
+            if (session.Travel.StartupFailure is { } problem)
+            {
+                Fault(problem);
+                return;
+            }
+            var now = Environment.TickCount64;
+            var here = Svc.ClientState.TerritoryType;
+            if (!npcWalk.IsCompleted || session.HasWork)
+            {
+                lastUse = now;
+                lastTerritory = here;
+            }
+            else if (here != lastTerritory || now - lastUse >= KeepWarmMs)
+            {
+                // A race or GATE entered while idle does not need a new mesh.
+                Shutdown();
+                return;
+            }
+            session.Update(framework);
+        }
+        catch (Exception ex) { Fault(ex); }
+    }
 
-    [EzIPC("GetMeshStatus")]
-    private static Func<(uint TerritoryId, bool GroundReady, bool FlightReady, bool JumpsReady, bool IsBuilding, float Progress)> GetMeshStatusRpc = null!;
+    private static void Fault(Exception ex)
+    {
+        failure = ex;
+        Svc.Log.Error(ex, "[夜航] 内置寻路初始化或运行异常，已停止移动。");
+        Shutdown();
+        Svc.Chat.PrintError("金碟夜航　内置寻路异常，已停止移动。请查看 /xllog。");
+    }
 
-    [EzIPC("GetNavigationStatus")]
-    private static Func<string> GetNavigationStatusRpc = null!;
-
-    [EzIPC("GetFloor")]
-    private static Func<Vector3, bool, float, Vector3?> GetFloorRpc = null!;
-
-    [EzIPC("CalculatePath")]
-    private static Func<Vector3, Vector3, bool, CancellationToken, Task<Vector3[]>> CalculatePathRpc = null!;
-
-    [EzIPC("CanFly")]
-    private static Func<bool> CanFlyRpc = null!;
-
-    [EzIPC("MoveToWithOptions")]
-    private static Func<Vector3, bool, object?, Task> MoveToRpc = null!;
-
-    [EzIPC("MoveAlongPath")]
-    private static Func<Vector3[], bool, Task> MoveAlongPathRpc = null!;
-
-    [EzIPC("PathToInteractable")]
-    private static Func<uint, Vector3, uint, float, object?, Task> PathToInteractableRpc = null!;
-
-    [EzIPC("PathToArea")]
-    private static Func<uint, Vector3, float, bool, object?, Task> PathToAreaRpc = null!;
-
-    [EzIPC("PathToNearestEobj")]
-    private static Func<uint[], object?, Task> PathToNearestEobjRpc = null!;
-
-    [EzIPC("Stop")]
-    private static Action StopRpc = null!;
-
-    public static bool IsInstalled =>
-        SubscriptionManager.IsInitialized(IPCNames.MappingTheRealm) && !IsOutdated;
-
-    public static bool IsOutdated =>
-        Svc.PluginInterface.InstalledPlugins.Any(static x => x.InternalName == IPCNames.MappingTheRealm && x.IsLoaded && x.Version < MinVersion);
-
-    public static bool IsPathing() => !npcWalk.IsCompleted || IsOnRoute();
-
-    private static bool IsOnRoute() =>
-        SubscriptionManager.IsInitialized(IPCNames.MappingTheRealm) &&
-        ((IsPathingRpc.TryInvoke(out var pathing) && pathing) || IsMoving());
-
-    // MTR waits without a limit for a zone's first map, so time limits on a trip must not run meanwhile.
-    public static bool IsWaitingForMap() =>
-        IsInstalled && GetNavigationStatusRpc.TryInvoke(out var status) && status == "WaitingForMesh";
-
-    public static bool ShouldDeferHeavyWork() =>
-        IsMeshBuilding() || (IsInstalled && IsPathfinding());
-
-    public static bool ShouldDeferDeckOptimizerWork() =>
-        IsMeshBuilding() || (IsInstalled && (IsPathfinding() || IsMoving()));
-
-    // Walks other plugins start through MTR's old vnavmesh calls only show up here, and MTR refuses a route during one.
-    private static bool IsMoving() => IsMovingRpc.TryInvoke(out var moving) && moving;
-
-    private static bool IsPathfinding() => IsPathfindingRpc.TryInvoke(out var pathfinding) && pathfinding;
-
+    public static bool IsPathing() => !npcWalk.IsCompleted || session?.Travel is { IsPathing: true } or { Moving: true };
+    public static bool IsWaitingForMap() => session?.Travel.WaitingForMesh == true;
+    public static bool ShouldDeferHeavyWork() => IsMeshBuilding() || session?.Travel.Searching == true;
+    public static bool ShouldDeferDeckOptimizerWork() => ShouldDeferHeavyWork() || session?.Travel.Moving == true;
     private static bool IsMeshBuilding() => MapProgress != null;
-
-    public static float? MapProgress =>
-        IsInstalled && GetMeshStatusRpc.TryInvoke(out var status) && status is { IsBuilding: true, GroundReady: false } ? Math.Clamp(status.Progress, 0f, 1f) : null;
+    public static float? MapProgress => session?.Travel.BuildingProgress;
 
     public static Vector3[] SpotsAround(Vector3 npc) =>
         Svc.Objects.LocalPlayer is { } player
@@ -97,48 +105,46 @@ internal static class MappingTheRealm
             : [];
 
     private static Vector3? GetReachableFloor(Vector3 position) =>
-        IsInstalled && GetFloorRpc.TryInvoke(position, false, StandingSpot.FloorSearch, out var floor) ? floor : null;
+        session?.Travel.GroundAt(position, StandingSpot.FloorSearch);
 
     public static Task MoveTo(Vector3 destination) =>
-        StartRoute(() => MoveToRpc(destination, false, Queued));
+        StartRoute(() => Routes.Go(destination));
 
-    public static Task MoveStraightTo(Vector3 destination) =>
-        // This call can't wait its turn, and MTR writes a failure report for every refused route.
-        IsPathing()
-            ? Task.FromException(new InvalidOperationException("MappingTheRealm is already on a route."))
-            : StartRoute(() => MoveAlongPathRpc([destination], false));
+    public static Task PathToArea(uint territoryId, Vector3 position, float radius) =>
+        StartRoute(() => Routes.Within(territoryId, position, radius));
 
     public static Task PathToInteractable(uint territoryId, Vector3 position, uint baseId) =>
         StartRoute(() => Svc.Data.GetExcelSheet<ENpcBase>().HasRow(baseId)
             ? StartNpcWalk(territoryId, position)
-            : PathToInteractableRpc(territoryId, position, baseId, 0f, Queued));
+            : Routes.Interactable(territoryId, position, baseId));
 
     public static Task PathToNearestEobj(uint[] objectIds) =>
-        StartRoute(() => PathToNearestEobjRpc(objectIds, Queued));
+        StartRoute(() => Routes.NearestObject(objectIds));
 
     private static Task StartNpcWalk(uint territoryId, Vector3 npc)
     {
+        npcWalkCancel?.Dispose();
         npcWalkCancel = new();
         var token = npcWalkCancel.Token;
         return npcWalk = Svc.Framework.Run(() => StandingSpot.Walk(
             // GATE NPCs aren't loaded between GATEs, and a route to a missing NPC fails on arrival.
-            () => PathToAreaRpc(territoryId, npc, StandingSpot.LookRange, true, Queued),
+            () => Routes.Within(territoryId, npc, StandingSpot.LookRange),
             IsMeshBuilding,
             () => SpotsAround(npc),
             spot => HasPath(spot, token),
-            spot => PathToAreaRpc(territoryId, spot, StandingSpot.Reach, true, new { QueueIfBusy = true, StayInZone = true, LandAndDismount = true }),
+            spot => Routes.Within(territoryId, spot, StandingSpot.Reach, true),
             $"No free spot near the NPC at {npc}.", token), token);
     }
 
     private static Task<bool> HasPath(Vector3 spot, CancellationToken token) => Svc.Objects.LocalPlayer?.Position is { } here
-        ? StandingSpot.HasPath(fly => CalculatePathRpc(here, spot, fly, token), spot, CanFlyRpc.TryInvoke(out var canFly) && canFly)
+        ? StandingSpot.HasPath(fly => Routes.Calculate(here, spot, fly, token), spot, Routes.CanFlyHere)
         : Task.FromResult(false);
 
     private static Task StartRoute(Func<Task> start)
     {
-        if (!IsInstalled)
+        if (!Available)
         {
-            return Task.FromException(new InvalidOperationException("MappingTheRealm is missing or too old."));
+            return Task.FromException(new InvalidOperationException("内置寻路不可用。", failure));
         }
 
         // Without this, a second walk goes on in between the two halves of the first one.
@@ -161,19 +167,30 @@ internal static class MappingTheRealm
 
     public static void Stop()
     {
-        npcWalkCancel.Cancel();
-        if (!SubscriptionManager.IsInitialized(IPCNames.MappingTheRealm))
-        {
-            return;
-        }
-
         try
         {
-            StopRpc();
+            npcWalkCancel?.Cancel();
+            session?.Stop();
         }
         catch (Exception ex)
         {
-            Svc.Log.Warning(ex, "Could not stop MappingTheRealm");
+            Svc.Log.Warning(ex, "内置寻路停止异常。");
+        }
+    }
+
+    internal static void Shutdown()
+    {
+        Stop();
+        var old = session;
+        session = null;
+        try { old?.Dispose(); }
+        catch (Exception ex) { Svc.Log.Error(ex, "无法完全释放内置寻路。"); }
+        finally
+        {
+            storage?.Dispose();
+            storage = null;
+            npcWalkCancel?.Dispose();
+            npcWalkCancel = null;
         }
     }
 }

@@ -9,6 +9,11 @@ using var data = new GameData(args[0], new LuminaOptions
 {
     DefaultExcelLanguage = Language.ChineseSimplified, LoadMultithreaded = false
 });
+if (args is [_, "--verify-package", var package])
+{
+    CnPackageData.Validate(data, package);
+    return;
+}
 var courses = data.GetExcelSheet<ContentFinderCondition>()!
     .Where(x => x.TerritoryType.RowId is 389 or 390 or 391)
     .GroupBy(x => x.TerritoryType.RowId).Select(g => new { territory=g.Key, course=g.Select(x=>x.Name.ToString()).First(x=>x.Contains("陆行鸟竞赛：")).Split('：')[1], place=g.First().TerritoryType.Value.Bg.ToString() }).ToArray();

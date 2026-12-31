@@ -45,10 +45,10 @@
     <value>[GildedWake] 已抵达 {0}，正在开始九宫幻卡…</value>
   </data>
   <data name="AutoRetainerFinishedResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] 雇员探险已处理，继续原任务。</value>
+    <value>[GildedWake] 雇员处理完成，继续任务。</value>
   </data>
   <data name="AutoRetainerPauseTimedOutResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] 等待雇员探险超时，继续原任务。</value>
+    <value>[GildedWake] 雇员处理超时，请手动检查传唤铃。</value>
   </data>
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[GildedWake] 陆行鸟竞赛已完成 {0} 场，现已关闭。</value>
@@ -105,13 +105,13 @@
     <value>[GildedWake] 自动机遇任务已停止，正在完成当前这一局。</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] 暂时无法自动前往，请自行靠近该角色。</value>
+    <value>[GildedWake] 内置寻路暂不可用，请手动靠近。</value>
   </data>
     <data name="KeyboundBrawlerPlayedXMatchesAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] 魔光键影已完成 {0} 场对局。自动排队已关闭。</value>
   </data>
   <data name="MappingTheRealmIsBusyTryAgainInAMoment" xml:space="preserve">
-    <value>[GildedWake] 自动寻路正忙，请稍后再试。</value>
+    <value>[GildedWake] 寻路正忙，请稍后再试。</value>
   </data>
     <data name="MGCCapReachedKeyboundBrawlerAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] MGC 已达上限。魔光键影自动排队已关闭。</value>
@@ -193,7 +193,7 @@ GildedWake 无法自动前往——请通过任务搜索器进入。</value>
     <value>[GildedWake] 跳过{0}机遇任务：{1}</value>
   </data>
   <data name="GateSkipBossModNotLoaded" xml:space="preserve">
-    <value>自动避让暂不可用，请手动移动。</value>
+    <value>本场无法自动移动。</value>
   </data>
   <data name="GateSkipAutoMovementOff" xml:space="preserve">
     <value>该页面中的自动移动已关闭。</value>
@@ -205,7 +205,7 @@ GildedWake 无法自动前往——请通过任务搜索器进入。</value>
     <value>[GildedWake] 雇员已就绪：本局结束后前往最近的传唤铃。</value>
   </data>
   <data name="TravelNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] 暂时无法自动移动，请手动前往。</value>
+    <value>[GildedWake] 内置寻路暂不可用，请手动靠近。</value>
   </data>
   <data name="TravellingToTheCactpotCashier" xml:space="preserve">
     <value>[GildedWake] 正在前往仙人彩奖品兑换员。</value>
@@ -250,7 +250,7 @@ GildedWake 无法自动前往——请通过任务搜索器进入。</value>
     <value>[GildedWake] 公开赛结束：第 {0} 名，积分 {1}。</value>
   </data>
   <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] 自动寻路暂不可用，巡回未启动。</value>
+    <value>[GildedWake] 内置寻路暂不可用，巡回未启动。</value>
   </data>
   <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
     <value>[GildedWake] {0} 目前无法进行。先进行其他游戏，{1} 分钟后重试。</value>

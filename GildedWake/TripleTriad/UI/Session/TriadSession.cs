@@ -126,7 +126,7 @@ public partial class TriadSession
             return false;
         }
 
-        if (C.PauseOptimizedDeckBuildWhileQuestionable && Questionable.IsQuestingNow())
+        if (C.PauseOptimizedDeckBuildWhileQuestionable && ParkQuest.IsRunning)
         {
             return true;
         }
@@ -268,9 +268,9 @@ public partial class TriadSession
 
         if (ShouldSkipBackgroundOptimizedDeckBuild(npc))
         {
-            if (C.PauseOptimizedDeckBuildWhileQuestionable && Questionable.IsQuestingNow())
+            if (C.PauseOptimizedDeckBuildWhileQuestionable && ParkQuest.IsRunning)
             {
-                return WithFallbackNote(TriadStrings.PausedQuestionableIsRunning);
+                return WithFallbackNote("任务引导中，已暂停卡组计算。");
             }
 
             return TriadStrings.SkippedNPCBeatenOrAllCardsOwned;

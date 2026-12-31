@@ -7,7 +7,7 @@
         <PackageId>GildedWake</PackageId>
         <RepositoryUrl>https://github.com/Aldia098/GildedWake</RepositoryUrl>
         <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
-        <Version>0.1.0.0</Version>
+        <Version>0.1.0.1</Version>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -30,12 +30,14 @@
     <ItemGroup>
         <PackageReference Include="ECommons" Version="3.2.1.31" />
         <PackageReference Include="NAudio" Version="2.3.0"/>
+        <ProjectReference Include="..\Wayfinding\GildedWake.Navigation.csproj" Aliases="Wayfinding" />
         <ProjectReference Include="..\PunishLib\PunishLib\PunishLib.csproj"/>
         <PackageReference Update="DotNet.ReproducibleBuilds" Version="2.0.5" />
     </ItemGroup>
 
     <ItemGroup>
         <Compile Include="..\Genesis\*.cs" LinkBase="Genesis" />
+        <EmbeddedResource Include="Quests\Routes.json" LogicalName="GildedWake.Quests.json" />
         <EmbeddedResource Include="Games\Rescue\Routes\*.nav" LogicalName="Saucy.Rescue.%(Filename)%(Extension)" />
         <EmbeddedResource Include="Games\Leap\Courses\*.nav;Games\Leap\Courses\fixes.json" LogicalName="Saucy.Leap.%(Filename)%(Extension)" />
         <EmbeddedResource Include="Games\Leap\NOTICE.md;Games\Leap\LICENSE-AGPL-3.0.txt" LogicalName="Saucy.Leap.%(Filename)%(Extension)" />

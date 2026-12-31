@@ -102,16 +102,16 @@
     <value>休息一下</value>
   </data>
   <data name="WaitingForAutoRetainer" xml:space="preserve">
-    <value>正在等待 AutoRetainer…</value>
+    <value>Handling retainers…</value>
   </data>
   <data name="XRepositoryIsAlreadyAdded" xml:space="preserve">
     <value>[GildedWake] 已新增 {0} 插件庫。</value>
   </data>
   <data name="VisitASummoningBellWhenRetainersAreReady" xml:space="preserve">
-    <value>雇員就緒時前往傳喚鈴</value>
+    <value>局間收取並續派原探險（消耗探險幣）</value>
   </data>
   <data name="BellTripArcadeHelp" xml:space="preserve">
-    <value>在兩局之間，GildedWake 會使用附近的傳喚鈴或帶你前往最近的城市傳喚鈴，然後回到這台機器繼續。</value>
+    <value>打完本局再去傳喚鈴。只續派已完成的原探險，完成後返回這台機台。請預留探險幣和至少兩格背包空間。</value>
   </data>
   <data name="WalksToTheNearestSummoningBellAndBack" xml:space="preserve">
     <value>帶你前往最近的傳喚鈴並返回。</value>

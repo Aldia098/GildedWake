@@ -65,7 +65,7 @@ internal static unsafe partial class TriadMapNavigation
 
     private static bool TryBeginNavigation(TriadNpc npc, TriadNavigationGoal goal)
     {
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
             Svc.Chat.Print(ChatStrings.InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy);
             return false;

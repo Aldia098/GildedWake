@@ -281,7 +281,7 @@ public partial class TriadSession
     public void SyncDeckOptimizerBackgroundPause()
     {
         var pauseForNavigation = MappingTheRealm.ShouldDeferDeckOptimizerWork();
-        var pauseForQuestionable = C.PauseOptimizedDeckBuildWhileQuestionable && Questionable.IsQuestingNow();
+        var pauseForQuestionable = C.PauseOptimizedDeckBuildWhileQuestionable && ParkQuest.IsRunning;
         lock (_preGameLock)
         {
             if (_pauseOptimizerForNavigation == pauseForNavigation &&

@@ -125,6 +125,7 @@ namespace Saucy
     internal static class TriadMapNavigation { internal static bool IsNavigationActive => false; }
     internal static class TriadSpareCards { internal static bool IsRunning => false; }
     internal static class TriadCupPrize { internal static bool IsRunning => false; }
+    internal static class ParkQuest { internal static bool IsRunning { get; set; } }
     internal static class AutoRetainerPause { internal static bool IsBlocking { get; set; } }
     internal static class RetainerBellTrip { internal static bool IsActive => false; }
     internal enum GoldSaucerArcadeMachine { Cuff, Limb, Miner, Striker, Toss, Paw }

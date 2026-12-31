@@ -12,7 +12,6 @@ using LeapFlow = Saucy.LeapFlow;
 using ObjectHelper = Saucy.Framework.ObjectHelper;
 using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
-using Dalamud.Plugin.Ipc.Exceptions;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.GoldSaucer;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
@@ -35,10 +34,8 @@ public enum SignupPhase
 /// <remarks>机遇类型、截止时间和地点都从客户端自己的机遇数据里读，不依赖语言，也不写死 NPC。</remarks>
 public sealed unsafe class Signup(Autopilot autopilot, Func<bool> othersBusy)
 {
-    private const string WalkIpc = "vnavmesh.SimpleMove.PathfindAndMoveCloseTo";
     private const uint GoldSaucer = 144;
     private const float TalkDistance = 3.5f;
-    private const float StopDistance = 2.5f;
     private const float RunSpeed = 6f;
 
     /// <summary>走路会绕，按直线距离的这么多倍估算。</summary>
@@ -72,8 +69,8 @@ public sealed unsafe class Signup(Autopilot autopilot, Func<bool> othersBusy)
 
     public string Message { get; private set; } = "等待下一次跳跳乐机遇";
 
-    /// <summary>有没有能自动走路的寻路插件；看接口在不在，所以兼容桥也算。</summary>
-    public static bool CanWalk => MappingTheRealm.IsInstalled || Svc.PluginInterface.GetIpcSubscriber<Vector3, bool, float, bool>(WalkIpc).HasFunction;
+    /// <summary>内置寻路可用时自动前往报名点。</summary>
+    public static bool CanWalk => MappingTheRealm.Available;
 
     /// <summary>这一次机遇不再自动报名，下一次照常。</summary>
     public void Stop()
@@ -270,30 +267,11 @@ public sealed unsafe class Signup(Autopilot autopilot, Func<bool> othersBusy)
             return;
         }
 
-        try
-        {
-            // 第一次要等寻路网格准备好，可能过十几秒才动。
-            if (MappingTheRealm.IsInstalled)
-            {
-                if (MappingTheRealm.IsPathing()) return;
-                walkTask = MappingTheRealm.MoveTo(target);
-                walking = true;
-            }
-            else
-            {
-                walking = Svc.PluginInterface.GetIpcSubscriber<Vector3, bool, float, bool>(WalkIpc).InvokeFunc(target, false, StopDistance);
-            }
-        }
-        catch (IpcError)
-        {
-            GiveUp("请走到报名员附近，或启用巡回寻路");
-            return;
-        }
-
+        if (MappingTheRealm.IsPathing()) return;
+        walkTask = MappingTheRealm.MoveTo(target);
+        walking = true;
         lastPosition = position;
         stepClock.Restart();
-        if (!walking)
-            Retry("自动寻路尚未就绪");
     }
 
     private void UpdateTalking(GFateDirector* director)
@@ -425,20 +403,8 @@ public sealed unsafe class Signup(Autopilot autopilot, Func<bool> othersBusy)
             return;
 
         walking = false;
-        if (walkTask != null)
-        {
-            if (!walkTask.IsCompleted) MappingTheRealm.Stop();
-            walkTask = null;
-            return;
-        }
-        try
-        {
-            Svc.PluginInterface.GetIpcSubscriber<object>("vnavmesh.Path.Stop").InvokeAction();
-        }
-        catch (IpcError)
-        {
-            // 寻路插件中途被关掉时，它自己已经停了。
-        }
+        if (walkTask is { IsCompleted: false }) MappingTheRealm.Stop();
+        walkTask = null;
     }
 
     private void Enter(SignupPhase phase, string message)

@@ -102,16 +102,16 @@
     <value>휴식하기</value>
   </data>
   <data name="WaitingForAutoRetainer" xml:space="preserve">
-    <value>AutoRetainer 대기 중…</value>
+    <value>Handling retainers…</value>
   </data>
   <data name="XRepositoryIsAlreadyAdded" xml:space="preserve">
     <value>[GildedWake] {0} 저장소가 이미 추가되어 있습니다.</value>
   </data>
   <data name="VisitASummoningBellWhenRetainersAreReady" xml:space="preserve">
-    <value>집사가 준비되면 호출벨 방문</value>
+    <value>게임 사이에 완료된 집사 수행을 다시 의뢰</value>
   </data>
   <data name="BellTripArcadeHelp" xml:space="preserve">
-    <value>라운드 사이에 근처 호출벨을 쓰거나 가장 가까운 도시 호출벨로 이동한 뒤, 이 기계로 돌아와 계속합니다.</value>
+    <value>한 판이 끝나면 초인종에서 집사 수행을 다시 의뢰하고 돌아옵니다. 집사 급료를 사용합니다.</value>
   </data>
   <data name="WalksToTheNearestSummoningBellAndBack" xml:space="preserve">
     <value>가장 가까운 호출벨까지 이동했다가 돌아옵니다.</value>

@@ -61,23 +61,16 @@ public unsafe partial class PluginUI
         {
             ImGui.TextWrapped(GamesStrings.DrawsSliceAndAoEMarkersDuringTheGATE);
             var autoMove = C.GoldSaucerGates.SliceIsRightAutoMovement;
-            if (Widgets.SwitchRow(GamesStrings.AutomaticMovementBossModVBMAI, ref autoMove))
+            if (Widgets.SwitchRow("自动避让", ref autoMove))
             {
                 C.GoldSaucerGates.SliceIsRightAutoMovement = autoMove;
                 C.Save();
             }
 
-            if (autoMove && UsingGuide)
-            {
-                if (!IPC.BossMod.IsInstalled) SaucyTheme.TextDisabledWrapped("自动避让暂不可用，请手动移动。");
-            }
-            else if (autoMove)
-            {
-                ImGui.TextWrapped(GamesStrings.ActivatesTheVBMAIPresetSoBossModSSliceIsRightModuleCanPathYo);
-            }
+            if (autoMove)
+                ImGui.TextWrapped("识别竹筒与冲撞范围，向附近的安全位置移动。按方向键接管本场。");
         });
 
-        SaucyTheme.DrawIntegrationSection(TriadStrings.Dependencies, TriadStrings.OptionalIntegrations, DrawSliceIsRightDependencies);
     }
 
     private static void DrawWindBlowsPanel()
@@ -98,7 +91,6 @@ public unsafe partial class PluginUI
             }
         });
 
-        SaucyTheme.DrawIntegrationSection(TriadStrings.Dependencies, TriadStrings.OptionalIntegrations, DrawWindBlowsDependencies);
     }
 
     private static void DrawAirForcePanel() =>
@@ -108,16 +100,7 @@ public unsafe partial class PluginUI
     private static void DrawKeyboundBrawlerPanel()
     {
         SaucyTheme.DrawSection(GamesStrings.Options, null, DrawKeyboundBrawlerPanelBody);
-        SaucyTheme.DrawIntegrationSection(TriadStrings.Dependencies, TriadStrings.OptionalIntegrations, static () =>
-            DrawWalkingDependencies(GamesStrings.OptionalPluginsForWalkingToTheEntryNPCAlsoUsedBySaucyBrawlerGo, GamesStrings.WalksYouToTheKeyboundBrawlerEntryNPC));
     }
-
-    private static void DrawWalkingDependencies(string intro, string destination) =>
-        PluginDependenciesUi.Draw(
-            intro,
-            [
-                PluginDependenciesUi.MappingTheRealmPlugin(destination)
-            ]);
 
     private static void DrawKeyboundBrawlerPanelBody()
     {
@@ -233,8 +216,6 @@ public unsafe partial class PluginUI
     private static void DrawJumboCactpotPanel()
     {
         SaucyTheme.DrawSection(GamesStrings.Options, null, DrawJumboCactpotPanelBody);
-        SaucyTheme.DrawIntegrationSection(TriadStrings.Dependencies, TriadStrings.OptionalIntegrations, static () =>
-            DrawWalkingDependencies(GamesStrings.OptionalPluginsForWalkingToTheBrokerAlsoUsedBySaucyJumboGo, GamesStrings.WalksYouToTheJumboCactpotBroker));
     }
 
     private static void DrawJumboCactpotPanelBody()
@@ -402,20 +383,4 @@ public unsafe partial class PluginUI
             Mgp = mgp, SessionDelta = sessionDelta, ModuleStatus = status
         };
     }
-
-    private static void DrawSliceIsRightDependencies() =>
-        PluginDependenciesUi.Draw(
-            GamesStrings.OptionalPluginForAutomaticDodgingDuringTheGATEOverlaysStillW,
-            [
-                PluginDependenciesUi.BossModPlugin(
-                    GamesStrings.ProvidesTheSliceIsRightBossModuleHazardZonesAndTheVBMAIPrese)
-            ]);
-
-    private static void DrawWindBlowsDependencies() =>
-        PluginDependenciesUi.Draw(
-            GamesStrings.OptionalPluginForAutomaticMovementToTheSafeSpotOverlaysStill,
-            [
-                PluginDependenciesUi.MappingTheRealmPlugin(
-                    GamesStrings.PathfindsYouOntoTheStatisticalSafeSpotDuringTheGATE)
-            ]);
 }

@@ -84,9 +84,9 @@ internal static unsafe class VerminionRun
             return;
         }
 
-        if (duty == StageLoop && !MappingTheRealm.IsInstalled)
+        if (duty == StageLoop && !MappingTheRealm.Available)
         {
-            Svc.Chat.PrintError("[GildedWake] Lord of Verminion stages need MappingTheRealm to walk to the table.");
+            Svc.Chat.PrintError("金碟夜航　内置寻路暂不可用，请手动前往对战台。");
             return;
         }
 

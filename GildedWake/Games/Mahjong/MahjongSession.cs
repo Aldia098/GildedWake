@@ -300,7 +300,7 @@ internal static unsafe class MahjongSession
 
     private static void WalkToTable(Vector3 position)
     {
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
             Status = "Go to the Mahjong tables";
             return;

@@ -14,20 +14,7 @@ public unsafe partial class PluginUI
     private void DrawGateRunnerPanel()
     {
         SaucyTheme.DrawSection(GamesStrings.Options, null, DrawGateRunnerPanelBody);
-        SaucyTheme.DrawIntegrationSection(TriadStrings.Dependencies, null, DrawGateRunnerDependencies);
     }
-
-    private static void DrawGateRunnerDependencies() =>
-        PluginDependenciesUi.Draw(
-            GamesStrings.MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional,
-            [
-                PluginDependenciesUi.MappingTheRealmPlugin(
-                    GamesStrings.RequiredTravelsToTheGATEsAndToTheCuffACurAndOutOnALimbMachin),
-                PluginDependenciesUi.BossModPlugin(
-                    GamesStrings.OptionalDodgesTheHazardsInSliceIsRight),
-                PluginDependenciesUi.AutoRetainerPlugin(
-                    DependenciesStrings.CollectsAndReassignsRetainerVenturesSaucyEnablesItAtTheBellA)
-            ]);
 
     private static void DrawGateChoice(string label, string name)
     {

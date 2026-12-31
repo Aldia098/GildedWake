@@ -39,7 +39,7 @@ function tour(){
  const gaps=s.fill.map(fillRow).join('');
  return sheet('gate','自动机遇任务','巡回与空档',sec(heading('循环参加',link('活动时间表','dialog:schedule')),
  `<div class="items gates">${gateNames.map((n,i)=>check('gate'+i,img(gatesArt[i],32)+n,s.gate[i])).join('')}</div>`+
- fold('extras','其他安排','',check('retainer','雇员完成探险后，空档去传唤铃')+check('tourney','报名开放时参加幻卡公开赛')+check('spares','打开卡包并卖出重复幻卡')+check('vip','使用金碟贵宾卡')+'<p class="sub tiny">雇员、赛事和物品操作在这里仅预览开关。</p>')+
+ fold('extras','其他安排','',check('retainer','空档收取并续派原探险（消耗探险币）')+check('tourney','报名开放时参加幻卡公开赛')+check('spares','打开卡包并卖出重复幻卡')+check('vip','使用金碟贵宾卡')+'<p class="sub tiny">雇员、赛事和物品操作在这里仅预览开关。</p>')+
  '<div class="tour-footer">'+check('wait','等待雏鸟期间也按此安排巡回')+btn('开始巡回','start:gate','gold',!gateList().length?'disabled':'')+'</div>'),'<div id="next-tour">'+nextTour()+'</div>')+
  sec('<div class="tags rotation-heading"><span class="tag">空档顺序</span><span class="sub">按顺序轮换。机遇任务开始或雏鸟可领取时，打完当前局再出发。</span>'+btn(icon('plus',14)+' 添加项目','dialog:fill','plain')+'</div>',
   `<div class="log">${gaps||'<div class="note">空档时原地等待。</div>'}</div>`)

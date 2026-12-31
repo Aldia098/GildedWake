@@ -51,7 +51,7 @@
     <value>Immer verdoppeln, solange der Timer darüber liegt. Auszahlen, wenn die Zeit für keine weitere Runde reicht.</value>
   </data>
   <data name="AutomaticMovementBossModVBMAI" xml:space="preserve">
-    <value>Automatische Bewegung (Boss Mod VBM AI)</value>
+    <value>Avoid hazards automatically</value>
   </data>
   <data name="AutomaticMovement" xml:space="preserve">
     <value>Automatische Bewegung</value>
@@ -93,7 +93,7 @@
     <value>Nur Siege zählen</value>
   </data>
   <data name="CyclesThroughEnabledGATEsAirForceOneSliceIsRightAndAnyWayThe" xml:space="preserve">
-    <value>Spielt aktivierte GATEs der Reihe nach: Luftwaffe, Feuer frei!, Der große Yojinbo und Hungaaa, Hungaaa!. Benötigt MappingTheRealm. Für Der große Yojinbo sind außerdem Boss Mod und automatische Bewegung nötig. Hungaaa, Hungaaa! benötigt automatische Bewegung.</value>
+    <value>Ausgewählte GATEs nach Zeitplan besuchen.</value>
   </data>
   <data name="Daily33Scratcher" xml:space="preserve">
     <value>Tägliches 3×3-Rubbellos</value>
@@ -168,7 +168,7 @@
     <value>Eigene Eingabe erkannt, Steuerung pausiert ({0:F1} s)</value>
   </data>
   <data name="MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional" xml:space="preserve">
-    <value>MappingTheRealm ist erforderlich. Boss Mod ist optional und hilft beim Ausweichen in Der große Yojinbo. AutoRetainer ist optional, für Besuche an der Krämerklingel.</value>
+    <value>The tour uses built-in navigation. Bell visits are optional.</value>
   </data>
   <data name="MaximumTypingTimePerCharacterMs" xml:space="preserve">
     <value>Max. Tippzeit pro Zeichen (ms)</value>
@@ -438,10 +438,10 @@
     <value>Besuche eine Krämerklingel</value>
   </data>
   <data name="VisitASummoningBellBetweenGATEsWhenRetainersAreReady" xml:space="preserve">
-    <value>Zwischen GATEs eine Krämerklingel besuchen, wenn Gehilfen bereit sind</value>
+    <value>Zwischen GATEs abgeschlossene Unternehmungen wiederholen</value>
   </data>
   <data name="BellTripHelp" xml:space="preserve">
-    <value>Nur wenn das nächste GATE mindestens 10 Minuten entfernt ist. GildedWake beendet die aktuelle Runde, geht zur nächsten Krämerklingel in der Stadt und bringt dich dann zum Gold Saucer zurück.</value>
+    <value>Nur bei mindestens 10 Minuten bis zum nächsten GATE. Benötigt Wertmarken und zwei freie Inventarplätze.</value>
   </data>
   <data name="Pacing" xml:space="preserve">
     <value>Tempo</value>
@@ -645,10 +645,10 @@
     <value>Für die Zucht brauchst du den Auftrag „{0}“ von der Chocobo-Pflegerin am Chocobo-Platz. Du bekommst ihn, sobald einer deiner Renn-Chocobos Rang 40 erreicht hat.</value>
   </data>
   <data name="LetQuestionableDoTheQuest" xml:space="preserve">
-    <value>Auftrag von Questionable erledigen lassen</value>
+    <value>Start quest guidance</value>
   </data>
   <data name="QuestionableIsDoingTheQuest" xml:space="preserve">
-    <value>Questionable erledigt den Auftrag für die Zucht</value>
+    <value>Guiding the breeding unlock quest</value>
   </data>
   <data name="JoinOpenTournaments" xml:space="preserve">
     <value>An Manderville-Turnieren (Triple Triad) teilnehmen</value>

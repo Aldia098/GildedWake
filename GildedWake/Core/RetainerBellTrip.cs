@@ -11,6 +11,7 @@ internal static class RetainerBellTrip
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(10);
 
     private static Step step;
+    private static ulong owner;
     private static DateTime deadlineUtc;
     private static DateTime retryAfterUtc;
     private static Task? route;
@@ -24,11 +25,9 @@ internal static class RetainerBellTrip
     public static bool CanStart =>
         step == Step.None &&
         DateTime.UtcNow >= retryAfterUtc &&
-        MappingTheRealm.IsInstalled &&
-        AutoRetainerIpc.IsInstalled &&
-        !AutoRetainerPause.IsHandling &&
-        AutoRetainerIpc.AreAnyRetainersReady() &&
-        !AutoRetainerIpc.IsBusyNow();
+        MappingTheRealm.Available &&
+        !AutoRetainerPause.IsHandling && !ParkQuest.IsRunning &&
+        AutoRetainerPause.HasCompletedVenture();
 
     public static void Start((uint Territory, Vector3 Position, uint BaseId)? returnTarget, Func<bool> roundRunning)
     {
@@ -37,6 +36,8 @@ internal static class RetainerBellTrip
             return;
         }
 
+        owner = Svc.PlayerState.ContentId;
+        if (owner == 0) return;
         returnTo = returnTarget;
         isRoundRunning = roundRunning;
         route = null;
@@ -50,14 +51,21 @@ internal static class RetainerBellTrip
         StopRoute();
         AutoRetainerPause.Stop();
         step = Step.None;
+        owner = 0;
+        returnTo = null;
+        isRoundRunning = static () => false;
     }
 
     public static void Tick()
     {
-        if (step == Step.None || Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas])
+        if (step == Step.None) return;
+        if (!Svc.ClientState.IsLoggedIn || Svc.PlayerState.ContentId != owner)
         {
+            Stop();
             return;
         }
+        if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas] ||
+            Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas51]) return;
 
         var now = DateTime.UtcNow;
         if (step is Step.ToBell or Step.Returning && MappingTheRealm.IsWaitingForMap())
@@ -111,7 +119,7 @@ internal static class RetainerBellTrip
                 return;
 
             case Step.AtBell:
-                if (AutoRetainerPause.IsHandling && now < deadlineUtc)
+                if (AutoRetainerPause.WaitingForPlayer || AutoRetainerPause.IsHandling && now < deadlineUtc)
                 {
                     return;
                 }
@@ -150,8 +158,7 @@ internal static class RetainerBellTrip
 
     private static void Finish()
     {
-        StopRoute();
-        step = Step.None;
+        Stop();
         retryAfterUtc = DateTime.UtcNow + RetryDelay;
     }
 

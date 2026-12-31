@@ -79,7 +79,7 @@ internal static class TriadCardTour
             return;
         }
 
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
             Svc.Chat.PrintError(ChatStrings.InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy);
             return;

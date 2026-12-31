@@ -1,0 +1,8068 @@
+{
+  "118": {
+    "Author": "h-y3na",
+    "Source": "2.x - A Realm Reborn/Side Quests/La Noscea/Limsa/118_Licensed to Reave.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 128,
+          "At": [
+            18.387085,
+            47.600006,
+            -162.12714
+          ],
+          "Object": 1000915
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 128,
+          "At": [
+            -4.654114,
+            44.999847,
+            -241.84027
+          ],
+          "Object": 1000938
+        },
+        {
+          "Do": "Interact",
+          "Zone": 128,
+          "At": [
+            -54.64258,
+            44.000008,
+            -151.23218
+          ],
+          "Object": 1000947
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 128,
+          "At": [
+            18.387085,
+            47.600006,
+            -162.12714
+          ],
+          "Object": 1000915
+        }
+      ]
+    }
+  },
+  "428": {
+    "Author": "JerryWester",
+    "Source": "2.x - A Realm Reborn/MSQ-2/E6-2.55/428_Before the Dawn.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 155,
+          "At": [
+            264.91187,
+            302.26236,
+            -223.71259
+          ],
+          "Object": 1007603,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_GAIUSE616_00428_FORTEMPSGUARD00428_Q1_000_000",
+              "Yes": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "495": {
+    "Author": [
+      "JerryWester",
+      "Kiarra"
+    ],
+    "Source": "2.x - A Realm Reborn/Alliance Raid Quests/495_The Light of Hope.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 156,
+          "At": [
+            706.4468,
+            15.332714,
+            -71.27496
+          ],
+          "Object": 1011641
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 156,
+          "At": [
+            446.82983,
+            -5.306207,
+            -465.72064
+          ],
+          "Object": 1006725
+        }
+      ]
+    }
+  },
+  "510": {
+    "Author": "liza",
+    "Source": "2.x - A Realm Reborn/MSQ-1/Shared/510_A Wild Rose By Any Other Name.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 212,
+          "At": [
+            39.29187,
+            1.2148079,
+            0.8086548
+          ],
+          "Object": 1003783,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_MANFST207_00510_Q1_000_1",
+              "Answer": "TEXT_MANFST207_00510_A1_000_1"
+            }
+          ],
+          "Destination": 212
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 212,
+          "At": [
+            33.37146,
+            1.1999971,
+            6.454529
+          ],
+          "Object": 1005119
+        }
+      ],
+      "255": [
+        {
+          "Do": "AttuneAetheryte",
+          "Zone": 141
+        },
+        {
+          "Do": "UnlockTaxiStand",
+          "Zone": 141,
+          "At": [
+            -2.7314453,
+            -2.055717,
+            -158.52606
+          ],
+          "Object": 1001607
+        },
+        {
+          "Do": "UnlockTaxiStand",
+          "Zone": 147,
+          "At": [
+            54.947754,
+            4,
+            443.22876
+          ],
+          "Object": 1004152
+        },
+        {
+          "Do": "AttuneAetheryte",
+          "Zone": 147
+        },
+        {
+          "Do": "CompleteQuest",
+          "Zone": 145,
+          "At": [
+            -378.65265,
+            -55.75492,
+            106.79785
+          ],
+          "Object": 1003929
+        }
+      ]
+    }
+  },
+  "514": {
+    "Author": "JerryWester",
+    "Source": "2.x - A Realm Reborn/MSQ-2/A3-South Shroud, Buscarron’s Druthers/514_Into the Beast's Maw.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 153,
+          "At": [
+            -89.463684,
+            3.318795,
+            -168.9021
+          ],
+          "Object": 1000393
+        }
+      ],
+      "2": [
+        {
+          "Do": "Duty",
+          "Zone": 153
+        }
+      ],
+      "3": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "517": {
+    "Author": "JerryWester",
+    "Source": "2.x - A Realm Reborn/MSQ-2/B5-Western Thanalan/517_All Good Things.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 128,
+          "At": [
+            97.520386,
+            40.248554,
+            81.1322
+          ],
+          "Object": 1003281
+        }
+      ],
+      "2": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 140,
+          "At": [
+            -441.6419,
+            23.669865,
+            -358.9685
+          ],
+          "Object": 1004990,
+          "SideQuest": 699,
+          "SkipQuests": [
+            699
+          ]
+        },
+        {
+          "Do": "AcceptQuest",
+          "Zone": 140,
+          "At": [
+            -441.6419,
+            23.669865,
+            -358.9685
+          ],
+          "Object": 1004990,
+          "SideQuest": 3017,
+          "SkipQuests": [
+            3017
+          ]
+        },
+        {
+          "Do": "WalkTo",
+          "Zone": 140,
+          "At": [
+            -480.9181,
+            18.00103,
+            -386.862
+          ],
+          "Destination": 212,
+          "SkipZones": [
+            212
+          ]
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 212,
+          "At": [
+            36.057007,
+            0.32037354,
+            -1.5411987
+          ],
+          "Object": 1007467
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 145,
+          "At": [
+            -512.47424,
+            -16.42,
+            -7.522766
+          ],
+          "Object": 1006355,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_MANFST313_00517_Q1_000_050",
+              "Answer": "TEXT_MANFST313_00517_A3_000_053"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "576": {
+    "Author": "liza",
+    "Source": "2.x - A Realm Reborn/Unlocks/Gold Saucer/576_Like Sire Like Fledgling.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 148,
+          "At": [
+            -53.26935,
+            0.3093315,
+            69.41321
+          ],
+          "Object": 1010472
+        }
+      ]
+    }
+  },
+  "662": {
+    "Author": "h-y3na",
+    "Source": "2.x - A Realm Reborn/Side Quests/La Noscea/Limsa/662_Soothing the Savage Siren.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Emote",
+          "Zone": 128,
+          "At": [
+            84.09241,
+            44.399914,
+            132.34143
+          ],
+          "Object": 1000918,
+          "Emote": "kneel"
+        }
+      ],
+      "2": [
+        {
+          "Do": "Emote",
+          "Zone": 128,
+          "At": [
+            84.09241,
+            44.399914,
+            132.34143
+          ],
+          "Object": 1000918,
+          "Emote": "disappointed"
+        }
+      ],
+      "3": [
+        {
+          "Do": "Emote",
+          "Zone": 128,
+          "At": [
+            84.09241,
+            44.399914,
+            132.34143
+          ],
+          "Object": 1000918,
+          "Emote": "rally"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "683": {
+    "Author": "liza",
+    "Source": "2.x - A Realm Reborn/MSQ-1/Shared/683_Wood's Will Be Done.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 212,
+          "At": [
+            22.507019,
+            0.9999986,
+            -2.02948
+          ],
+          "Object": 1005012
+        }
+      ]
+    }
+  },
+  "684": {
+    "Author": "liza",
+    "Source": "2.x - A Realm Reborn/MSQ-1/Shared/684_Till Sea Swallows All.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 212,
+          "At": [
+            22.507019,
+            0.9999986,
+            -2.02948
+          ],
+          "Object": 1005012
+        }
+      ]
+    }
+  },
+  "685": {
+    "Author": "JerryWester",
+    "Source": "2.x - A Realm Reborn/MSQ-1/Shared/685_For Coin and Country.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 212,
+          "At": [
+            22.507019,
+            0.9999986,
+            -2.02948
+          ],
+          "Object": 1005012
+        }
+      ]
+    }
+  },
+  "705": {
+    "Author": "liza",
+    "Source": "2.x - A Realm Reborn/Sidequests/Weapon Enhancement/Zodiac Weapons/705_The Weaponsmith of Legend.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 156,
+          "At": [
+            25.589355,
+            29,
+            -825.37573
+          ],
+          "Object": 1001304
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 154,
+          "At": [
+            440.60822,
+            -0.9374456,
+            -63.35452
+          ],
+          "Object": 1003075
+        }
+      ]
+    }
+  },
+  "967": {
+    "Author": "JerryWester",
+    "Source": "2.x - A Realm Reborn/MSQ-2/C2-Western La Noscea, Isles of Umbra/967_History Repeating.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 138,
+          "At": [
+            -287.22064,
+            -40.98314,
+            407.64465
+          ],
+          "Object": 1006507
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 138,
+          "At": [
+            -312.03174,
+            -41.36315,
+            682.70386
+          ],
+          "Object": 1007716
+        }
+      ],
+      "3": [
+        {
+          "Do": "SinglePlayerDuty",
+          "Zone": 138,
+          "At": [
+            -307.75922,
+            -41.672424,
+            695.3993
+          ],
+          "Object": 2002189
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 138,
+          "At": [
+            -312.03174,
+            -41.36315,
+            682.70386
+          ],
+          "Object": 1007716
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 138,
+          "At": [
+            -266.5904,
+            -40.040386,
+            461.72266
+          ],
+          "Object": 1006503
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 138,
+          "At": [
+            321.1565,
+            -18.197807,
+            276.5697
+          ],
+          "Object": 1006497
+        }
+      ]
+    }
+  },
+  "994": {
+    "Author": "Kiarra",
+    "Source": "2.x - A Realm Reborn/Side Quests/Mor Dhona/994_Moon Sliver and Me.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Combat",
+          "Zone": 156,
+          "At": [
+            400.931,
+            -9.13782,
+            -751.644
+          ],
+          "Object": 2002211
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "1022": {
+    "Author": "Thaksin",
+    "Source": "2.x - A Realm Reborn/Side Quests/Thanalan/Southern Thanalan/1022_Zombies Are People Too.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 148,
+          "At": [
+            -196.79565,
+            78.11096,
+            49.851196
+          ],
+          "Object": 1006603
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 146,
+          "At": [
+            167.89502,
+            3.1102452,
+            972.5642
+          ],
+          "Object": 1004914
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 180,
+          "At": [
+            -278.73657,
+            4.1657104,
+            -580.04126
+          ],
+          "Object": 1006604
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 146,
+          "At": [
+            167.89502,
+            3.1102452,
+            972.5642
+          ],
+          "Object": 1004914
+        }
+      ],
+      "5": [
+        {
+          "Do": "UseItem",
+          "Zone": 146,
+          "At": [
+            -192.67111,
+            35.175262,
+            129.13567
+          ],
+          "Item": 2000779,
+          "Ground": true
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 146,
+          "At": [
+            -192.49261,
+            35.210636,
+            129.13708
+          ],
+          "Object": 1006605
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "1493": {
+    "Author": "Censored",
+    "Source": "2.x - A Realm Reborn/Allied Societies/Ixal/Story/1493_Spread Your Wings and Soar.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 154,
+          "At": [
+            -4.264094,
+            -40.94998,
+            178.43575
+          ],
+          "Object": 1009218
+        }
+      ],
+      "2": [
+        {
+          "Do": "Craft",
+          "Zone": 154,
+          "Item": 8133,
+          "SkipWithItem": true
+        },
+        {
+          "Do": "Interact",
+          "Zone": 154,
+          "At": [
+            149.43152,
+            -18.140299,
+            99.22937
+          ],
+          "Object": 1009199
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 155,
+          "At": [
+            586.694,
+            302.0293,
+            -169.45148
+          ],
+          "Object": 1009629
+        }
+      ],
+      "4": [
+        {
+          "Do": "UseItem",
+          "Zone": 155,
+          "At": [
+            588.9829,
+            302.08276,
+            -165.75879
+          ],
+          "Object": 2004448,
+          "Item": 2001439
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 155,
+          "At": [
+            586.694,
+            302.0293,
+            -169.45148
+          ],
+          "Object": 1009629
+        }
+      ],
+      "6": [
+        {
+          "Do": "UseItem",
+          "Zone": 155,
+          "At": [
+            708.7357,
+            287.52563,
+            109.97168
+          ],
+          "Object": 2004449,
+          "Item": 2001439,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "UseItem",
+          "Zone": 155,
+          "At": [
+            589.9595,
+            286.51855,
+            183.00134
+          ],
+          "Object": 2004450,
+          "Item": 2001439
+        }
+      ],
+      "7": [
+        {
+          "Do": "UseItem",
+          "Zone": 155,
+          "At": [
+            574.15125,
+            302.7848,
+            33.6156
+          ],
+          "Object": 2004451,
+          "Item": 2001439
+        }
+      ],
+      "8": [
+        {
+          "Do": "Interact",
+          "Zone": 155,
+          "At": [
+            586.694,
+            302.0293,
+            -169.45148
+          ],
+          "Object": 1009629
+        }
+      ],
+      "9": [
+        {
+          "Do": "Interact",
+          "Zone": 155,
+          "At": [
+            203.50952,
+            297.2045,
+            425.37573
+          ],
+          "Object": 1009693
+        }
+      ],
+      "10": [
+        {
+          "Do": "Interact",
+          "Zone": 154,
+          "At": [
+            149.43152,
+            -18.140299,
+            99.22937
+          ],
+          "Object": 1009199
+        }
+      ],
+      "11": [
+        {
+          "Do": "Interact",
+          "Zone": 154,
+          "At": [
+            160.35706,
+            -22.797548,
+            116.44153
+          ],
+          "Object": 1009707
+        }
+      ],
+      "12": [
+        {
+          "Do": "Interact",
+          "Zone": 154,
+          "At": [
+            149.43152,
+            -18.140299,
+            99.22937
+          ],
+          "Object": 1009199
+        }
+      ],
+      "13": [
+        {
+          "Do": "Craft",
+          "Zone": 154,
+          "Item": 8134,
+          "SkipWithItem": true
+        },
+        {
+          "Do": "Interact",
+          "Zone": 154,
+          "At": [
+            160.35706,
+            -22.797548,
+            116.44153
+          ],
+          "Object": 1009707
+        }
+      ],
+      "14": [
+        {
+          "Do": "Interact",
+          "Zone": 154,
+          "At": [
+            151.93408,
+            -18.41936,
+            100.72473
+          ],
+          "Object": 1009204,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_BANIXA008_01493_Q1_000_000",
+              "Answer": "TEXT_BANIXA008_01493_A1_000_001"
+            }
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 132,
+          "At": [
+            -63.767517,
+            -1.7171676,
+            11.673096
+          ],
+          "Object": 1009294
+        }
+      ]
+    }
+  },
+  "1582": {
+    "Author": "JerryWester",
+    "Source": "3.x - Heavensward/MSQ/A1-Coerthas Western Highlands 1, Sea of Clouds 1/1582_The Better Half.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 418,
+          "At": [
+            88.36499,
+            15.094684,
+            31.296265
+          ],
+          "Object": 1011192
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 433,
+          "At": [
+            -0.015319824,
+            0.022254245,
+            3.7078857
+          ],
+          "Object": 1013033
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 433,
+          "At": [
+            -0.22894287,
+            -9.313226e-10,
+            7.3395386
+          ],
+          "Object": 1013036
+        }
+      ]
+    }
+  },
+  "1596": {
+    "Author": "JerryWester",
+    "Source": "3.x - Heavensward/MSQ/A1-Coerthas Western Highlands 1, Sea of Clouds 1/1596_A Reward Long in Coming.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 401,
+          "At": [
+            -277.63788,
+            -184.59735,
+            741.60376
+          ],
+          "Object": 1011952
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 419,
+          "At": [
+            164.50745,
+            -12.634913,
+            -23.178528
+          ],
+          "Object": 1012375
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 433,
+          "At": [
+            -7.309082,
+            0.0035869647,
+            -0.5036011
+          ],
+          "Object": 1012329
+        }
+      ]
+    }
+  },
+  "1612": {
+    "Author": "JerryWester",
+    "Source": "3.x - Heavensward/MSQ/A3.2-The Dravanian Forelands/1612_Gifts for the Outcasts.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "AttuneAetheryte",
+          "Zone": 398
+        },
+        {
+          "Do": "UnlockTaxiStand",
+          "Zone": 398,
+          "At": [
+            -209.36908,
+            -35.41626,
+            162.92053
+          ],
+          "Object": 2005696
+        },
+        {
+          "Do": "Interact",
+          "Zone": 398,
+          "At": [
+            470.02356,
+            -49.89133,
+            20.370789
+          ],
+          "Object": 1011916
+        }
+      ],
+      "2": [
+        {
+          "Do": "Combat",
+          "Zone": 398,
+          "At": [
+            290.04944,
+            -65.506195,
+            2.676069
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 398,
+          "At": [
+            200,
+            -55.462486,
+            -233.44781
+          ],
+          "Object": 1012629
+        }
+      ]
+    }
+  },
+  "1616": {
+    "Author": "JerryWester",
+    "Source": "3.x - Heavensward/MSQ/A3.2-The Dravanian Forelands/1616_Lord of the Hive.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "WalkTo",
+          "Zone": 462,
+          "At": [
+            -5.6537967,
+            -0.012253165,
+            22.646173
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "WalkTo",
+          "Zone": 462,
+          "At": [
+            -17.24303,
+            0,
+            70.677536
+          ]
+        }
+      ],
+      "3": [
+        {
+          "Do": "Duty",
+          "Zone": 462
+        }
+      ],
+      "4": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 398,
+          "At": [
+            -10.940796,
+            -128.9908,
+            728.26733
+          ],
+          "Object": 1012656
+        }
+      ],
+      "255": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 398,
+          "At": [
+            470.02356,
+            -49.89133,
+            20.370789
+          ],
+          "Object": 1011916,
+          "SideQuest": 1797
+        },
+        {
+          "Do": "AcceptQuest",
+          "Zone": 398,
+          "At": [
+            -305.56195,
+            39.04307,
+            22.9953
+          ],
+          "Object": 1011937,
+          "SideQuest": 1802
+        },
+        {
+          "Do": "CompleteQuest",
+          "Zone": 398,
+          "At": [
+            56.351562,
+            -50.57729,
+            -142.50409
+          ],
+          "Object": 1014544
+        }
+      ]
+    }
+  },
+  "1650": {
+    "Author": "JerryWester",
+    "Source": "3.x - Heavensward/MSQ/A6-The Dravanian Hinterlands/1650_An Engineering Enterprise.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 418,
+          "At": [
+            114.579956,
+            24.412834,
+            -11.062805
+          ],
+          "Object": 1011223,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_HEAVNA601_01650_SCENE00008_EVENTAREA_WARP_YESNO_TITLE",
+              "Yes": true
+            }
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 428,
+          "At": [
+            -0.015319824,
+            0.019999694,
+            -6.302063
+          ],
+          "Object": 1013183
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 418,
+          "At": [
+            92.36279,
+            15.094684,
+            33.188354
+          ],
+          "Object": 1013162
+        }
+      ]
+    }
+  },
+  "1663": {
+    "Author": "JerryWester",
+    "Source": "3.x - Heavensward/MSQ/A7-Azys Lla/1663_The First Flight of the Excelsior.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 419,
+          "At": [
+            180.16321,
+            -16.028961,
+            34.6532
+          ],
+          "Object": 1012431
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 419,
+          "At": [
+            165.94177,
+            -14.34896,
+            51.651733
+          ],
+          "Object": 1012430
+        }
+      ],
+      "3": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 402,
+          "At": [
+            -861.84485,
+            -184.293,
+            -659.2356
+          ],
+          "Object": 1012854
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 402,
+          "At": [
+            -650.1717,
+            -176.45021,
+            -565.14844
+          ],
+          "Object": 1012792
+        }
+      ]
+    }
+  },
+  "1669": {
+    "Author": "JerryWester",
+    "Source": "3.x - Heavensward/MSQ/A7-Azys Lla/1669_Heavensward.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Combat",
+          "Zone": 402,
+          "At": [
+            -62.882446,
+            271.23285,
+            -5.661133
+          ],
+          "Object": 1012850
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 402,
+          "At": [
+            -62.882446,
+            271.23285,
+            -5.661133
+          ],
+          "Object": 1012850
+        }
+      ],
+      "3": [
+        {
+          "Do": "Duty",
+          "Zone": 402
+        }
+      ],
+      "4": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "5": [
+        {
+          "Do": "Duty",
+          "Zone": 402
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 433,
+          "At": [
+            0.7476196,
+            0.022254243,
+            4.623413
+          ],
+          "Object": 1012857
+        }
+      ]
+    }
+  },
+  "1793": {
+    "Author": "Thaksin",
+    "Source": "3.x - Heavensward/Side Quests/The Dravanian Forelands/1793_Yellow Stones.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 398,
+          "At": [
+            56.839844,
+            -49.92323,
+            -135.91211
+          ],
+          "Object": 1011931
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 398,
+          "At": [
+            -247.21143,
+            -77.62268,
+            819.4857
+          ],
+          "Object": 2005636,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 398,
+          "At": [
+            -187.24353,
+            -84.85547,
+            733.51636
+          ],
+          "Object": 2005635,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 398,
+          "At": [
+            -273.518,
+            -82.47504,
+            644.6478
+          ],
+          "Object": 2005633,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 398,
+          "At": [
+            -307.3015,
+            -80.1557,
+            665.6748
+          ],
+          "Object": 2005634,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 398,
+          "At": [
+            56.839844,
+            -49.92323,
+            -135.91211
+          ],
+          "Object": 1011931
+        }
+      ]
+    }
+  },
+  "1840": {
+    "Author": "Thaksin",
+    "Source": "3.x - Heavensward/Side Quests/The Churning Mists/1840_A Secret from Everyone.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 400,
+          "At": [
+            565.9419,
+            -9.445435,
+            -14.328308
+          ],
+          "Object": 2005720,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 400,
+          "At": [
+            664.39294,
+            -0.4730835,
+            -3.2807007
+          ],
+          "Object": 2005718,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 400,
+          "At": [
+            653.83374,
+            -0.7172241,
+            -70.02368
+          ],
+          "Object": 2005721,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 400,
+          "At": [
+            639.00195,
+            46.463623,
+            -113.05414
+          ],
+          "Object": 2005717,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 400,
+          "At": [
+            527.0923,
+            -4.287842,
+            -84.916504
+          ],
+          "Object": 2005719,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "1870": {
+    "Author": "Thaksin",
+    "Source": "3.x - Heavensward/Side Quests/Ishgard/1870_Caught in the Act.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 419,
+          "At": [
+            -218.40247,
+            -16.037292,
+            -34.683777
+          ],
+          "Object": 2006246,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 419,
+          "At": [
+            -229.23633,
+            -20.035156,
+            -83.05487
+          ],
+          "Object": 2006247,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 419,
+          "At": [
+            -252.1554,
+            -20.035156,
+            -57.66388
+          ],
+          "Object": 2006248,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 419,
+          "At": [
+            -174.18176,
+            -12.555469,
+            -21.561035
+          ],
+          "Object": 1012180
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 419,
+          "At": [
+            119.31018,
+            -12.634913,
+            -13.626343
+          ],
+          "Object": 1014721
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 419,
+          "At": [
+            118.791504,
+            -11.6427,
+            -13.351685
+          ],
+          "Object": 2006330
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "1874": {
+    "Author": "JerryWester",
+    "Source": "3.x - Heavensward/Aether Currents/The Sea of Clouds/1874_Honoring the Past.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 401,
+          "At": [
+            -656.76355,
+            -117.32357,
+            492.78992
+          ],
+          "Object": 1012055
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 401,
+          "At": [
+            -277.63788,
+            -184.59735,
+            741.60376
+          ],
+          "Object": 1011952
+        }
+      ]
+    }
+  },
+  "1898": {
+    "Author": "Thaksin",
+    "Source": "3.x - Heavensward/Side Quests/Coerthas Western Highlands/1898_A War without End.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -295.82666,
+            126.83744,
+            3.829956
+          ],
+          "Object": 1014153
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -294.6975,
+            126.84874,
+            4.5318604
+          ],
+          "Object": 1013710
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -519.1577,
+            119.39417,
+            -161.24213
+          ],
+          "Object": 1014154
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -527.245,
+            118.94699,
+            -163.13422
+          ],
+          "Object": 1014155
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -525.7191,
+            119.06604,
+            -165.72827
+          ],
+          "Object": 2006026
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -294.6975,
+            126.84874,
+            4.5318604
+          ],
+          "Object": 1013710
+        }
+      ],
+      "7": [
+        {
+          "Do": "UseItem",
+          "Zone": 397,
+          "At": [
+            -92.57648,
+            96.33008,
+            -645.1057
+          ],
+          "Object": 2006027,
+          "Item": 2001751
+        }
+      ],
+      "8": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -92.5155,
+            93.52246,
+            -623.621
+          ],
+          "Object": 2006028
+        },
+        {
+          "Do": "Combat",
+          "Zone": 397,
+          "At": [
+            -92.37683,
+            95.76039,
+            -640.7043
+          ],
+          "Object": 4621
+        }
+      ],
+      "9": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -92.57648,
+            96.33008,
+            -645.1057
+          ],
+          "Object": 2006460
+        }
+      ],
+      "10": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -294.6975,
+            126.84874,
+            4.5318604
+          ],
+          "Object": 1013710
+        }
+      ],
+      "11": [
+        {
+          "Do": "Interact",
+          "Zone": 397,
+          "At": [
+            -256.97723,
+            126.99508,
+            13.168518
+          ],
+          "Object": 1014147
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "1936": {
+    "Author": "JerryWester",
+    "Source": "3.x - Heavensward/Aether Currents/The Dravanian Hinterlands/1936_Louder than Words.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Combat",
+          "Zone": 399,
+          "At": [
+            56.196793,
+            83.32266,
+            -218.24187
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "Combat",
+          "Zone": 399,
+          "At": [
+            104.56799,
+            63.322918,
+            -218.18315
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "1965": {
+    "Author": "Thaksin",
+    "Source": "3.x - Heavensward/Side Quests/The Dravanian Hinterlands/1965_Over My Dead Gobbie.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 399,
+          "At": [
+            -617.8836,
+            150.38008,
+            327.19922
+          ],
+          "Object": 1013656
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 399,
+          "At": [
+            -617.76154,
+            153.8528,
+            349.35522
+          ],
+          "Object": 1013659
+        },
+        {
+          "Do": "Combat",
+          "Zone": 399,
+          "At": [
+            -617.76154,
+            153.8528,
+            349.35522
+          ],
+          "Object": 5049
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 399,
+          "At": [
+            -617.76154,
+            153.8528,
+            349.35522
+          ],
+          "Object": 1013659
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 399,
+          "At": [
+            -617.8836,
+            150.38008,
+            327.19922
+          ],
+          "Object": 1013656
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 478,
+          "At": [
+            -26.840637,
+            206.49944,
+            28.67163
+          ],
+          "Object": 1012133
+        }
+      ]
+    }
+  },
+  "2094": {
+    "Author": "liza",
+    "Source": "3.x - Heavensward/Raid Quests/2094_Enigma.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 399,
+          "At": [
+            -41.519836,
+            100.89075,
+            -181.99438
+          ],
+          "Object": 1014409
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 399,
+          "At": [
+            -42.37433,
+            100.87579,
+            -183.21509
+          ],
+          "Object": 1014402
+        }
+      ]
+    }
+  },
+  "2225": {
+    "Author": "plogon_enjoyer",
+    "Source": "3.x - Heavensward/Allied Societies/Vanu Vanu/Story/2225_The Nest of Honor.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 401,
+          "At": [
+            -818.143,
+            -129.93259,
+            -414.02307
+          ],
+          "Object": 1016088
+        }
+      ]
+    }
+  },
+  "2248": {
+    "Author": "ShermTank",
+    "Source": "3.x - Heavensward/Unlocks/Dungeons/2248_Storming the Hull.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 135,
+          "At": [
+            275.1659,
+            4.3723025,
+            729.15234
+          ],
+          "Object": 1009382
+        }
+      ],
+      "2": [
+        {
+          "Do": "Duty",
+          "Zone": 135
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2253": {
+    "Author": "liza",
+    "Source": "3.x - Heavensward/Raid Quests/2253_A Gob in the Machine.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 399,
+          "At": [
+            -38.651123,
+            100.943344,
+            -182.17749
+          ],
+          "Object": 1017001
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 399,
+          "At": [
+            -36.78955,
+            100.96887,
+            -184.25275
+          ],
+          "Object": 2006957
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 399,
+          "At": [
+            -49.94281,
+            100.66968,
+            -148.45508
+          ],
+          "Object": 1016641
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 399,
+          "At": [
+            -42.4964,
+            100.873566,
+            -183.12354
+          ],
+          "Object": 1016638
+        }
+      ]
+    }
+  },
+  "2260": {
+    "Author": "plogon_enjoyer",
+    "Source": "3.x - Heavensward/Allied Societies/Vath/Story/2260_A Symbiotic Friendship.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 398,
+          "At": [
+            73.19751,
+            -49.19563,
+            -139.05548
+          ],
+          "Object": 1011928
+        }
+      ]
+    }
+  },
+  "2327": {
+    "Author": "Skiaz",
+    "Source": "3.x - Heavensward/Allied Societies/Moogles/Story/2327_The Zenith of Craftsmanship.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 400,
+          "At": [
+            -344.22827,
+            59.038006,
+            317.1587
+          ],
+          "Object": 1017170,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 400,
+          "At": [
+            -363.82086,
+            60.896187,
+            306.38586
+          ],
+          "Object": 1017173,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2374": {
+    "Author": "liza",
+    "Source": "3.x - Heavensward/Alliance Raid Quests/2374_A Redbill Farewell.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 567,
+          "At": [
+            47.40979,
+            -15.364383,
+            41.885986
+          ],
+          "Object": 1018079
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 568,
+          "At": [
+            -1.2664795,
+            7.357448e-08,
+            -1.9684448
+          ],
+          "Object": 1018072
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 567,
+          "At": [
+            45.212402,
+            -15.420993,
+            25.77246
+          ],
+          "Object": 1018083
+        }
+      ]
+    }
+  },
+  "2449": {
+    "Author": "JerryWester",
+    "Source": "4.x - Stormblood/MSQ/A1.0-Rhalgr's Reach 1/2449_A Haven for the Bold.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            95.2926,
+            1.2333723,
+            -78.23309
+          ],
+          "Object": 1020339
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            -1.8463745,
+            2.6970465,
+            -68.833435
+          ],
+          "Object": 1020345
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            -117.60132,
+            0.5980477,
+            -65.812195
+          ],
+          "Object": 1020346
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            86.65588,
+            0,
+            88.70068
+          ],
+          "Object": 1020344
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 635,
+          "At": [
+            59.67798,
+            -8.1507994e-13,
+            -4.0742188
+          ],
+          "Object": 1020347
+        }
+      ]
+    }
+  },
+  "2472": {
+    "Author": "JerryWester",
+    "Source": "4.x - Stormblood/MSQ/A2-Kugane/2472_By the Grace of Lord Lolorito.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "AttuneAethernetShard",
+          "Zone": 628
+        },
+        {
+          "Do": "Interact",
+          "Zone": 628,
+          "At": [
+            150.80493,
+            14.7757225,
+            92.454346
+          ],
+          "Object": 1020480
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 639,
+          "At": [
+            1.5411377,
+            0,
+            -0.96136475
+          ],
+          "Object": 1020465
+        }
+      ]
+    }
+  },
+  "2478": {
+    "Author": "JerryWester",
+    "Source": "4.x - Stormblood/MSQ/A3.1-Ruby Sea/2478_Boys with Boats.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            150.46924,
+            1.2054443,
+            551.9645
+          ],
+          "Object": 2007848
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            116.105835,
+            -0.5,
+            499.32092
+          ],
+          "Object": 1019912
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 613,
+          "At": [
+            404.53186,
+            19.5081,
+            755.6113
+          ],
+          "Object": 1023650
+        }
+      ]
+    }
+  },
+  "2512": {
+    "Author": "JerryWester",
+    "Source": "4.x - Stormblood/MSQ/A4-Azim Steppe/2512_The Undying Ones.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 622,
+          "At": [
+            -447.74554,
+            3.0839548,
+            545.922
+          ],
+          "Object": 1021611
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 622,
+          "At": [
+            -450.6142,
+            3.3978803,
+            540.7339
+          ],
+          "Object": 1021613
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 622,
+          "At": [
+            -435.29413,
+            2.267429,
+            582.2689
+          ],
+          "Object": 1019320,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 622,
+          "At": [
+            -411.64264,
+            2.2485201,
+            617.1815
+          ],
+          "Object": 1019322,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 622,
+          "At": [
+            -473.0144,
+            2.320309,
+            616.907
+          ],
+          "Object": 1019321,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 622,
+          "At": [
+            -399.0387,
+            2.257562,
+            599.26746
+          ],
+          "Object": 1021615
+        }
+      ]
+    }
+  },
+  "2525": {
+    "Author": "JerryWester",
+    "Source": "4.x - Stormblood/MSQ/A5-Yanxia 2/2525_The World Turned Upside Down.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 614,
+          "At": [
+            -349.05017,
+            1.2300365,
+            -343.86212
+          ],
+          "Object": 1020255,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_STMBDA507_02525_Q1_000_092",
+              "Answer": "TEXT_STMBDA507_02525_A1_000_093"
+            }
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 614,
+          "At": [
+            -462.39417,
+            1.2300053,
+            546.1356
+          ],
+          "Object": 1020258
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 614,
+          "At": [
+            -472.12946,
+            1.2306242,
+            557.09155
+          ],
+          "Object": 1020263,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_STMBDA507_02525_Q2_000_191",
+              "Answer": "TEXT_STMBDA507_02525_A2_000_192"
+            }
+          ],
+          "Destination": 628
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 628,
+          "At": [
+            -175.92126,
+            -7.0001082,
+            53.81848
+          ],
+          "Object": 1020265
+        }
+      ]
+    }
+  },
+  "2553": {
+    "Author": "JerryWester",
+    "Source": "4.x - Stormblood/MSQ/A7-Lochs/2553_Stormblood.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Duty",
+          "Zone": 621
+        }
+      ],
+      "2": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "3": [
+        {
+          "Do": "Duty",
+          "Zone": 621
+        }
+      ],
+      "4": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            -584.4968,
+            21.62428,
+            -11.947815
+          ],
+          "Object": 1020356
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            -615.198,
+            34.00002,
+            -7.1870728
+          ],
+          "Object": 1021726,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            -651.51447,
+            50.000015,
+            -3.1281738
+          ],
+          "Object": 1021704,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            -650.3243,
+            50.00002,
+            0.869751
+          ],
+          "Object": 1022724,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            -672.694,
+            49.999725,
+            14.999573
+          ],
+          "Object": 1021698,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            -584.4968,
+            21.62428,
+            -11.947815
+          ],
+          "Object": 1020356
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 635,
+          "At": [
+            65.384766,
+            -0.41614467,
+            -80.24719
+          ],
+          "Object": 1021728
+        }
+      ]
+    }
+  },
+  "2612": {
+    "Author": "Aldia098",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2613": {
+    "Author": "Aldia098",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2680": {
+    "Author": "Kiarra",
+    "Source": "4.x - Stormblood/Sidequests/Othardian/The Ruby Sea/2680_A Dance with Snakes.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 613,
+          "At": [
+            45.8696,
+            20.9811,
+            -641.475
+          ],
+          "Object": 1021519
+        }
+      ],
+      "1": [
+        {
+          "Do": "Combat",
+          "Zone": 613,
+          "At": [
+            419.42535,
+            0.42102414,
+            -674.90454
+          ]
+        },
+        {
+          "Do": "Combat",
+          "Zone": 613,
+          "At": [
+            447.7592,
+            3.642196,
+            -594.10876
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2691": {
+    "Author": "alydev",
+    "Source": "4.x - Stormblood/Side Quests/The Ruby Sea/2691_Our Most Venerated Ancestor.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            727.2908,
+            0.27101767,
+            -295.1858
+          ],
+          "Object": 1023252
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            608.27026,
+            0.99176025,
+            -236.53015
+          ],
+          "Object": 2008796,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            563.8186,
+            -0.013562381,
+            -278.32205
+          ],
+          "Object": 2008795,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            546.4408,
+            0.7476196,
+            -228.71753
+          ],
+          "Object": 2008794,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            727.2908,
+            0.27101767,
+            -295.1858
+          ],
+          "Object": 1023252
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2707": {
+    "Author": "liza",
+    "Source": "4.x - Stormblood/Custom Deliveries/Kurenai/2707_The Two Princesses of Sui-no-Sato.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            -9.597961,
+            -196.98103,
+            -82.383545
+          ],
+          "Object": 1023281
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 613,
+          "At": [
+            8.46875,
+            -198.34206,
+            -157.15265
+          ],
+          "Object": 1023291,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_STMBDZ311_02707_Q1_000_160",
+              "Answer": "TEXT_STMBDZ311_02707_A1_000_162"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "2732": {
+    "Author": "alydev",
+    "Source": "4.x - Stormblood/Sidequests/Othardian/Yanxia Sidequests/2732_Tiger Blood.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Combat",
+          "Zone": 614,
+          "At": [
+            780.1987,
+            100.14141,
+            -248.58551
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2745": {
+    "Author": "Kiarra",
+    "Source": "4.x - Stormblood/Side Quests/Yanxia/2745_Criminal Phrenology.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Combat",
+          "Zone": 614,
+          "At": [
+            -515.8313,
+            55.46367,
+            332.5398
+          ],
+          "Object": 1022463
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 614,
+          "At": [
+            -515.8313,
+            55.46367,
+            332.5398
+          ],
+          "Object": 1022463,
+          "Wait": 5
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 614,
+          "At": [
+            -614.0078,
+            -97.032104,
+            500.23633
+          ],
+          "Object": 2008522
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2772": {
+    "Author": "alydev",
+    "Source": "4.x - Stormblood/Sidequests/Othardian/Azim Steppe Sidequests/2772_And Dzo It Goes.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 622,
+          "At": [
+            441.062,
+            -16.046766,
+            405.20325
+          ],
+          "Object": 1023402
+        }
+      ],
+      "2": [
+        {
+          "Do": "Combat",
+          "Zone": 622,
+          "At": [
+            421.68283,
+            -15.7144985,
+            436.9947
+          ]
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 622,
+          "At": [
+            441.062,
+            -16.046766,
+            405.20325
+          ],
+          "Object": 1023402
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2775": {
+    "Author": "Kiarra",
+    "Source": "4.x - Stormblood/Sidequests/Othardian/Azim Steppe Sidequests/2775_A Warm Welcome.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Combat",
+          "Zone": 622,
+          "At": [
+            204.01901,
+            22.460909,
+            -221.95341
+          ],
+          "Bits": [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 622,
+          "At": [
+            -13.870483,
+            66.544556,
+            -400.04578
+          ],
+          "Object": 2008719
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "2817": {
+    "Author": "alydev",
+    "Source": "4.x - Stormblood/Sidequests/Gyr Abanian/Fringes Sidequests/2817_Delicate as a Flower.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 612,
+          "At": [
+            339.576,
+            82.3406,
+            -76.524
+          ],
+          "Object": 1020818
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 612,
+          "At": [
+            -445.243,
+            137.827,
+            -519.554
+          ],
+          "Object": 2008841,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 612,
+          "At": [
+            -471.61227,
+            82.96684,
+            -264.07642
+          ],
+          "Object": 2008842,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 612,
+          "At": [
+            -506.798,
+            53.4342,
+            36.4842
+          ],
+          "Object": 2008843,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 612,
+          "At": [
+            -598.23,
+            36.4763,
+            328.664
+          ],
+          "Object": 2008844,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 612,
+          "At": [
+            -582.879,
+            36.5794,
+            466.606
+          ],
+          "Object": 2008845,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 612,
+          "At": [
+            339.576,
+            82.3406,
+            -76.524
+          ],
+          "Object": 1020818
+        }
+      ]
+    }
+  },
+  "2972": {
+    "Author": "JerryWester",
+    "Source": "4.x - Stormblood/MSQ/B-4.1/2972_Return of the Bull.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 621,
+          "At": [
+            339.62,
+            74.00002,
+            75.48633
+          ],
+          "Object": 1024063,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_STMBDB111_02972_Q1_000_000",
+              "Answer": "TEXT_STMBDB111_02972_A1_000_001"
+            }
+          ]
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            593.56055,
+            79.972534,
+            621.9425
+          ],
+          "Object": 2009048
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            749.9961,
+            70.139626,
+            522.88086
+          ],
+          "Object": 1024065,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_STMBDB111_02972_Q2_000_000",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "3": [
+        {
+          "Do": "SinglePlayerDuty",
+          "Zone": 737,
+          "At": [
+            245.07507,
+            122,
+            -349.0807
+          ],
+          "Object": 1024066
+        }
+      ],
+      "4": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 737,
+          "At": [
+            251.69751,
+            122,
+            -345.5406
+          ],
+          "Object": 1024206
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            741.1764,
+            70,
+            525.5055
+          ],
+          "Object": 1024068
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            741.1764,
+            70,
+            525.5055
+          ],
+          "Object": 1024068
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 635,
+          "At": [
+            165.61469,
+            13.02367,
+            -90.53424
+          ],
+          "Object": 1019468
+        }
+      ]
+    }
+  },
+  "3074": {
+    "Author": "JerryWester",
+    "Source": "4.x - Stormblood/MSQ/D-4.3/3074_The Primary Agreement.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "Interact",
+          "Zone": 759,
+          "At": [
+            -10.330383,
+            0.19997318,
+            12.893799
+          ],
+          "Object": 1024974,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_STMBDD105_03074_EVENTAREA_WARP_100_004",
+              "Yes": true
+            }
+          ],
+          "Destination": 744
+        },
+        {
+          "Do": "AcceptQuest",
+          "Zone": 744,
+          "At": [
+            0.19836426,
+            0.021091364,
+            -3.0975952
+          ],
+          "Object": 1024999
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 614,
+          "At": [
+            239.12415,
+            0.9334852,
+            754.1161
+          ],
+          "Object": 1025523
+        }
+      ],
+      "2": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "3": [
+        {
+          "Do": "Duty",
+          "Zone": 786
+        }
+      ],
+      "4": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 786,
+          "At": [
+            4.3182373,
+            -8.000055,
+            44.327393
+          ],
+          "Object": 1025528
+        }
+      ],
+      "6": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 759,
+          "At": [
+            4.7455444,
+            0,
+            16.067688
+          ],
+          "Object": 1025538
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 744,
+          "At": [
+            0.19836426,
+            0.021091362,
+            -3.0060425
+          ],
+          "Object": 1025597
+        }
+      ]
+    }
+  },
+  "3132": {
+    "Author": "alydev",
+    "Source": "4.x - Stormblood/Sidequests/Records of Unusual Endeavors/Heaven-on-High/3132_On the Shoulders of Giants.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 613,
+          "At": [
+            -2.00187,
+            3.03082,
+            -611.336
+          ],
+          "Object": 1025846
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            123.561,
+            4.5389,
+            -738.615
+          ],
+          "Object": 2009515,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_STMBDY702_03132_Q1_000_000",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            -214.266,
+            31.7235,
+            -850.389
+          ],
+          "Object": 2009516
+        },
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            -178.025,
+            1.72418,
+            -891.597
+          ],
+          "Object": 2009572
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 613,
+          "At": [
+            -2.00187,
+            3.03082,
+            -611.336
+          ],
+          "Object": 1025846
+        }
+      ]
+    }
+  },
+  "3149": {
+    "Author": "JerryWester",
+    "Source": "4.x - Stormblood/MSQ/E-4.4/3149_Prelude in Violet.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 351,
+          "At": [
+            -9.201294,
+            0,
+            -5.44751
+          ],
+          "Object": 1026247
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 128,
+          "At": [
+            66.20886,
+            40,
+            69.93213
+          ],
+          "Object": 1026249
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 128,
+          "At": [
+            66.20886,
+            40,
+            69.93213
+          ],
+          "Object": 1026249
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 351,
+          "At": [
+            1.4800415,
+            -1.1041565e-05,
+            -11.734253
+          ],
+          "Object": 1025549
+        }
+      ]
+    }
+  },
+  "3151": {
+    "Author": "liza",
+    "Source": "4.x - Stormblood/Side Stories/Hildibrand/3151_Good Swords, Good Dogs.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            841.27563,
+            1.1792023,
+            861.90576
+          ],
+          "Object": 1026355
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            495.6587,
+            29.394592,
+            722.0111
+          ],
+          "Object": 1019166
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            433.73767,
+            30.29471,
+            780.69727
+          ],
+          "Object": 1026366
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 613,
+          "At": [
+            297.32202,
+            0.35283074,
+            470.51184
+          ],
+          "Object": 1026367
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 628,
+          "At": [
+            -35.080566,
+            5.983372,
+            -152.23932
+          ],
+          "Object": 1026369
+        }
+      ]
+    }
+  },
+  "3157": {
+    "Author": "liza",
+    "Source": "4.x - Stormblood/Raid Quests/3157_To Kweh under Distant Skies.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 612,
+          "At": [
+            462.8518,
+            69.31414,
+            525.9021
+          ],
+          "Object": 1024746
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            112.7489,
+            0.65204155,
+            60.227295
+          ],
+          "Object": 1023687
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            113.23718,
+            0.6520417,
+            56.839844
+          ],
+          "Object": 1026712,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_STMBDR304_03157_Q1_000_102",
+              "Answer": "TEXT_STMBDR304_03157_A1_000_103"
+            }
+          ]
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            -38.92578,
+            -0.0364509,
+            -3.7385254
+          ],
+          "Object": 1026465
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            -114.58002,
+            0.5980477,
+            -33.829346
+          ],
+          "Object": 1026466
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            -150.4082,
+            -2.7350852,
+            -139.20807
+          ],
+          "Object": 1026467
+        }
+      ],
+      "7": [
+        {
+          "Do": "Emote",
+          "Zone": 635,
+          "At": [
+            -150.4082,
+            -2.7350852,
+            -139.20807
+          ],
+          "Object": 1026467,
+          "Emote": "pet"
+        }
+      ],
+      "8": [
+        {
+          "Do": "Interact",
+          "Zone": 635,
+          "At": [
+            -13.778931,
+            0.98160696,
+            70.54236
+          ],
+          "Object": 1026468
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 635,
+          "At": [
+            112.7489,
+            0.65204155,
+            60.227295
+          ],
+          "Object": 1023687
+        }
+      ]
+    }
+  },
+  "3189": {
+    "Author": "liza",
+    "Source": "4.x - Stormblood/Alliance Raid Quests/3189_The City of Lost Angels.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 735,
+          "At": [
+            -9.10968,
+            -2.9294104e-06,
+            -7.309082
+          ],
+          "Object": 1026978
+        }
+      ],
+      "1": [
+        {
+          "Do": "Duty",
+          "Zone": 735
+        }
+      ],
+      "2": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 735,
+          "At": [
+            -12.008911,
+            0.046870746,
+            -1.1750488
+          ],
+          "Object": 1026979
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 628,
+          "At": [
+            -42.25226,
+            15.000004,
+            42.557373
+          ],
+          "Object": 1024149
+        }
+      ]
+    }
+  },
+  "3301": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/MSQ/A4-Crystarium 2/3301_Warrior of Darkness.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 819,
+          "At": [
+            -4.501404,
+            -2.4866313e-07,
+            -7.370178
+          ],
+          "Object": 1028929
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 819,
+          "At": [
+            -57.358704,
+            -7.4820004,
+            118.08948
+          ],
+          "Object": 1027224
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 819,
+          "At": [
+            -20.126648,
+            3.9998171,
+            204.24194
+          ],
+          "Object": 1027322
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 819,
+          "At": [
+            65.11023,
+            1.7160122,
+            249.7749
+          ],
+          "Object": 1030610,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_LUCKMA402_03301_Q1_000_000",
+              "Yes": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "3320": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/MSQ/B-Il Mheg/3320_Acht-la Ormh Inn.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 816,
+          "At": [
+            -143.32806,
+            116.868774,
+            -274.15887
+          ],
+          "Object": 2009840
+        }
+      ],
+      "2": [
+        {
+          "Do": "Duty",
+          "Zone": 816
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 816,
+          "At": [
+            -378.50006,
+            49.038586,
+            468.65027
+          ],
+          "Object": 1029583
+        }
+      ]
+    }
+  },
+  "3341": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/MSQ/C-Rak'tika/3341_Bearing with It.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 817,
+          "At": [
+            453.05554,
+            33.66181,
+            -156.9696
+          ],
+          "Object": 1029231
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 817,
+          "At": [
+            -87.87671,
+            -19.022131,
+            298.20703
+          ],
+          "Object": 1029197
+        }
+      ]
+    }
+  },
+  "3455": {
+    "Author": "Saputello",
+    "Source": "5.x - Shadowbringers/Side Quests/The Rak'tika Greatwood/3455_An Express Delivery.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 817,
+          "At": [
+            -412.37506,
+            1.9149826,
+            499.53455
+          ],
+          "Object": 1031350,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_LUCKZE021_03455_Q1_000_000",
+              "Answer": "TEXT_LUCKZE021_03455_A1_000_001"
+            },
+            {
+              "Type": "List",
+              "Prompt": "TEXT_LUCKZE021_03455_Q1_000_000",
+              "Answer": "TEXT_LUCKZE021_03455_A1_000_002"
+            }
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "3510": {
+    "Author": "Kiarra",
+    "Source": "5.x - Shadowbringers/Side Quests/Amh Araeng/3510_Mystery Miners.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 815,
+          "At": [
+            -479.218,
+            45.554,
+            -228.667
+          ],
+          "Object": 1027925
+        }
+      ],
+      "1": [
+        {
+          "Do": "Emote",
+          "Zone": 815,
+          "At": [
+            -286.0449,
+            20.617725,
+            -223.41017
+          ],
+          "Emote": "kneel"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 815,
+          "At": [
+            -479.218,
+            45.554,
+            -228.667
+          ],
+          "Object": 1027925
+        }
+      ]
+    }
+  },
+  "3577": {
+    "Author": "alydev",
+    "Source": "5.x - Shadowbringers/Side Quests/Tempest/3577_Pearls of the Deep.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Combat",
+          "Zone": 818,
+          "At": [
+            529.9056,
+            375.61404,
+            -47.72653
+          ],
+          "Bits": [
+            0,
+            16,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Do": "Combat",
+          "Zone": 818,
+          "At": [
+            463.74878,
+            391.7334,
+            -650.34375
+          ],
+          "Bits": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "Do": "Combat",
+          "Zone": 818,
+          "At": [
+            441.4224,
+            430.61417,
+            -871.17426
+          ],
+          "Bits": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "3618": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/MSQ/D-Amh Araeng 2/3618_Have a Heart.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 815,
+          "At": [
+            -543.6942,
+            49.964603,
+            -172.47278
+          ],
+          "Object": 1029754
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 815,
+          "At": [
+            -503.19678,
+            45.72556,
+            -254.01697
+          ],
+          "Object": 1029761
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 815,
+          "At": [
+            -484.48926,
+            45.553265,
+            -212.29883
+          ],
+          "Object": 1029638
+        }
+      ]
+    }
+  },
+  "3641": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/MSQ/E-Kholusia 2/3641_That None Shall Ever Again.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 814,
+          "At": [
+            -137.59064,
+            352.35822,
+            -190.90564
+          ],
+          "Object": 1030250
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 814,
+          "At": [
+            -137.59064,
+            352.35822,
+            -190.90564
+          ],
+          "Object": 1030250
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 814,
+          "At": [
+            -137.59064,
+            353.53625,
+            -192.52313
+          ],
+          "Object": 2010098
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 814,
+          "At": [
+            -141.22229,
+            352.35822,
+            -188.95251
+          ],
+          "Object": 1030253
+        }
+      ]
+    }
+  },
+  "3644": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/MSQ/F-Tempest/3644_Reassuring the Masses.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 819,
+          "At": [
+            -57.358704,
+            -7.4820004,
+            118.08948
+          ],
+          "Object": 1027224
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 819,
+          "At": [
+            -30.807983,
+            -0.64999914,
+            -51.438232
+          ],
+          "Object": 1027248
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 819,
+          "At": [
+            -61.84485,
+            -17.72202,
+            -266.2547
+          ],
+          "Object": 1027226
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 819,
+          "At": [
+            -9.323303,
+            20.1973,
+            -136.52252
+          ],
+          "Object": 1027232
+        }
+      ]
+    }
+  },
+  "3651": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/MSQ/F-Tempest/3651_The Illuminated Land.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            609.7047,
+            350.3518,
+            -197.95532
+          ],
+          "Object": 1027757
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            514.6715,
+            356.58453,
+            -268.51306
+          ],
+          "Object": 1031279
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            400.59497,
+            303.51035,
+            -245.10571
+          ],
+          "Object": 1030570
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            302.02173,
+            238.75215,
+            -346.15094
+          ],
+          "Object": 1030532
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            87.937744,
+            199.56166,
+            -143.0534
+          ],
+          "Object": 1030527
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            -182.66577,
+            139.76859,
+            -220.93542
+          ],
+          "Object": 1030528
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            -501.915,
+            127.18983,
+            -257.435
+          ],
+          "Object": 1030534
+        }
+      ],
+      "8": [
+        {
+          "Do": "WalkTo",
+          "Zone": 818,
+          "At": [
+            -789.7743,
+            73.83459,
+            -217.70619
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 818,
+          "At": [
+            -792.9656,
+            73.244484,
+            -211.62744
+          ],
+          "Object": 1030344
+        }
+      ]
+    }
+  },
+  "3654": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/MSQ/F-Tempest/3654_Shadowbringers.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            -246.2959,
+            -266.0001,
+            446.1891
+          ],
+          "Object": 1030556
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            -243.39667,
+            -266.0001,
+            442.4657
+          ],
+          "Object": 1030561
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            -246.02124,
+            -266.0001,
+            443.4729
+          ],
+          "Object": 1030560
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            -241.32147,
+            -266.0001,
+            444.08325
+          ],
+          "Object": 1030558
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            -242.66425,
+            -266.0001,
+            447.83704
+          ],
+          "Object": 1030559
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 818,
+          "At": [
+            -356.8628,
+            -229.0648,
+            700.34326
+          ],
+          "Object": 1030562
+        }
+      ],
+      "7": [
+        {
+          "Do": "Duty",
+          "Zone": 818
+        }
+      ],
+      "8": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "9": [
+        {
+          "Do": "Duty",
+          "Zone": 881
+        }
+      ],
+      "10": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "11": [
+        {
+          "Do": "Interact",
+          "Zone": 844,
+          "At": [
+            -0.015319824,
+            -1.0530548e-13,
+            -6.0273438
+          ],
+          "Object": 1030576
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 351,
+          "At": [
+            -2.4262085,
+            0,
+            -9.10968
+          ],
+          "Object": 1031257
+        }
+      ]
+    }
+  },
+  "3683": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/Allied Societies/Pixies/Story/3683_Manic Pixie Dream Realm.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 813,
+          "At": [
+            152.48328,
+            0.21766767,
+            655.4512
+          ],
+          "Object": 1031843
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 813,
+          "At": [
+            -200.09155,
+            2.2048368,
+            737.8804
+          ],
+          "Object": 1031845
+        }
+      ],
+      "3": [
+        {
+          "Do": "Combat",
+          "Zone": 813,
+          "At": [
+            234.24565,
+            10.83118,
+            738.46594
+          ]
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 813,
+          "At": [
+            231.92188,
+            9.887029,
+            726.74133
+          ],
+          "Object": 1031847
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 813,
+          "At": [
+            -204.76086,
+            2.4649847,
+            739.9557
+          ],
+          "Object": 1031846
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 816,
+          "At": [
+            -461.53967,
+            72.51729,
+            586.48047
+          ],
+          "Object": 1031808,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_BANPIX001_03683_EVENTAREA_WARP_000_133",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "7": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "8": [
+        {
+          "Do": "Interact",
+          "Zone": 889,
+          "At": [
+            55.588623,
+            -1.6532946,
+            48.599854
+          ],
+          "Object": 1031850
+        }
+      ],
+      "9": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "10": [
+        {
+          "Do": "Interact",
+          "Zone": 890,
+          "At": [
+            -18.295654,
+            6.8822618,
+            -67.338135
+          ],
+          "Object": 1032348
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 816,
+          "At": [
+            -464.59143,
+            71.76874,
+            573.8766
+          ],
+          "Object": 1031806,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_BANPIX001_03683_Q3_000_000",
+              "Answer": "TEXT_BANPIX001_03683_A3_000_001"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "3737": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/Class Quests/BLU/3737_Blue Cheese.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 131,
+          "At": [
+            63.126587,
+            14.005002,
+            89.86035
+          ],
+          "Object": 1026852
+        }
+      ]
+    }
+  },
+  "3783": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/Trial Quests/3783_Ruby Doomsday.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 621,
+          "At": [
+            -524.55945,
+            8.698304,
+            -15.487976
+          ],
+          "Object": 1026804,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_LUCKYW101_03783_Q3_000_000",
+              "Yes": true
+            },
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_LUCKYW101_03783_Q4_000_000",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 829,
+          "At": [
+            -482.0478,
+            107.63,
+            121.934814
+          ],
+          "Object": 1032582
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 829,
+          "At": [
+            -465.53754,
+            107.63,
+            130.35779
+          ],
+          "Object": 1032585
+        }
+      ],
+      "4": [
+        {
+          "Do": "Duty",
+          "Zone": 829
+        }
+      ],
+      "5": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 829,
+          "At": [
+            -473.89948,
+            107.63,
+            132.86023
+          ],
+          "Object": 1032861
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 829,
+          "At": [
+            -481.3764,
+            107.63,
+            122.78931
+          ],
+          "Object": 1032851
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 621,
+          "At": [
+            -505.42462,
+            7.68313,
+            51.621216
+          ],
+          "Object": 1032586
+        }
+      ]
+    }
+  },
+  "3794": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/Allied Societies/Qitari/Story/3794_The Stewards of Note.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 817,
+          "At": [
+            463.79797,
+            6.95506,
+            -199.02344
+          ],
+          "Object": 1032721
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 817,
+          "At": [
+            607.84314,
+            -41.031555,
+            -281.8189
+          ],
+          "Object": 2010996
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 817,
+          "At": [
+            796.7803,
+            -45.83978,
+            -194.01855
+          ],
+          "Object": 1032724
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 817,
+          "At": [
+            795.7732,
+            -45.836327,
+            -192.40106
+          ],
+          "Object": 1032725,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_BANQIQ001_03794_Q3_000_000",
+              "Answer": "TEXT_BANQIQ001_03794_A3_000_001"
+            }
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "Gather",
+          "Zone": 817,
+          "Jobs": [
+            "Miner"
+          ]
+        },
+        {
+          "Do": "Gather",
+          "Zone": 817,
+          "Jobs": [
+            "Botanist"
+          ]
+        },
+        {
+          "Do": "Fish",
+          "Zone": 817,
+          "Jobs": [
+            "Fisher"
+          ]
+        },
+        {
+          "Do": "CompleteQuest",
+          "Zone": 817,
+          "At": [
+            796.7803,
+            -45.83978,
+            -194.01855
+          ],
+          "Object": 1032724
+        }
+      ]
+    }
+  },
+  "3901": {
+    "Author": [
+      "Theo",
+      "alydev"
+    ],
+    "Source": "5.x - Shadowbringers/Allied Societies/Dwarves/Story/3901_Tanks for the Memory.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 813,
+          "At": [
+            -607.72107,
+            65.602394,
+            -412.71082
+          ],
+          "Object": 1033710,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_BANDWA006_03901_Q1_000_000",
+              "Answer": "TEXT_BANDWA006_03901_A1_000_001"
+            }
+          ]
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 813,
+          "At": [
+            -354.5434,
+            100.1054,
+            -603.7537
+          ],
+          "Object": 1033744
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 813,
+          "At": [
+            -351.36957,
+            100.1054,
+            -603.60114
+          ],
+          "Object": 1033746
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 813,
+          "At": [
+            -355.6115,
+            100.1054,
+            -603.20447
+          ],
+          "Object": 1033729
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "3951": {
+    "Author": "Kage",
+    "Source": "5.x - Shadowbringers/Relics/3951_The Lady of Blades.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "Interact",
+          "Zone": 915,
+          "At": [
+            -29.8377,
+            -0.413813,
+            -34.3507
+          ],
+          "Object": 1032080,
+          "Destination": 920,
+          "SkipZones": [
+            920
+          ]
+        },
+        {
+          "Do": "AcceptQuest",
+          "Zone": 920,
+          "At": [
+            -216.449,
+            4.98969,
+            830.869
+          ],
+          "Object": 1034001,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_LUCKSA111_03951_Q1_000_100",
+              "Answer": "TEXT_LUCKSA111_03951_A1_000_100"
+            }
+          ]
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 915,
+          "At": [
+            -29.8377,
+            -0.413813,
+            -34.3507
+          ],
+          "Object": 1032080,
+          "Destination": 920,
+          "SkipZones": [
+            920
+          ]
+        },
+        {
+          "Do": "WaitForManualProgress",
+          "Zone": 920
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 915,
+          "At": [
+            -29.8377,
+            -0.413813,
+            -34.3507
+          ],
+          "Object": 1032080,
+          "Destination": 920,
+          "SkipZones": [
+            920
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 920,
+          "At": [
+            -216.449,
+            4.98969,
+            830.869
+          ],
+          "Object": 1034001
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 915,
+          "At": [
+            16.7164,
+            0.0374599,
+            -17.9077
+          ],
+          "Object": 1032881
+        }
+      ]
+    }
+  },
+  "3979": {
+    "Author": "liza",
+    "Source": "5.x - Shadowbringers/Raid Quests/3979_Where I Belong.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 878,
+          "At": [
+            -7.0039062,
+            -2.4980054,
+            21.591492
+          ],
+          "Object": 1034522
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 815,
+          "At": [
+            380.66675,
+            -64.28985,
+            510.58203
+          ],
+          "Object": 1034508
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 815,
+          "At": [
+            265.3086,
+            7.1558266,
+            -237.81189
+          ],
+          "Object": 1032715
+        }
+      ]
+    }
+  },
+  "4088": {
+    "Author": "Aldia098",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 975,
+          "Object": 1036657,
+          "At": [
+            697.971,
+            296.094,
+            678.711
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "Combat",
+          "Zone": 975,
+          "Object": 2011555,
+          "At": [
+            175.921,
+            303.487,
+            -233.356
+          ]
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 975,
+          "Object": 2011614,
+          "At": [
+            175.93,
+            303.516,
+            -233.335
+          ]
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 975,
+          "Object": 1036746,
+          "At": [
+            681.33,
+            296.071,
+            636.072
+          ]
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 975,
+          "Object": 1036746,
+          "At": [
+            681.33,
+            296.071,
+            636.072
+          ]
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 975,
+          "Object": 1036747,
+          "At": [
+            677.926,
+            296.069,
+            636.388
+          ]
+        }
+      ],
+      "7": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 915,
+          "Object": 1032881,
+          "At": [
+            16.716,
+            0.037,
+            -17.908
+          ]
+        }
+      ]
+    }
+  },
+  "4269": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/Side Quests/Radz-at-Han/4269_A Bond Eternal.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 963,
+          "At": [
+            67.826294,
+            -24.693443,
+            -238.08661
+          ],
+          "Object": 1041282
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "4362": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/MSQ/A-Thavnair1-Labyrinthos1/4362_Glorified Ratcatcher.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 956,
+          "At": [
+            -1.5411987,
+            170.403,
+            -748.0125
+          ],
+          "Object": 1038692
+        }
+      ],
+      "2": [
+        {
+          "Do": "Combat",
+          "Zone": 956,
+          "At": [
+            128.00781,
+            186.03699,
+            -740.9324
+          ],
+          "Object": 1038699
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 956,
+          "At": [
+            128.00781,
+            186.03699,
+            -740.9324
+          ],
+          "Object": 1038699
+        }
+      ],
+      "4": [
+        {
+          "Do": "Combat",
+          "Zone": 956,
+          "At": [
+            259.0829,
+            166.40231,
+            -595.69696
+          ],
+          "Object": 1038700
+        }
+      ],
+      "5": [
+        {
+          "Do": "UseItem",
+          "Zone": 956,
+          "At": [
+            259.0829,
+            166.40231,
+            -595.69696
+          ],
+          "Object": 1038700,
+          "Item": 2003129
+        }
+      ],
+      "6": [
+        {
+          "Do": "UseItem",
+          "Zone": 956,
+          "At": [
+            280.38452,
+            216.34708,
+            -823.3921
+          ],
+          "Object": 1038701,
+          "Item": 2003129,
+          "Wait": 2
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 956,
+          "At": [
+            -1.9074707,
+            170.403,
+            -751.5221
+          ],
+          "Object": 1038757
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 956,
+          "At": [
+            394.27783,
+            165.94997,
+            -521.294
+          ],
+          "Object": 1038702
+        }
+      ]
+    }
+  },
+  "4374": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/MSQ/A-Thavnair1-Labyrinthos1/4374_A Boy's Errand.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 957,
+          "At": [
+            -508.84262,
+            -3.7109916e-05,
+            -20.767578
+          ],
+          "Object": 1037670,
+          "SideQuest": 4203
+        },
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            -384.1764,
+            12.2027235,
+            28.244385
+          ],
+          "Object": 1038642
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            -384.1764,
+            12.2027235,
+            28.244385
+          ],
+          "Object": 1038642,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_AKTKMA118_04374_Q1_000_041",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            -568.99365,
+            9.817484,
+            -569.8787
+          ],
+          "Object": 1037646
+        },
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            -562.005,
+            9.817466,
+            -585.1987
+          ],
+          "Object": 1037648
+        },
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            -588.83044,
+            9.81748,
+            -590.08167
+          ],
+          "Object": 1037647
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            -549.24854,
+            9.817465,
+            -563.04266
+          ],
+          "Object": 1038645
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            -557.641,
+            9.672808,
+            -555.04694
+          ],
+          "Object": 1038648,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_AKTKMA118_04374_Q2_000_141",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "6": [
+        {
+          "Do": "WalkTo",
+          "Zone": 957,
+          "At": [
+            -103.68971,
+            88.84356,
+            -608.6588
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 957,
+          "At": [
+            -92.97333,
+            89.5583,
+            -642.3591
+          ],
+          "Object": 1037649
+        }
+      ]
+    }
+  },
+  "4393": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/MSQ/B-Garlemald/4393_Strange Bedfellows.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 958,
+          "At": [
+            -321.49237,
+            22.009079,
+            424.00232
+          ],
+          "Object": 1041753,
+          "SideQuest": 4498
+        },
+        {
+          "Do": "Interact",
+          "Zone": 958,
+          "At": [
+            495.50623,
+            10.800001,
+            -425.2232
+          ],
+          "Object": 1039917
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 958,
+          "At": [
+            500.57214,
+            -36.65,
+            -178.85101
+          ],
+          "Object": 1037715
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 958,
+          "At": [
+            524.43726,
+            -36.65,
+            -186.69415
+          ],
+          "Object": 1037716
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 958,
+          "At": [
+            549.7977,
+            -36.61618,
+            -260.57837
+          ],
+          "Object": 1037719
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 958,
+          "At": [
+            547.5089,
+            -35.24417,
+            -192.73676
+          ],
+          "Object": 1039924
+        }
+      ],
+      "6": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 958,
+          "At": [
+            496.94043,
+            10.887661,
+            -418.57025
+          ],
+          "Object": 1040633,
+          "SideQuest": 4232
+        },
+        {
+          "Do": "Combat",
+          "Zone": 958,
+          "At": [
+            507.042,
+            8.8654175,
+            64.68298
+          ],
+          "Object": 2012111,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Combat",
+          "Zone": 958,
+          "At": [
+            338.49072,
+            2.304016,
+            94.77368
+          ],
+          "Object": 2012109,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 958,
+          "At": [
+            79.42322,
+            0.62561035,
+            153.24634
+          ],
+          "Object": 2012108,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Combat",
+          "Zone": 958,
+          "At": [
+            -25.558899,
+            -12.954956,
+            396.96338
+          ],
+          "Object": 2012110,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16
+          ]
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 958,
+          "At": [
+            -208.33148,
+            15.486622,
+            450.88867
+          ],
+          "Object": 1039930
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 958,
+          "At": [
+            -351.15588,
+            23.742596,
+            418.4176
+          ],
+          "Object": 1039931
+        }
+      ]
+    }
+  },
+  "4449": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/MSQ/F-Labyrinthos2/4449_Her Children, One and All.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 956,
+          "At": [
+            -234.6991,
+            -224.38274,
+            349.01953
+          ],
+          "Object": 1040487,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_AKTKMF111_04449_Q2_000_190",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "Duty",
+          "Zone": 956
+        }
+      ],
+      "3": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "4": [
+        {
+          "Do": "Duty",
+          "Zone": 1030
+        }
+      ],
+      "5": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 956,
+          "At": [
+            -221.4237,
+            -224.3827,
+            364.40063
+          ],
+          "Object": 1040503
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 962,
+          "At": [
+            -101.76245,
+            4.357494,
+            0.7476196
+          ],
+          "Object": 1038588,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_AKTKMF111_04449_Q4_000_344",
+              "Yes": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "4464": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/MSQ/G-UltimaThule/4464_Endwalker.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Duty",
+          "Zone": 960
+        }
+      ],
+      "2": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "3": [
+        {
+          "Do": "Duty",
+          "Zone": 1029
+        }
+      ],
+      "4": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 960,
+          "At": [
+            -0.80877686,
+            637.10297,
+            -3.5858765
+          ],
+          "Object": 1041180,
+          "Choices": [
+            {
+              "Prompt": "TEXT_AKTKMG115_04464_Q4_000_090",
+              "Type": "YesNo",
+              "Yes": true
+            }
+          ],
+          "Destination": 1026
+        },
+        {
+          "Do": "SinglePlayerDuty",
+          "Zone": 1026,
+          "At": [
+            99.99231,
+            0,
+            89.98242
+          ],
+          "Object": 1041179
+        }
+      ],
+      "6": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 351,
+          "At": [
+            -0.16790771,
+            0,
+            0.8086548
+          ],
+          "Object": 1041188,
+          "Wait": 3,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 351,
+          "At": [
+            -1.236023,
+            0,
+            0.6560669
+          ],
+          "Object": 1041181,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 351,
+          "At": [
+            -6.4240723,
+            0.009977884,
+            -4.7455444
+          ],
+          "Object": 1041182,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 351,
+          "At": [
+            -7.034485,
+            0,
+            -5.8442383
+          ],
+          "Object": 1041184,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 351,
+          "At": [
+            6.6376343,
+            0,
+            -6.790344
+          ],
+          "Object": 1041183,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 351,
+          "At": [
+            10.482849,
+            0,
+            -8.255188
+          ],
+          "Object": 1041187,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            2
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 351,
+          "At": [
+            25.864014,
+            -1,
+            -5.7526855
+          ],
+          "Object": 1041185,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 351,
+          "At": [
+            29.984009,
+            -1,
+            0.1373291
+          ],
+          "Object": 1041186,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            4
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 351,
+          "At": [
+            -0.015319824,
+            0,
+            -7.1870728
+          ],
+          "Object": 1041189,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_AKTKMG115_04464_Q13_000_391",
+              "Yes": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "4539": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/Alliance Raid Quests/4539_The Face of an Explorer.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 130,
+          "At": [
+            -207.04968,
+            18,
+            87.84619
+          ],
+          "Object": 1042286
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 130,
+          "At": [
+            -164.47705,
+            14.004999,
+            49.576538
+          ],
+          "Object": 1042287
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 146,
+          "At": [
+            153.09375,
+            10.362769,
+            -436.88104
+          ],
+          "Object": 1042288
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 146,
+          "At": [
+            137.4685,
+            10.696533,
+            -488.36502
+          ],
+          "Object": 2012869
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 146,
+          "At": [
+            153.09375,
+            10.362769,
+            -436.88104
+          ],
+          "Object": 1042288
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 1061,
+          "At": [
+            1.9378662,
+            0.099999696,
+            -0.44250488
+          ],
+          "Object": 1042281
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 156,
+          "At": [
+            124.22363,
+            19.32629,
+            -617.42584
+          ],
+          "Object": 1042264
+        }
+      ]
+    }
+  },
+  "4549": {
+    "Author": "skiaz",
+    "Source": "6.x - Endwalker/Allied Societies/Arkasodara/Story/4549_Leader to Leader.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Combat",
+          "Zone": 957,
+          "At": [
+            -108.01868,
+            40.17688,
+            182.5741
+          ],
+          "Object": 2012925
+        },
+        {
+          "Do": "Combat",
+          "Zone": 957,
+          "At": [
+            -53.574463,
+            56.22937,
+            66.056274
+          ],
+          "Object": 2012926
+        },
+        {
+          "Do": "Combat",
+          "Zone": 957,
+          "At": [
+            -246.05176,
+            18.509094,
+            128.58777
+          ],
+          "Object": 2012927
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            -56.199036,
+            35.964603,
+            379.07983
+          ],
+          "Object": 1042353
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            -56.199036,
+            35.964603,
+            379.07983
+          ],
+          "Object": 1042353,
+          "Choices": [
+            {
+              "Type": "List",
+              "Prompt": "TEXT_BANARK005_04549_Q2_000_046",
+              "Answer": "TEXT_BANARK005_04549_A2_000_001"
+            }
+          ]
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            178.7594,
+            5.6198997,
+            617.02905
+          ],
+          "Object": 1042347
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            175.21924,
+            5.629661,
+            614.12976
+          ],
+          "Object": 1042346
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 957,
+          "At": [
+            185.62585,
+            60.318848,
+            -605.98157
+          ],
+          "Object": 2012928
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "4646": {
+    "Author": "Kiarra",
+    "Source": "6.x - Endwalker/Unlocks/Variant Dungeons/4646_A Key to the Past.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 962,
+          "At": [
+            41.031494,
+            -15.646993,
+            107.80493
+          ],
+          "Object": 1043624,
+          "Choices": [
+            {
+              "Prompt": "TEXT_AKTKVA101_04646_Q1_000_000",
+              "Type": "List",
+              "Answer": "TEXT_AKTKVA101_04646_A1_000_001"
+            }
+          ]
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 130,
+          "At": [
+            66.20886,
+            4.0999947,
+            -143.14496
+          ],
+          "Object": 1043777
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 141,
+          "At": [
+            -230.94531,
+            -32,
+            110.185425
+          ],
+          "Object": 1043626
+        }
+      ],
+      "3": [
+        {
+          "Do": "Duty",
+          "Zone": 141
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 141,
+          "At": [
+            -230.94531,
+            -32,
+            110.185425
+          ],
+          "Object": 1043626
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 130,
+          "At": [
+            66.20886,
+            4.0999947,
+            -143.14496
+          ],
+          "Object": 1044158
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "4669": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/Alliance Raid Quests/4669_The Secret of the Twelve.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "WalkTo",
+          "Zone": 156,
+          "At": [
+            154.46704,
+            -26.29132,
+            -437.46094
+          ],
+          "Destination": 1061
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1061,
+          "At": [
+            -1.3886108,
+            0.0999997,
+            0.59503174
+          ],
+          "Object": 1044335
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 156,
+          "At": [
+            124.22363,
+            19.32629,
+            -617.42584
+          ],
+          "Object": 1042264
+        }
+      ]
+    }
+  },
+  "4686": {
+    "Author": "pot0to",
+    "Source": "6.x - Endwalker/Allied Societies/Loporrits/Story/4686_Dreams Come True.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 959,
+          "At": [
+            -203.5401,
+            -48.949738,
+            -280.232
+          ],
+          "Object": 1044404
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 959,
+          "At": [
+            -174.63953,
+            -49.149708,
+            -248.67633
+          ],
+          "Object": 1044406
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 959,
+          "At": [
+            -196.49048,
+            -48.874695,
+            -301.01477
+          ],
+          "Object": 1044407
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 959,
+          "At": [
+            -170.79425,
+            -48.89972,
+            -282.18512
+          ],
+          "Object": 1044414
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "4733": {
+    "Author": "alydev",
+    "Source": "6.x - Endwalker/Unlocks/Variant Dungeons/4733_Mononoke Aware.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 628,
+          "At": [
+            -91.14221,
+            17.990356,
+            -174.6701
+          ],
+          "Object": 2013312
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 628,
+          "At": [
+            -114.15277,
+            11.800039,
+            -121.049866
+          ],
+          "Object": 1045249
+        }
+      ],
+      "3": [
+        {
+          "Do": "Duty",
+          "Zone": 628
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 628,
+          "At": [
+            -114.15277,
+            11.800039,
+            -121.049866
+          ],
+          "Object": 1045249
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "4760": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/Raid Quests/4760_Guided by the Past.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 1079,
+          "At": [
+            28.42749,
+            197.55338,
+            508.23218
+          ],
+          "Object": 1045356
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1093,
+          "At": [
+            96.36072,
+            -4.5494874e-13,
+            85.43518
+          ],
+          "Object": 1045364
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1079,
+          "At": [
+            29.404175,
+            197.55386,
+            508.8424
+          ],
+          "Object": 1045371
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 1079,
+          "At": [
+            28.030762,
+            197.55408,
+            508.87305
+          ],
+          "Object": 1045372
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 956,
+          "At": [
+            -639.704,
+            -27.177149,
+            301.9912
+          ],
+          "Object": 1045332
+        }
+      ]
+    }
+  },
+  "4792": {
+    "Author": "liza",
+    "Source": "6.x - Endwalker/Alliance Raid Quests/4792_Embraced by Gods.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 1182,
+          "At": [
+            945.18945,
+            -950,
+            -937.8042
+          ],
+          "Object": 1045985
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 152,
+          "At": [
+            -192.6452,
+            18.32605,
+            24.36853
+          ],
+          "Object": 2013456
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 129,
+          "At": [
+            -277.45483,
+            16.000862,
+            50.461548
+          ],
+          "Object": 1045992
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 135,
+          "At": [
+            -13.7178955,
+            68.37596,
+            125.65808
+          ],
+          "Object": 1045994
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 135,
+          "At": [
+            85.9845,
+            68.34592,
+            348.989
+          ],
+          "Object": 1045996
+        },
+        {
+          "Do": "WaitForNpcAtPosition",
+          "Zone": 135,
+          "At": [
+            45.021595,
+            71.30157,
+            376.23453
+          ],
+          "Object": 1045996
+        },
+        {
+          "Do": "WaitForNpcAtPosition",
+          "Zone": 135,
+          "At": [
+            43.50745,
+            71.30162,
+            379.11874
+          ],
+          "Object": 1045996
+        },
+        {
+          "Do": "WalkTo",
+          "Zone": 135,
+          "At": [
+            9.048584,
+            66.55368,
+            409.53687
+          ],
+          "Object": 1045998
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 135,
+          "At": [
+            9.048584,
+            66.55368,
+            409.53687
+          ],
+          "Object": 1045998
+        }
+      ]
+    }
+  },
+  "4877": {
+    "Author": "liza",
+    "Source": "7.x - Dawntrail/MSQ/A-Kozama'uka1-Urqopacha1/4877_Knowing the Pelupelu.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1187,
+          "At": [
+            196.27673,
+            -169.29994,
+            -483.48212
+          ],
+          "Object": 1047502
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1187,
+          "At": [
+            275.7152,
+            -168.6204,
+            -453.8186
+          ],
+          "Object": 1046946
+        }
+      ],
+      "255": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 1187,
+          "At": [
+            391.37854,
+            -156.07434,
+            -388.50995
+          ],
+          "Object": 1050684,
+          "SideQuest": 5039
+        },
+        {
+          "Do": "AcceptQuest",
+          "Zone": 1187,
+          "At": [
+            383.29138,
+            -154.50243,
+            -420.49292
+          ],
+          "Object": 1051195,
+          "SideQuest": 5051
+        },
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1185,
+          "At": [
+            -32.822205,
+            -10.00001,
+            142.93127
+          ],
+          "Object": 1046537
+        }
+      ]
+    }
+  },
+  "4880": {
+    "Author": "liza",
+    "Source": "7.x - Dawntrail/MSQ/B-Kozama'uka2-Urqopacha2/4880_A Leaking Workpot.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1188,
+          "At": [
+            127.15344,
+            110.20095,
+            259.66272
+          ],
+          "Object": 1046603
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1188,
+          "At": [
+            -427.84772,
+            121.633446,
+            280.93384
+          ],
+          "Object": 1046608
+        }
+      ],
+      "255": [
+        {
+          "Do": "AttuneAetheryte",
+          "Zone": 1188
+        },
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1188,
+          "At": [
+            -471.5191,
+            121.63345,
+            344.89966
+          ],
+          "Object": 1046613
+        }
+      ]
+    }
+  },
+  "4908": {
+    "Author": "liza",
+    "Source": "7.x - Dawntrail/MSQ/C-Yak T'el/4908_The Feat of the Brotherhood.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1189,
+          "At": [
+            -12.3446045,
+            -166.24707,
+            2.3651123
+          ],
+          "Object": 2013656
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1189,
+          "At": [
+            498.37476,
+            -146.73578,
+            481.07104
+          ],
+          "Object": 1047678
+        }
+      ],
+      "3": [
+        {
+          "Do": "SinglePlayerDuty",
+          "Zone": 1189,
+          "At": [
+            353.56665,
+            -113.97447,
+            597.0397
+          ],
+          "Object": 1047682
+        }
+      ],
+      "4": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1189,
+          "At": [
+            359.48718,
+            -113.97447,
+            595.45276
+          ],
+          "Object": 1047688
+        }
+      ]
+    }
+  },
+  "4912": {
+    "Author": "liza",
+    "Source": "7.x - Dawntrail/MSQ/D-Shaaloani-HeritageFound1/4912_The Long Road to Xak Tural.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            50.980347,
+            48,
+            -430.8385
+          ],
+          "Object": 1047484
+        }
+      ],
+      "2": [
+        {
+          "Do": "WaitForManualProgress"
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 1190,
+          "At": [
+            276.2035,
+            10.511233,
+            663.447
+          ],
+          "Object": 1046948
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 1190,
+          "At": [
+            259.266,
+            -6.482896,
+            474.84546
+          ],
+          "Object": 1046951
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1190,
+          "At": [
+            344.59448,
+            -1.5287868,
+            446.52466
+          ],
+          "Object": 1046952
+        }
+      ]
+    }
+  },
+  "4920": {
+    "Author": "liza",
+    "Source": "7.x - Dawntrail/MSQ/D-Shaaloani-HeritageFound1/4920_No Time for Tears.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 1170,
+          "At": [
+            -16.494995,
+            3.0954878,
+            -49.851257
+          ],
+          "Object": 1047002
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1170,
+          "At": [
+            -1.3580933,
+            3.095488,
+            -48.630554
+          ],
+          "Object": 1047012
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -142.01575,
+            44.999992,
+            18.631226
+          ],
+          "Object": 1047020,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -84.031494,
+            52,
+            10.635498
+          ],
+          "Object": 1047019,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -96.48285,
+            68.41271,
+            -34.53119
+          ],
+          "Object": 1047022,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -226.0014,
+            39.99999,
+            15.976135
+          ],
+          "Object": 1047023,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            8
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -254.01697,
+            40.075134,
+            -28.091919
+          ],
+          "Object": 1047021,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -176.4096,
+            44.999992,
+            34.470093
+          ],
+          "Object": 1047026
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -194.75098,
+            -4.928711,
+            129.90002
+          ],
+          "Object": 2013810,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -23.483704,
+            -10.025269,
+            145.25061
+          ],
+          "Object": 2013813,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            16
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            11.886719,
+            -14.023071,
+            105.882324
+          ],
+          "Object": 2013811,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            84.611206,
+            -16.586609,
+            117.02136
+          ],
+          "Object": 2013812,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -18.783936,
+            -10.00001,
+            95.109375
+          ],
+          "Object": 1046843
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -42.77112,
+            -19.74437,
+            231.46399
+          ],
+          "Object": 1047031
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -152.51392,
+            -14.999287,
+            270.64917
+          ],
+          "Object": 1047033
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1185,
+          "At": [
+            66.666626,
+            -14,
+            26.504883
+          ],
+          "Object": 1047034
+        }
+      ]
+    }
+  },
+  "4928": {
+    "Author": "liza",
+    "Source": "7.x - Dawntrail/MSQ/D-Shaaloani-HeritageFound1/4928_A Royal Welcome.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1191,
+          "At": [
+            33.035767,
+            33.442226,
+            -262.47046
+          ],
+          "Object": 1047396
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1191,
+          "At": [
+            -149.03491,
+            25.971825,
+            -500.63324
+          ],
+          "Object": 1047397
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1191,
+          "At": [
+            -177.72192,
+            28,
+            -542.9313
+          ],
+          "Object": 1047403
+        }
+      ]
+    }
+  },
+  "4950": {
+    "Author": "liza",
+    "Source": "7.x - Dawntrail/MSQ/F-Living Memory/4950_In Serenity and Sorrow.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1192,
+          "At": [
+            -343.00757,
+            0,
+            567.254
+          ],
+          "Object": 1047870
+        }
+      ],
+      "2": [
+        {
+          "Do": "Combat",
+          "Zone": 1192,
+          "At": [
+            -270.924,
+            -0.015319824,
+            610.7423
+          ],
+          "Object": 2013771
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 1192,
+          "At": [
+            -343.00757,
+            0,
+            567.254
+          ],
+          "Object": 1047870
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 1192,
+          "At": [
+            -289.78418,
+            0.049857892,
+            523.9795
+          ],
+          "Object": 1047871
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 1192,
+          "At": [
+            -570.428,
+            0.05000001,
+            498.46643
+          ],
+          "Object": 1047873
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 1192,
+          "At": [
+            -440.0855,
+            -0.81529194,
+            458.4878
+          ],
+          "Object": 1047874
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 1192,
+          "At": [
+            -433.43256,
+            1.3580322,
+            500.2975
+          ],
+          "Object": 2013773,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1192,
+          "At": [
+            -409.35382,
+            1.3884888,
+            487.29688
+          ],
+          "Object": 2013772,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "8": [
+        {
+          "Do": "Interact",
+          "Zone": 1192,
+          "At": [
+            -441.48932,
+            -0.8153026,
+            459.1897
+          ],
+          "Object": 1047876
+        }
+      ],
+      "9": [
+        {
+          "Do": "Interact",
+          "Zone": 1192,
+          "At": [
+            -701.9303,
+            14.9,
+            308.76624
+          ],
+          "Object": 1047879,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_KINGMF105_04950_SYSTEM_000_197",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1192,
+          "At": [
+            -701.9303,
+            14.9,
+            308.76624
+          ],
+          "Object": 1047879
+        }
+      ]
+    }
+  },
+  "5236": {
+    "Author": "liza",
+    "Source": "7.x - Dawntrail/Alliance Raid Quests/5236_Jeuno.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1189,
+          "At": [
+            -527.245,
+            -152.47649,
+            663.6301
+          ],
+          "Object": 1052148
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1265,
+          "At": [
+            -23.849854,
+            43,
+            -25.192688
+          ],
+          "Object": 1052131,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1265,
+          "At": [
+            -1.1139526,
+            41.999992,
+            -110.15497
+          ],
+          "Object": 1052132,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 1265,
+          "At": [
+            11.459534,
+            41.99999,
+            -50.644714
+          ],
+          "Object": 1052139
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 1265,
+          "At": [
+            11.36792,
+            41.99999,
+            -50.55316
+          ],
+          "Object": 1051948,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_KINGEA104_05236_Q1_000_000",
+              "Yes": true
+            },
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_KINGEA104_05236_Q2_000_000",
+              "Yes": true
+            },
+            {
+              "Type": "List",
+              "Prompt": "TEXT_KINGEA104_05236_Q3_000_000",
+              "Answer": "TEXT_KINGEA104_05236_A3_000_002"
+            },
+            {
+              "Type": "List",
+              "Prompt": "TEXT_KINGEA104_05236_Q5_000_000",
+              "Answer": "TEXT_KINGEA104_05236_A5_000_002"
+            },
+            {
+              "Type": "List",
+              "Prompt": "TEXT_KINGEA104_05236_Q7_000_000",
+              "Answer": "TEXT_KINGEA104_05236_A7_000_001"
+            }
+          ],
+          "PointChoices": [
+            0
+          ]
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 1265,
+          "At": [
+            5.9662476,
+            41.999992,
+            -47.226746
+          ],
+          "Object": 1052163
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1185,
+          "At": [
+            139.45215,
+            42,
+            -354.84857
+          ],
+          "Object": 1052145
+        }
+      ]
+    }
+  },
+  "5260": {
+    "Author": "Censored",
+    "Source": "7.x - Dawntrail/Allied Societies/Mamool Ja/Story/5260_The Pride of Mamook.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1189,
+          "At": [
+            600.7323,
+            -141.2465,
+            801.41907
+          ],
+          "Object": 1053785
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1189,
+          "At": [
+            596.7345,
+            -143.12323,
+            769.9243
+          ],
+          "Object": 1053787
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1189,
+          "At": [
+            476.82898,
+            -150,
+            769.5276
+          ],
+          "Object": 1053788
+        }
+      ]
+    }
+  },
+  "5329": {
+    "Author": "Theo",
+    "Source": "7.x - Dawntrail/Alliance Raid Quests/5329_Apocalypse Nigh.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1190,
+          "At": [
+            -167.19312,
+            16.031612,
+            -333.3944
+          ],
+          "Object": 1054339
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1191,
+          "At": [
+            -262.92822,
+            32,
+            -658.2894
+          ],
+          "Object": 1054342
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1185,
+          "At": [
+            141.2832,
+            42,
+            -351.9494
+          ],
+          "Object": 1054357
+        }
+      ]
+    }
+  },
+  "5335": {
+    "Author": "alydev",
+    "Source": "7.x - Dawntrail/Allied Societies/Yok Huy/Story/5335_With High Spirits.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 1187,
+          "At": [
+            506.70618,
+            142.24991,
+            800.2289
+          ],
+          "Object": 1054636
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1297,
+          "At": [
+            -56.565247,
+            4.000225,
+            50.736206
+          ],
+          "Object": 1054668,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            64
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1297,
+          "At": [
+            -50.30902,
+            1.3218602,
+            175.09729
+          ],
+          "Object": 1054669,
+          "Choices": [
+            {
+              "Prompt": "TEXT_BANYOK006_05335_Q1_000_000",
+              "Answer": "TEXT_BANYOK006_05335_A1_000_001",
+              "Type": "List"
+            }
+          ],
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1297,
+          "At": [
+            71.33594,
+            3.942892,
+            186.93823
+          ],
+          "Object": 1054667,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1297,
+          "At": [
+            -2.2736206,
+            38.852776,
+            304.82947
+          ],
+          "Object": 1054670
+        }
+      ]
+    }
+  },
+  "5441": {
+    "Author": "Kiarra",
+    "Source": "6.x - Endwalker/Unlocks/Variant Dungeons/5441_A Spellbinding Read.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 962,
+          "At": [
+            176.77563,
+            4.58709,
+            -5.7526855
+          ],
+          "Object": 1056461
+        }
+      ],
+      "2": [
+        {
+          "Do": "None",
+          "Zone": 962
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 1337,
+          "At": [
+            -5.8442383,
+            -9.462237e-05,
+            -3.0060425
+          ],
+          "Object": 1056464,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_KINGVA101_05441_Q4_000_096",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "4": [
+        {
+          "Do": "Duty",
+          "Zone": 1337
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 962,
+          "At": [
+            176.77563,
+            4.58709,
+            -5.7526855
+          ],
+          "Object": 1056467
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "5461": {
+    "Author": "alydev",
+    "Source": "7.x - Dawntrail/Custom Deliveries/Tiisol Ja/5461_A Dream Realized.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest"
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1186,
+          "At": [
+            350.145,
+            50.75,
+            202.991
+          ],
+          "Object": 1058521,
+          "Choices": [
+            {
+              "Prompt": "TEXT_KINGSF202_05461_Q1_000_000",
+              "Answer": "TEXT_KINGSF202_05461_A1_000_001",
+              "Type": "List"
+            }
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1186,
+          "At": [
+            350.841,
+            50.75,
+            201.006
+          ],
+          "Object": 2015255
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 1186,
+          "At": [
+            -115.373535,
+            1.8801382e-05,
+            -25.711487
+          ],
+          "Object": 1058532,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            32
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1186,
+          "At": [
+            -381.67395,
+            14.029999,
+            123.33862
+          ],
+          "Object": 1058530,
+          "Bits": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            128
+          ]
+        },
+        {
+          "Do": "Interact",
+          "Zone": 1186,
+          "At": [
+            -365.59094,
+            14.030003,
+            143.8468
+          ],
+          "Object": 1058531
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 1186,
+          "At": [
+            350.41006,
+            50.75,
+            201.337
+          ],
+          "Object": 1058519
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 1186,
+          "At": [
+            350.41006,
+            50.75,
+            201.337
+          ],
+          "Object": 1058519,
+          "Choices": [
+            {
+              "Prompt": "TEXT_KINGSF202_05461_Q3_000_000",
+              "Answer": "TEXT_KINGSF202_05461_A3_000_001",
+              "Type": "List"
+            }
+          ]
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest"
+        }
+      ]
+    }
+  },
+  "5480": {
+    "Author": "alydev",
+    "Source": "7.x - Dawntrail/Alliance Raid Quests/5480_Distant Promises.json",
+    "Steps": {
+      "0": [
+        {
+          "Do": "AcceptQuest",
+          "Zone": 1265,
+          "At": [
+            -2.8534546,
+            41.999977,
+            1.7852783
+          ],
+          "Object": 1058898
+        }
+      ],
+      "1": [
+        {
+          "Do": "Interact",
+          "Zone": 1189,
+          "At": [
+            469.65735,
+            -150.94077,
+            473.1975
+          ],
+          "Object": 1058924,
+          "Choices": [
+            {
+              "Type": "YesNo",
+              "Prompt": "TEXT_KINGEA302_05480_Q5_000_000",
+              "Yes": true
+            }
+          ]
+        }
+      ],
+      "2": [
+        {
+          "Do": "Interact",
+          "Zone": 1189,
+          "At": [
+            -622.6444,
+            -182.22296,
+            553.30725
+          ],
+          "Object": 1058902
+        }
+      ],
+      "3": [
+        {
+          "Do": "Interact",
+          "Zone": 1189,
+          "At": [
+            686.7628,
+            -137.174,
+            497.15417
+          ],
+          "Object": 1058905
+        }
+      ],
+      "4": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -410.94073,
+            3,
+            -60.16632
+          ],
+          "Object": 1058908
+        }
+      ],
+      "5": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            141.2832,
+            42,
+            -351.9494
+          ],
+          "Object": 1054357
+        }
+      ],
+      "6": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -19.608326,
+            -19.328289,
+            189.75145
+          ],
+          "Object": 1058910
+        }
+      ],
+      "7": [
+        {
+          "Do": "Interact",
+          "Zone": 1185,
+          "At": [
+            -80.27777,
+            -19.328289,
+            185.8396
+          ],
+          "Object": 1058912,
+          "Destination": 1265
+        }
+      ],
+      "8": [
+        {
+          "Do": "Interact",
+          "Zone": 1265,
+          "At": [
+            -0.5340576,
+            41.999996,
+            -115.739685
+          ],
+          "Object": 1058915
+        }
+      ],
+      "9": [
+        {
+          "Do": "Interact",
+          "Zone": 1265,
+          "At": [
+            -2.7314453,
+            42,
+            -112.474304
+          ],
+          "Object": 1058919
+        }
+      ],
+      "255": [
+        {
+          "Do": "CompleteQuest",
+          "Zone": 1189,
+          "At": [
+            567.6814,
+            -131.41925,
+            610.1013
+          ],
+          "Object": 1058927
+        }
+      ]
+    }
+  }
+}

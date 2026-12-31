@@ -171,13 +171,13 @@
     <value>對戰中…</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToThisNPC" xml:space="preserve">
-    <value>安裝或更新 MappingTheRealm，以前往此 NPC。</value>
+    <value>內建尋路暫不可用，請手動靠近。</value>
   </data>
   <data name="InstallQuestionableQstToStartQuestsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] 安裝 Questionable (/qst)，即可從 GildedWake 開始任務。</value>
+    <value>Quest guidance is temporarily unavailable.</value>
   </data>
   <data name="InstallQuestionableQstToStartThisQuest" xml:space="preserve">
-    <value>安裝 Questionable (/qst)，即可開始此任務。</value>
+    <value>Quest guidance is temporarily unavailable.</value>
   </data>
   <data name="LastBuildTimedOutStillGeneratingNew" xml:space="preserve">
     <value>上次組牌逾時 · 仍在產生新牌組…</value>
@@ -270,7 +270,7 @@
     <value>附近沒有九宮幻卡 NPC（{0}）。請靠近想對戰的 NPC。</value>
   </data>
   <data name="NotSupportedInQuestionableYet" xml:space="preserve">
-    <value>Questionable 尚未支援。</value>
+    <value>No built-in route.</value>
   </data>
   <data name="NoUsableDecks" xml:space="preserve">
     <value>沒有可用的牌組</value>
@@ -330,13 +330,13 @@
     <value>越高組牌越快，但佔用更多 CPU。遊戲卡頓時請調低。</value>
   </data>
   <data name="PausedQuestionableIsRunning" xml:space="preserve">
-    <value>已暫停 — Questionable 正在執行</value>
+    <value>Paused during quest guidance</value>
   </data>
   <data name="PausesBackgroundDeckBuildsWhileQuestionableQstIsQuestingMatc" xml:space="preserve">
     <value>只暫停背景組牌。向 NPC 挑戰時仍會組牌。</value>
   </data>
   <data name="PauseWhileQuestionableIsRunning" xml:space="preserve">
-    <value>Questionable 執行時暫停</value>
+    <value>任務引導期間暫停最佳化</value>
   </data>
   <data name="PicksADeckAtDeckSelectDefaultHighestOpeningWinAmongYourProfi" xml:space="preserve">
     <value>選擇牌組時，挑選預計勝率最高的個人資料牌組。若沒有滿 5 張的牌組，則使用遊戲的「推薦」牌組。</value>
@@ -348,7 +348,7 @@
     <value>可能的牌組：{0}</value>
   </data>
   <data name="PrerequisitesNotMetYetCheckQuestionableQst" xml:space="preserve">
-    <value>尚未符合前置條件（請查看 Questionable /qst）。</value>
+    <value>Check quest prerequisites.</value>
   </data>
   <data name="ProfileDeckInSlotXStillGeneratingNew" xml:space="preserve">
     <value>個人資料欄位 {0} 的牌組 · 仍在產生新牌組…</value>
@@ -363,10 +363,10 @@
     <value>已接受此任務。</value>
   </data>
   <data name="QuestionableCouldNotStartX" xml:space="preserve">
-    <value>[GildedWake] Questionable 無法開始「{0}」。</value>
+    <value>Could not guide {0}.</value>
   </data>
   <data name="QuestUnavailableInQuestionable" xml:space="preserve">
-    <value>Questionable 中無法使用此任務。</value>
+    <value>This quest has no built-in route.</value>
   </data>
   <data name="QuestX" xml:space="preserve">
     <value>任務 #{0}</value>
@@ -396,7 +396,7 @@
     <value>選擇牌組</value>
   </data>
   <data name="SentXToQuestionable" xml:space="preserve">
-    <value>[GildedWake] 已傳送「{0}」至 Questionable。</value>
+    <value>Guiding {0}.</value>
   </data>
   <data name="ShowDeckAutomationMessagesInChat" xml:space="preserve">
     <value>在聊天欄顯示牌組自動化訊息</value>
@@ -426,7 +426,7 @@
     <value>從 GildedWake 卡片與 NPC 搜尋開始九宮幻卡解鎖任務。</value>
   </data>
   <data name="StartXWithQuestionable" xml:space="preserve">
-    <value>使用 Questionable 開始「{0}」</value>
+    <value>Guide {0}</value>
   </data>
   <data name="StopAfterFirstCardDrop" xml:space="preserve">
     <value>首次掉落卡片後停止</value>
@@ -474,7 +474,7 @@
     <value>等待最佳化牌組…</value>
   </data>
   <data name="WaitingForMappingTheRealm" xml:space="preserve">
-    <value>等待 MappingTheRealm…</value>
+    <value>正在等待尋路就緒…</value>
   </data>
   <data name="WinRateX" xml:space="preserve">
     <value>勝率：{0}</value>

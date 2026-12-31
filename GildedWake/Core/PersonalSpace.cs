@@ -40,7 +40,7 @@ internal static class PersonalSpace
             DateTime.UtcNow - lastStepUtc < StepInterval ||
             !Player.Interactable || IsOccupied() ||
             !ObjectHelper.IsWithinHorizontalRange(anchor, WaitRange) ||
-            !MappingTheRealm.IsInstalled || MappingTheRealm.IsPathing())
+            !MappingTheRealm.Available || MappingTheRealm.IsPathing())
         {
             return;
         }

@@ -203,11 +203,7 @@ public partial class PluginUI
     private static (string Text, bool Plays) PlanFor(Module.GateType type) =>
         !GoldSaucerGateRunner.CanEverPlay(type) ? (CoreStrings.NotSupported, false)
         : GoldSaucerGateRunner.IsChosen(type) ? (CoreStrings.PlaysIt, true)
-        : NeedsBossMod(type) ? (CoreStrings.NeedsBossMod, false)
         : (CoreStrings.Skipped, false);
-
-    private static bool NeedsBossMod(Module.GateType type) =>
-        type == Module.GateType.SliceIsRight && GoldSaucerGateRunner.OnItinerary(ModuleNames.SliceIsRight) && !IPC.BossMod.IsInstalled;
 
     private void OpenPage(NavItem item)
     {

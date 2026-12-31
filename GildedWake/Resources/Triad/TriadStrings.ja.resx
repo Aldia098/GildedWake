@@ -84,9 +84,9 @@
   <data name="HowManyTimes" xml:space="preserve"><value>回数：</value></data>
   <data name="IncludesMGPFromSellingCards" xml:space="preserve"><value>カード売却時の MGP を含む</value></data>
   <data name="InMatch" xml:space="preserve"><value>対戦中…</value></data>
-  <data name="InstallOrUpdateMappingTheRealmToTravelToThisNPC" xml:space="preserve"><value>このNPCへ移動するには MappingTheRealm をインストールまたは更新してください。</value></data>
-  <data name="InstallQuestionableQstToStartQuestsFromSaucy" xml:space="preserve"><value>[GildedWake] GildedWake からクエストを開始するには Questionable (/qst) をインストールしてください。</value></data>
-  <data name="InstallQuestionableQstToStartThisQuest" xml:space="preserve"><value>このクエストを開始するには Questionable (/qst) をインストールしてください。</value></data>
+  <data name="InstallOrUpdateMappingTheRealmToTravelToThisNPC" xml:space="preserve"><value>自動移動を利用できません。手動で近づいてください。</value></data>
+  <data name="InstallQuestionableQstToStartQuestsFromSaucy" xml:space="preserve"><value>Quest guidance is temporarily unavailable.</value></data>
+  <data name="InstallQuestionableQstToStartThisQuest" xml:space="preserve"><value>Quest guidance is temporarily unavailable.</value></data>
   <data name="LastBuildTimedOutStillGeneratingNew" xml:space="preserve"><value>前回の作成はタイムアウト · 新規生成中…</value></data>
   <data name="LeftClickPathThereAndFarmMissingCards" xml:space="preserve"><value>左クリック：移動して不足カードを集める。</value></data>
   <data name="LeftClickUsesMGPFarmIfYouAlreadyHaveEveryCardFromThisNPC" xml:space="preserve"><value>このNPCのカードをすべて所持している場合、左クリックで MGP を稼ぎます。</value></data>
@@ -117,7 +117,7 @@
   <data name="Notifications" xml:space="preserve"><value>通知</value></data>
   <data name="NoTripleTriadNPCNearbyMoveCloserToTheNPCYouWantToPlay" xml:space="preserve"><value>近くにトリプルトライアドのNPCがいません。対戦したいNPCに近づいてください。</value></data>
   <data name="NoTripleTriadNPCNearbyXMoveCloserToTheNPCYouWantToPlay" xml:space="preserve"><value>近くにトリプルトライアドのNPCがいません（{0}）。対戦したいNPCに近づいてください。</value></data>
-  <data name="NotSupportedInQuestionableYet" xml:space="preserve"><value>Questionable ではまだ対応していません。</value></data>
+  <data name="NotSupportedInQuestionableYet" xml:space="preserve"><value>No built-in route.</value></data>
   <data name="NoUsableDecks" xml:space="preserve"><value>使用可能なデッキがありません</value></data>
   <data name="NPC" xml:space="preserve"><value>NPC</value></data>
   <data name="NPCOpenMatchRegistrationToListMissingCards" xml:space="preserve"><value>NPC：対戦受付を開くと不足カードを一覧表示します。</value></data>
@@ -137,19 +137,19 @@
   <data name="OptionalIntegrations" xml:space="preserve"><value>任意の連携</value></data>
   <data name="OptionalPluginsForPathingToNPCsOnTheMapTeleportingWhenNeeded" xml:space="preserve"><value>マップ上の NPC への移動、必要に応じたテレポ、GildedWake からの解放クエスト開始に使う任意プラグイン。</value></data>
   <data name="ParallelThreadsWhileBuildingAnOptimizedDeck0AllCores" xml:space="preserve"><value>高いほどデッキ作成が速くなりますが、CPUを多く使います。ゲームがカクつく場合は下げてください。</value></data>
-  <data name="PausedQuestionableIsRunning" xml:space="preserve"><value>一時停止中 — Questionable が実行中</value></data>
+  <data name="PausedQuestionableIsRunning" xml:space="preserve"><value>Paused during quest guidance</value></data>
   <data name="PausesBackgroundDeckBuildsWhileQuestionableQstIsQuestingMatc" xml:space="preserve"><value>一時停止するのはバックグラウンドのデッキ作成だけです。NPCに挑戦したときは、デッキを作成します。</value></data>
-  <data name="PauseWhileQuestionableIsRunning" xml:space="preserve"><value>Questionable 実行中は一時停止</value></data>
+  <data name="PauseWhileQuestionableIsRunning" xml:space="preserve"><value>クエスト案内中は最適化を一時停止</value></data>
   <data name="PicksADeckAtDeckSelectDefaultHighestOpeningWinAmongYourProfi" xml:space="preserve"><value>デッキ選択時に、予想勝率が最も高いプロフィールデッキを選びます。5枚のデッキがない場合は、ゲームの「おすすめ」を使います。</value></data>
   <data name="PlaySoundWhenRunCompletes" xml:space="preserve"><value>実行完了時にサウンドを再生</value></data>
   <data name="PossibleDecksX" xml:space="preserve"><value>デッキ候補：{0}</value></data>
-  <data name="PrerequisitesNotMetYetCheckQuestionableQst" xml:space="preserve"><value>前提条件が未達です（Questionable /qst を確認してください）。</value></data>
+  <data name="PrerequisitesNotMetYetCheckQuestionableQst" xml:space="preserve"><value>Check quest prerequisites.</value></data>
   <data name="ProfileDeckInSlotXStillGeneratingNew" xml:space="preserve"><value>スロット {0} にプロフィールデッキあり · 新規生成中…</value></data>
   <data name="ProfileDecksArenTSimmable" xml:space="preserve"><value>プロフィールデッキをシミュレーションできません</value></data>
   <data name="ProgressX" xml:space="preserve"><value>進行状況：{0}%</value></data>
   <data name="QuestAlreadyAccepted" xml:space="preserve"><value>クエストはすでに受注済みです。</value></data>
-  <data name="QuestionableCouldNotStartX" xml:space="preserve"><value>[GildedWake] Questionable で「{0}」を開始できませんでした。</value></data>
-  <data name="QuestUnavailableInQuestionable" xml:space="preserve"><value>このクエストは Questionable で利用できません。</value></data>
+  <data name="QuestionableCouldNotStartX" xml:space="preserve"><value>Could not guide {0}.</value></data>
+  <data name="QuestUnavailableInQuestionable" xml:space="preserve"><value>This quest has no built-in route.</value></data>
   <data name="QuestX" xml:space="preserve"><value>クエスト #{0}</value></data>
   <data name="RebuildDeck" xml:space="preserve"><value>デッキを再作成</value></data>
   <data name="Reset" xml:space="preserve"><value>リセット</value></data>
@@ -159,7 +159,7 @@
   <data name="RunMode" xml:space="preserve"><value>実行モード</value></data>
   <data name="RunsAFreshBuildAndOverwritesTheDeckInProfileSlot5" xml:space="preserve"><value>新しくデッキを作成し、プロフィールのスロット5を上書きします。</value></data>
   <data name="SelectDeck" xml:space="preserve"><value>デッキを選択</value></data>
-  <data name="SentXToQuestionable" xml:space="preserve"><value>[GildedWake] 「{0}」を Questionable に送信しました。</value></data>
+  <data name="SentXToQuestionable" xml:space="preserve"><value>Guiding {0}.</value></data>
   <data name="ShowDeckAutomationMessagesInChat" xml:space="preserve"><value>デッキ自動化メッセージをチャットに表示</value></data>
   <data name="ShowInNPCTab" xml:space="preserve"><value>NPC タブに表示</value></data>
   <data name="ShowOnMap" xml:space="preserve"><value>マップに表示</value></data>
@@ -169,7 +169,7 @@
   <data name="SkippedNPCBeatenOrAllCardsOwned" xml:space="preserve"><value>スキップしました — NPC 撃破済み、またはカードをすべて所持</value></data>
   <data name="StartAMatchWithAnNPCToSeeWhichCardsAreStillMissing" xml:space="preserve"><value>NPC と対戦すると不足カードを確認できます。</value></data>
   <data name="StartTripleTriadUnlockQuestsFromSaucyCardAndNPCSearch" xml:space="preserve"><value>GildedWake のカード検索と NPC 検索からトリプルトライアドの解放クエストを開始します。</value></data>
-  <data name="StartXWithQuestionable" xml:space="preserve"><value>Questionable で「{0}」を開始</value></data>
+  <data name="StartXWithQuestionable" xml:space="preserve"><value>Guide {0}</value></data>
   <data name="StopAfterFirstCardDrop" xml:space="preserve"><value>最初のカードドロップ後に停止</value></data>
   <data name="StopsRematchingWhileDutyFinderIsReady" xml:space="preserve"><value>コンテンツファインダーが申請可能な間は再戦を停止します。</value></data>
   <data name="StopsTheCurrentBackgroundDeckBuild" xml:space="preserve"><value>現在のバックグラウンドでのデッキ作成を停止します。</value></data>
@@ -186,7 +186,7 @@ GildedWake は移動できません。</value></data>
   <data name="UseCachedDeckIfAvailable" xml:space="preserve"><value>利用可能ならキャッシュ済みデッキを使用</value></data>
   <data name="UsesXOfXLogicalCoresForParallelDeckTests" xml:space="preserve"><value>デッキの並列テストに論理コア {1} 個中 {0} 個を使用します。</value></data>
   <data name="WaitingForOptimizedDeck" xml:space="preserve"><value>最適化デッキを待機中…</value></data>
-  <data name="WaitingForMappingTheRealm" xml:space="preserve"><value>MappingTheRealm を待機中…</value></data>
+  <data name="WaitingForMappingTheRealm" xml:space="preserve"><value>自動移動の準備中…</value></data>
   <data name="WinRateX" xml:space="preserve"><value>勝率 {0}</value></data>
   <data name="XCachedDeckExists" xml:space="preserve"><value>{0} · キャッシュ済みデッキあり</value></data>
   <data name="XCachedDecks" xml:space="preserve"><value>キャッシュ済みデッキ {0} 個</value></data>

@@ -108,10 +108,10 @@
     <value>[GildedWake] {0} 的插件库已添加。</value>
   </data>
   <data name="VisitASummoningBellWhenRetainersAreReady" xml:space="preserve">
-    <value>雇员就绪时前往传唤铃</value>
+    <value>局间收取并续派原探险（消耗探险币）</value>
   </data>
   <data name="BellTripArcadeHelp" xml:space="preserve">
-    <value>在两局之间，GildedWake 会使用附近的传唤铃或带你前往最近的城市传唤铃，然后回到这台机器继续。</value>
+    <value>打完本局再去传唤铃。只续派已完成的原探险，完成后返回这台机器。请预留探险币和至少两格背包空间。</value>
   </data>
   <data name="WalksToTheNearestSummoningBellAndBack" xml:space="preserve">
     <value>带你前往最近的传唤铃并返回。</value>

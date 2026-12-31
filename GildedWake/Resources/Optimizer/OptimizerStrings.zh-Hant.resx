@@ -132,7 +132,7 @@
     <value>[GildedWake] 正在使用設定檔欄位 {1} 中 {0} 的現有最佳化卡組。</value>
   </data>
   <data name="WaitingForMappingTheRealmBeforeBuildingDeck" xml:space="preserve">
-    <value>[GildedWake] 正在等待 MappingTheRealm，之後再建立卡組…</value>
+    <value>尋路就緒後繼續建立牌組。</value>
   </data>
   <data name="WaitingForZoneRouteBeforeBuildingDeck" xml:space="preserve">
     <value>[GildedWake] 正在等待區域路線，之後再建立卡組…</value>

@@ -340,9 +340,9 @@ public unsafe partial class PluginUI
             Click("CreditSaucy");Check(openedSource=="https://github.com/PunishXIV/Saucy","Saucy link");
             Click("CreditSirenBox");Check(openedSource=="https://github.com/extrant/SirenBox","SirenBox link");
             height=1120;Click("MoreCredits"); Settle();
-            Check(clicks.Keys.Count(x=>x.StartsWith("Credit"))==15,"expanded project credits");
+            Check(clicks.Keys.Count(x=>x.StartsWith("Credit"))==17,"expanded project credits");
             Click("MoreCredits");Settle();Check(clicks.Keys.Count(x=>x.StartsWith("Credit"))==2,"collapsed project credits");
-            Console.WriteLine("About: eight widths, fifteen credits, open and collapse passed.");
+            Console.WriteLine("About: eight widths, seventeen credits, open and collapse passed.");
             view.TourBill = new(NavItem.SliceIsRight,488);
             current=NavItem.GateRunner;
             foreach(int w in new[]{450,810,900,1030,1160,1440})

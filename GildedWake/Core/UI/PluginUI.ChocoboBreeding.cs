@@ -55,8 +55,8 @@ public unsafe partial class PluginUI
 
             if (step.Kind == BreedingStepKind.UnlockCovering)
             {
-                using var disabled = ImRaii.Disabled(!Questionable.IsInstalled || Questionable.IsQuestingNow());
-                if (ImGui.Button($"{GamesStrings.LetQuestionableDoTheQuest}###SaucyCoveringQuest"))
+                using var disabled = ImRaii.Disabled(ParkQuest.IsRunning);
+                if (ImGui.Button("引导完成配种解锁任务###SaucyCoveringQuest"))
                     RaceChocobo.TryStartCoveringQuest();
                 return;
             }
@@ -99,7 +99,7 @@ public unsafe partial class PluginUI
             DrawStarForecast(step, 1, RaceChocobo.GetForms(), new(0));
             ImGui.TextWrapped($"{GamesStrings.NextStep}   {RaceChocobo.Describe(step)}");
         }
-        if (!MappingTheRealm.IsInstalled) SaucyTheme.TextWarningWrapped(GoalRun.Text("Nav"));
+        if (!MappingTheRealm.Available) SaucyTheme.TextWarningWrapped(GoalRun.Text("Nav"));
         if (!RaceChocobo.CanCover) ImGui.TextWrapped(RaceChocobo.UnlockCoveringText);
         var (mgp, gil, manuals) = BreedingRun.EstimateCosts();
         ImGui.TextWrapped(Loc.Format(GamesStrings.BreedingRunCostsXMGPYGilZForManuals, mgp.ToString("N0"), gil.ToString("N0"), manuals.ToString("N0")));

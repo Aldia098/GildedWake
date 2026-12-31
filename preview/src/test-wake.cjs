@@ -64,13 +64,13 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
   assert.equal(await p.locator('.credit:visible').count(),2);
   const hrefs=await p.locator('.credit').evaluateAll(nodes=>nodes.map(a=>a.href));
   assert.deepEqual(hrefs.slice(0,2),['https://github.com/PunishXIV/Saucy','https://github.com/extrant/SirenBox']);
-  assert.equal(new Set(hrefs).size,15);
+  assert.equal(new Set(hrefs).size,17);
   await p.locator('.wake-more summary').click();
   for(const width of [320,365,480,540,760,880,936,1152,1280,1580]){
     await p.setViewportSize({width,height:760});await settle(p);
     const over=await p.locator('.wake-about, .wake-about *').evaluateAll(ns=>ns.filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+1).map(e=>[e.tagName,e.className,e.scrollWidth-e.clientWidth]));
     assert.deepEqual(over,[],layout+' about '+width+' '+JSON.stringify(over));
-    assert.equal(await p.locator('.credit:visible').count(),15);
+    assert.equal(await p.locator('.credit:visible').count(),17);
   }
   await p.setViewportSize({width:1168,height:890});await link('#tour');
   const ids=['gate3','gate4'];
@@ -90,6 +90,6 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
   for (const [i,id] of ids.entries())assert.equal(await p.locator('input[data-key="'+id+'"]').isChecked(),after[3+i]);
   await p.close()
  }
- assert.deepEqual(errors,[]);console.log('PASS: both layouts, 7 areas, 12 widths, '+rows+' summary rows, About at 10 widths, fifteen credits, both tour and on-site controls, no external requests.');
+ assert.deepEqual(errors,[]);console.log('PASS: both layouts, 7 areas, 12 widths, '+rows+' summary rows, About at 10 widths, seventeen credits, both tour and on-site controls, no external requests.');
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -5,4 +5,5 @@
 *.woff binary
 *.mp3 binary
 *.nav binary
+*.gz binary
 *.html text eol=lf -diff

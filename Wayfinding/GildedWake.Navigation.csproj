@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>GildedWake.Navigation</AssemblyName>
+    <RootNamespace>MappingTheRealm</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <DalamudHome Condition="'$(DalamudHome)' == ''">$(DALAMUD_HOME)</DalamudHome>
+    <DalamudHome Condition="'$(DalamudHome)' == ''">$(APPDATA)\XIVLauncherCN\addon\Hooks\dev</DalamudHome>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="GildedWake" />
+    <InternalsVisibleTo Include="Standalone" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.7" />
+    <HostReference Include="Dalamud;Dalamud.Common;Dalamud.Bindings.ImGui;Lumina;Lumina.Excel;FFXIVClientStructs;InteropGenerator.Runtime;Newtonsoft.Json;Serilog" />
+    <Reference Include="@(HostReference)">
+      <HintPath>$(DalamudHome)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <EmbeddedResource Include="World\Data\walk-reachability.json" LogicalName="walk-reachability.json"/>
+    <EmbeddedResource Include="World\Data\mapping-snapshot.bin.gz" WithCulture="false" LogicalName="mapping-snapshot.bin.gz"/>
+    <EmbeddedResource Update="Engine\Localization\*.resx" WithCulture="false" LogicalName="MappingTheRealm.Localization.%(Filename).resources"/>
+  </ItemGroup>
+</Project>

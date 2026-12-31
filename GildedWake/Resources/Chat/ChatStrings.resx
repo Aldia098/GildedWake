@@ -45,10 +45,10 @@
     <value>[GildedWake] Arrived at {0}. Starting Triple Triad...</value>
   </data>
   <data name="AutoRetainerFinishedResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] AutoRetainer finished; resuming automation.</value>
+    <value>[GildedWake] Retainers finished. Resuming.</value>
   </data>
   <data name="AutoRetainerPauseTimedOutResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] AutoRetainer pause timed out; resuming automation.</value>
+    <value>[GildedWake] Retainer check timed out. Please check the bell.</value>
   </data>
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[GildedWake] Chocobo Racing finished {0} races. Turning it off.</value>
@@ -105,13 +105,13 @@
     <value>[GildedWake] GATE runner stopped. Finishing the current round first.</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] Install or update MappingTheRealm to travel to NPCs from GildedWake.</value>
+    <value>[GildedWake] Navigation is unavailable. Please move closer manually.</value>
   </data>
   <data name="KeyboundBrawlerPlayedXMatchesAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] Keybound Brawler played {0} matches. Auto-queue disabled.</value>
   </data>
   <data name="MappingTheRealmIsBusyTryAgainInAMoment" xml:space="preserve">
-    <value>[GildedWake] MappingTheRealm is busy. Try again in a moment.</value>
+    <value>[GildedWake] Navigation is busy. Try again in a moment.</value>
   </data>
   <data name="MGCCapReachedKeyboundBrawlerAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] MGC cap reached. Keybound Brawler auto-queue disabled.</value>
@@ -193,7 +193,7 @@ GildedWake cannot path there — enter via Duty Finder.</value>
     <value>[GildedWake] Skipping the {0} GATE: {1}</value>
   </data>
   <data name="GateSkipBossModNotLoaded" xml:space="preserve">
-    <value>Boss Mod is not loaded. Another plugin may have unloaded it.</value>
+    <value>Automatic movement is unavailable for this GATE.</value>
   </data>
   <data name="GateSkipAutoMovementOff" xml:space="preserve">
     <value>automatic movement is off on its page.</value>
@@ -205,7 +205,7 @@ GildedWake cannot path there — enter via Duty Finder.</value>
     <value>[GildedWake] Retainers are ready: going to the nearest summoning bell after this round.</value>
   </data>
   <data name="TravelNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] Travelling needs MappingTheRealm.</value>
+    <value>[GildedWake] Navigation is unavailable. Please move closer manually.</value>
   </data>
   <data name="TravellingToTheCactpotCashier" xml:space="preserve">
     <value>[GildedWake] Travelling to the Cactpot cashier.</value>
@@ -250,7 +250,7 @@ GildedWake cannot path there — enter via Duty Finder.</value>
     <value>[GildedWake] Open Tournament finished: place {0} with {1} points.</value>
   </data>
   <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] The GATE runner needs MappingTheRealm.</value>
+    <value>[GildedWake] Navigation unavailable. The GATE tour could not start.</value>
   </data>
   <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
     <value>[GildedWake] {0} does not work right now. Playing something else and trying it again in {1} minutes.</value>

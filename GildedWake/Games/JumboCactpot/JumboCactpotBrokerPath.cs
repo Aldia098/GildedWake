@@ -46,7 +46,7 @@ internal static class JumboCactpotBrokerPath
             return;
         }
 
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
             Reset();
             return;

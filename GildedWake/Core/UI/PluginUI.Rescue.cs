@@ -86,7 +86,7 @@ public partial class PluginUI
                 C.Save();
             }
             SaucyTheme.TextDisabledWrapped("攀登时手动移动会交还控制。");
-            if (!MappingTheRealm.IsInstalled)
+            if (!MappingTheRealm.Available)
                 SaucyTheme.TextDisabledWrapped("未启用巡回寻路，请先走近报名员。");
         });
     }

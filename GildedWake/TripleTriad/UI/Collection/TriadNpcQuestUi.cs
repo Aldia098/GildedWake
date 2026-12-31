@@ -1,13 +1,13 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
-using Saucy.IPC;
 using Saucy.Resources.Triad;
 namespace Saucy.TripleTriad;
 
 internal static class TriadNpcQuestUi
 {
     private static uint _cachedQuestId;
+    private static long refreshAt;
     private static QuestSnapshot? _snapshot;
 
     public static void InvalidateCache()
@@ -42,133 +42,43 @@ internal static class TriadNpcQuestUi
         ImGuiLayout.DrawIconTextRow(
             FontAwesomeIcon.BookOpen,
             tooltip,
-            () => HandleUnlockQuestClick(questId, questName, snapshot),
+            () => HandleUnlockQuestClick(questId),
             () => ImGui.Text(questName));
     }
 
-    private static void HandleUnlockQuestClick(uint questId, string questName, QuestSnapshot snapshot)
+    private static void HandleUnlockQuestClick(uint questId)
     {
-        if (!Questionable.IsInstalled)
-        {
-            Svc.Chat.Print(TriadStrings.InstallQuestionableQstToStartQuestsFromSaucy);
-            return;
-        }
-
-        if (!snapshot.HasAutomationPath)
-        {
-            return;
-        }
-
         InvalidateCache();
-        snapshot = GetSnapshot(questId);
-
-        if (QuestionableTriad.TryStartSingleQuest(questId))
-        {
-            Svc.Chat.Print(Loc.Format(TriadStrings.SentXToQuestionable, questName));
-            InvalidateCache();
-            return;
-        }
-
-        if (!string.IsNullOrEmpty(snapshot.StatusMessage))
-        {
-            Svc.Chat.PrintError($"[GildedWake] {snapshot.StatusMessage}");
-        }
-        else
-        {
-            Svc.Chat.PrintError(Loc.Format(TriadStrings.QuestionableCouldNotStartX, questName));
-        }
+        ParkQuest.Start(questId);
     }
 
     private static string? BuildTooltip(QuestSnapshot snapshot, string questName)
     {
-        if (!Questionable.IsInstalled)
-        {
-            return TriadStrings.InstallQuestionableQstToStartThisQuest;
-        }
-
-        if (!snapshot.HasAutomationPath)
-        {
-            return TriadStrings.NotSupportedInQuestionableYet;
-        }
-
-        if (snapshot.CanStart)
-        {
-            return Loc.Format(TriadStrings.StartXWithQuestionable, questName);
-        }
-
-        return snapshot.StatusMessage;
+        if (!snapshot.HasAutomationPath) return "此任务没有可用的内置路线。";
+        return snapshot.CanStart ? $"引导完成《{questName}》，战斗与可选奖励由你操作。" : snapshot.StatusMessage;
     }
 
     private static QuestSnapshot GetSnapshot(uint questId)
     {
-        if (_snapshot != null && _cachedQuestId == questId)
+        if (_snapshot != null && _cachedQuestId == questId && System.Environment.TickCount64 < refreshAt)
         {
             return _snapshot;
         }
 
         _cachedQuestId = questId;
+        refreshAt = System.Environment.TickCount64 + 1000;
         _snapshot = BuildSnapshot(questId);
         return _snapshot;
     }
 
     private static QuestSnapshot BuildSnapshot(uint questId)
     {
-        if (!Questionable.IsInstalled)
-        {
-            return new()
-            {
-                IsComplete = false, HasAutomationPath = true, CanStart = false, StatusMessage = null
-            };
-        }
-
-        var hasAutomationPath = QuestionableTriad.HasAutomationPath(questId);
-
-        if (TriadMemoryReads.IsQuestCompleteOrUnneeded(questId) ||
-            QuestionableTriad.IsQuestComplete(questId))
-        {
-            return CompleteSnapshot(hasAutomationPath);
-        }
-
-        if (!hasAutomationPath)
-        {
-            return new()
-            {
-                IsComplete = false, HasAutomationPath = false, CanStart = false, StatusMessage = null
-            };
-        }
-
-        if (QuestionableTriad.IsQuestAccepted(questId))
-        {
-            return new()
-            {
-                IsComplete = false, HasAutomationPath = true, CanStart = false, StatusMessage = TriadStrings.QuestAlreadyAccepted
-            };
-        }
-
-        if (QuestionableTriad.IsQuestUnobtainable(questId))
-        {
-            return new()
-            {
-                IsComplete = false, HasAutomationPath = true, CanStart = false, StatusMessage = TriadStrings.QuestUnavailableInQuestionable
-            };
-        }
-
-        if (!QuestionableTriad.IsReadyToAccept(questId))
-        {
-            if (TriadMemoryReads.IsQuestCompleteOrUnneeded(questId))
-            {
-                return CompleteSnapshot(hasAutomationPath);
-            }
-
-            return new()
-            {
-                IsComplete = false, HasAutomationPath = true, CanStart = false, StatusMessage = TriadStrings.PrerequisitesNotMetYetCheckQuestionableQst
-            };
-        }
-
+        var known = QuestRoute.For(questId) != null;
+        if (TriadMemoryReads.IsQuestCompleteOrUnneeded(questId)) return CompleteSnapshot(known);
+        var blocked = ParkQuest.Blocked(questId);
         return new()
         {
-            IsComplete = false, HasAutomationPath = true, CanStart = true, StatusMessage = null
+            IsComplete = false, HasAutomationPath = known, CanStart = blocked == null, StatusMessage = blocked
         };
     }
 

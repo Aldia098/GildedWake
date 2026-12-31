@@ -20,11 +20,13 @@ public partial class PluginUI
             ("naudio", "NAudio", "提示音播放"),
             ("PunishXIV", "WrathCombo", "Genesis 中的缓动效果"),
             ("TakWolf", "fusion-pixel-font", "像素字体"),
-            ("PunishXIV", "MappingTheRealm", "寻路联动"),
-            ("awgil", "ffxiv_bossmod", "Boss Mod · 机遇走位联动"),
-            ("PunishXIV", "AutoRetainer", "雇员探险联动"),
-            ("PunishXIV", "Questionable", "任务联动"),
-            ("PunishXIV", "YesAlready", "确认对话联动")
+            ("PunishXIV", "MappingTheRealm", "内置寻路与跨区路线"),
+            ("awgil", "ffxiv_navmesh", "寻路组件的早期基础"),
+            ("oleg-st", "ZstdSharp", "地图缓存压缩"),
+            ("awgil", "ffxiv_bossmod", "快刀斩魔 · 危险范围参考"),
+            ("PunishXIV", "AutoRetainer", "雇员探险 · 传唤铃交互参考"),
+            ("PunishXIV", "Questionable", "幻卡与配种 · 任务路线"),
+            ("PunishXIV", "YesAlready", "确认框冲突处理")
         ];
 
         private bool _moreCredits;
@@ -41,7 +43,7 @@ public partial class PluginUI
             Art("seal", origin, new(icon));
             Label(origin + new Vector2(x, .14f * e), "金碟夜航", Gold, 1.35f);
             if (!slim)
-                Label(origin + new Vector2(x + 6.3f * e, .42f * e), "GildedWake  ·  v0.1.0.0", Mint, 1.06f);
+                Label(origin + new Vector2(x + 6.3f * e, .42f * e), "GildedWake  ·  v0.1.0.1", Mint, 1.06f);
             Label(origin + new Vector2(x, 2.04f * e),
                 Ellipsis(slim ? "GildedWake  ·  Aldia098" : "FF14 金碟游乐场助手  ·  Aldia098 维护", room), Muted);
             Advance(origin, icon + .48f * e);

@@ -13,13 +13,14 @@ public sealed partial class Saucy
     {
         try
         {
+            MappingTheRealm.Tick(framework);
+            ParkQuest.Tick();
             ArrivalSession.Tick();
             RescueSession.Tick();
             LeapSession.Tick();
-            SubscriptionManager.Subscribe();
             PersonalSpace.TrackMovement();
             var playing = GoldSaucerGameActivity.IsAnyGamePlaying();
-            YesAlready.SyncForGameActivity(playing);
+            YesAlready.SyncForGameActivity(playing || AutoRetainerPause.IsHandling || ParkQuest.IsRunning);
             if (playing || TriadRunSession.ModuleEnabled || GoldSaucerGateRunner.IsRunning)
             {
                 ResetInactivityTimers();
@@ -99,7 +100,7 @@ public sealed partial class Saucy
 
             TriadCardAutoRegister.Tick();
 
-            if (TriadDialogueSkip.ShouldRun())
+            if (!ParkQuest.IsRunning && !AutoRetainerPause.IsBlocking && TriadDialogueSkip.ShouldRun())
             {
                 TriadDialogueSkip.Tick();
             }

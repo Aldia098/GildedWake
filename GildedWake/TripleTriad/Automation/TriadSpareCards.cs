@@ -69,7 +69,7 @@ internal static unsafe class TriadSpareCards
 
             if (EzThrottler.Throttle($"{ThrottleKey}.Count", 5000))
             {
-                field = ReadMgp() < MgpCap && CountSpareCopies() >= CopiesWorthATrip && MappingTheRealm.IsInstalled;
+                field = ReadMgp() < MgpCap && CountSpareCopies() >= CopiesWorthATrip && MappingTheRealm.Available;
             }
 
             return field;
@@ -80,7 +80,7 @@ internal static unsafe class TriadSpareCards
 
     public static void StartFromButton()
     {
-        if (IsRunning || !MappingTheRealm.IsInstalled)
+        if (IsRunning || !MappingTheRealm.Available)
         {
             Start();
             return;
@@ -107,7 +107,7 @@ internal static unsafe class TriadSpareCards
             return;
         }
 
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
             Svc.Chat.PrintError(ChatStrings.InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy);
             return;

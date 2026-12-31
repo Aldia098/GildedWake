@@ -86,7 +86,7 @@ internal static class TriadNpcMapUi
             return $"{showOnMapTooltip}\n{unlockLine}";
         }
 
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
             return $"{showOnMapTooltip}\n{TriadStrings.InstallOrUpdateMappingTheRealmToTravelToThisNPC}";
         }

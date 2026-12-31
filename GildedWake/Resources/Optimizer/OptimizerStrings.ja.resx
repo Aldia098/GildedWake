@@ -132,7 +132,7 @@
     <value>[GildedWake] {0}用にプロファイルスロット {1} の既存の最適化デッキを使用中です。</value>
   </data>
   <data name="WaitingForMappingTheRealmBeforeBuildingDeck" xml:space="preserve">
-    <value>[GildedWake] デッキ構築前に MappingTheRealm を待機中…</value>
+    <value>移動準備後にデッキ構築を再開します。</value>
   </data>
   <data name="WaitingForZoneRouteBeforeBuildingDeck" xml:space="preserve">
     <value>[GildedWake] デッキ構築前にゾーンルートを待機中…</value>

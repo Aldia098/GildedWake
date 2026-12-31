@@ -216,7 +216,7 @@
     <value>モーグリキャッチャー</value>
   </data>
   <data name="PreparingTheZoneMapX" xml:space="preserve">
-    <value>MappingTheRealmがこのエリアのマップを準備中：{0}%</value>
+    <value>マップを準備中　{0}%</value>
   </data>
   <data name="ThemeTooltip" xml:space="preserve">
     <value>{0}テーマ</value>
@@ -243,7 +243,7 @@
     <value>非対応</value>
   </data>
   <data name="NeedsBossMod" xml:space="preserve">
-    <value>Boss Modが必要</value>
+    <value>Automatic avoidance</value>
   </data>
   <data name="Minigames" xml:space="preserve">
     <value>ミニゲーム</value>

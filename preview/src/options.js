@@ -13,7 +13,7 @@ function machineOptions(){
   '<div class="row">'+btn('恢复默认步长','defaultStep','plain')+'<small class="sub">'+(s.mini?'步长决定初次判断的命中范围。':'步长决定寻找最佳落点时，前几次落斧的间隔。')+'</small></div>':'';
  if(onSite())return tuning;
  return fold('machine',s.mini<2?'难度、余额与休息':'余额与休息',[a.mgpLimit?number(a.mgpGoal)+' 金碟币':'',a.takeBreak?a.playFor+' 分钟后休息':''].filter(Boolean).join(' · '),
- tuning+stop+rest+check('machine.bell','雇员完成探险时去传唤铃',a.bell));
+ tuning+stop+rest+check('machine.bell','局间收取并续派原探险（消耗探险币）',a.bell));
 }
 function fillRow(a,k){
  const i=a.game,uid=a.uid,configurable=![8,9,11].includes(i),open=s.open==='item'+uid;

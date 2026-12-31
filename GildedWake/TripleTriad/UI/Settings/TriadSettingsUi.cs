@@ -64,7 +64,6 @@ internal static class TriadSettingsUi
         }
         SaucyTheme.DrawSection(GamesStrings.Options, null, DrawOptionsBody);
         SaucyTheme.DrawSection(TriadStrings.Notifications, null, DrawNotificationsBody);
-        SaucyTheme.DrawIntegrationSection(TriadStrings.Dependencies, TriadStrings.OptionalIntegrations, DrawDependencies);
     }
 
     public static void DrawDeck()
@@ -635,16 +634,6 @@ internal static class TriadSettingsUi
 
         return TriadDeckEvalDisplay.FormatDeckNameWithWinChance(deckName, TriadRun.GetDeckPreviewData(targetNpc, deckId));
     }
-
-    private static void DrawDependencies() =>
-        PluginDependenciesUi.Draw(
-            TriadStrings.OptionalPluginsForPathingToNPCsOnTheMapTeleportingWhenNeeded,
-            [
-                PluginDependenciesUi.MappingTheRealmPlugin(
-                    TriadStrings.TravelsToTripleTriadNPCsFromSaucyMapLinksIncludingTeleportsN),
-                PluginDependenciesUi.QuestionablePlugin(
-                    TriadStrings.StartTripleTriadUnlockQuestsFromSaucyCardAndNPCSearch)
-            ]);
 
     private static void DrawDeckOptimizerStatus()
     {

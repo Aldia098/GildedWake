@@ -43,7 +43,6 @@ internal static unsafe partial class GoldSaucerGateRunner
     private static Module.GateType gate;
     private static long handledSlot = -1;
     private static long platformLatestEntry;
-    private static long skipNoticeSlot = -1;
     private static DateTime awaySinceUtc;
     private static ulong characterId;
     private static DateTime deadlineUtc;
@@ -131,7 +130,7 @@ internal static unsafe partial class GoldSaucerGateRunner
             Svc.Chat.Print("请先停止单独运行的跳跳乐，再启动巡回。");
             return false;
         }
-        if (!MappingTheRealm.IsInstalled)
+        if (!MappingTheRealm.Available)
         {
             Svc.Chat.Print(ChatStrings.TheGATERunnerNeedsMappingTheRealm);
             return false;
@@ -141,7 +140,9 @@ internal static unsafe partial class GoldSaucerGateRunner
         MahjongSession.StopForConflict(ModuleDisplayNames.GateRunner);
         var entries = C.GoldSaucerGates.BetweenGatesGames;
         var running = onlyTournaments ? null : entries.Find(static entry => BetweenGatesList.GetMachine(entry.Game) is { } machine && GoldSaucerArcadeMachineHelper.IsEnabled(machine));
-        if (TriadRunSession.ModuleEnabled || TriadBattlehallCup.IsRunning || TriadCardTour.IsRunning || TriadCupPrize.IsRunning || TriadSpareCards.IsRunning || (running == null && GoldSaucerArcadeMachineHelper.AnyEnabled()))
+        if (ParkQuest.IsRunning || AutoRetainerPause.IsBlocking || TriadRunSession.ModuleEnabled ||
+            TriadBattlehallCup.IsRunning || TriadCardTour.IsRunning || TriadCupPrize.IsRunning ||
+            TriadSpareCards.IsRunning || (running == null && GoldSaucerArcadeMachineHelper.AnyEnabled()))
         {
             Svc.Chat.Print(ChatStrings.StopTheOtherGameAutomationBeforeStartingTheGATERunner);
             return false;
@@ -167,7 +168,6 @@ internal static unsafe partial class GoldSaucerGateRunner
         handledSlot = -1;
         handledTournamentSlot = -1;
         isTournamentNext = false;
-        skipNoticeSlot = -1;
         vipCardPausedUntilUtc = default;
         BetweenGatesList.Reset();
         characterId = Svc.PlayerState.ContentId;
@@ -222,7 +222,7 @@ internal static unsafe partial class GoldSaucerGateRunner
 
     private static void TickCore()
     {
-        if (BreedingWait != null && (!Svc.ClientState.IsLoggedIn || Svc.PlayerState.ContentId != characterId))
+        if (!Svc.ClientState.IsLoggedIn || characterId == 0 || Svc.PlayerState.ContentId != characterId)
         {
             Stop();
             return;
@@ -232,8 +232,7 @@ internal static unsafe partial class GoldSaucerGateRunner
         // under the player while they are still on the course or talking to the chick.
         if (phase == Phase.Rescue)
         {
-            if (!Svc.ClientState.IsLoggedIn || Svc.PlayerState.ContentId != characterId) Stop();
-            else if (!RescueSession.OnTour && !Svc.Condition[ConditionFlag.BetweenAreas] &&
+            if (!RescueSession.OnTour && !Svc.Condition[ConditionFlag.BetweenAreas] &&
                 !Svc.Condition[ConditionFlag.BetweenAreas51] && !Svc.Condition[ConditionFlag.OccupiedInQuestEvent] &&
                 !GateDirector.IsInGate(Module.GateType.Cliffhanger)) Resume(DateTime.UtcNow);
             else if (!RescueSession.OnTour && StopAfterCurrent) Stop();
@@ -243,8 +242,7 @@ internal static unsafe partial class GoldSaucerGateRunner
         // Neither generic NPC clicks nor the "return to Saucer" logic should run in this duty.
         if (phase == Phase.Leap)
         {
-            if (!Svc.ClientState.IsLoggedIn || Svc.PlayerState.ContentId != characterId) Stop();
-            else if (!LeapSession.OnTour && !LeapSession.InCourse && !Svc.Condition[ConditionFlag.BetweenAreas]
+            if (!LeapSession.OnTour && !LeapSession.InCourse && !Svc.Condition[ConditionFlag.BetweenAreas]
                 && !Svc.Condition[ConditionFlag.BetweenAreas51]) Resume(DateTime.UtcNow);
             return;
         }
@@ -309,6 +307,12 @@ internal static unsafe partial class GoldSaucerGateRunner
         if (phase == Phase.Travel && MappingTheRealm.IsWaitingForMap())
         {
             deadlineUtc = now.AddMinutes(TravelMinutes);
+        }
+
+        if (phase == Phase.Bell && AutoRetainerPause.WaitingForPlayer)
+        {
+            deadlineUtc = now.AddMinutes(20);
+            return;
         }
 
         if (now >= deadlineUtc && phase != Phase.Resume)
@@ -543,12 +547,6 @@ internal static unsafe partial class GoldSaucerGateRunner
             return;
         }
 
-        if (!tournamentsOnly && slot != skipNoticeSlot && seconds - slot < open.EntrySeconds && SkipReason(open.Type) is { } reason)
-        {
-            skipNoticeSlot = slot;
-            Svc.Chat.Print(Loc.Format(ChatStrings.SkippingTheXGATEX, open.Name.Localized, reason));
-        }
-
         if (ShouldUseVipCard())
         {
             if (!TryEndActivity())
@@ -776,7 +774,7 @@ internal static unsafe partial class GoldSaucerGateRunner
         Module.GateType.Cliffhanger => C.GoldSaucerGates.RescueOnTour,
         Module.GateType.LeapOfFaith => C.GoldSaucerGates.LeapOnTour,
         Module.GateType.AirForceOne => OnItinerary(ModuleNames.AirForceOne),
-        Module.GateType.SliceIsRight => OnItinerary(ModuleNames.SliceIsRight) && BossMod.IsInstalled,
+        Module.GateType.SliceIsRight => OnItinerary(ModuleNames.SliceIsRight),
         Module.GateType.AnyWayTheWindBlows => OnItinerary(ModuleNames.AnyWayTheWindBlows),
         _ => false
     };
@@ -786,13 +784,6 @@ internal static unsafe partial class GoldSaucerGateRunner
         C.GoldSaucerGates.RetainerBellTrips &&
         SecondsToNextSlot() >= BellTripMinSeconds &&
         RetainerBellTrip.CanStart;
-
-    // A GATE the player switched on but that cannot be joined used to be skipped silently.
-    private static string? SkipReason(Module.GateType type) => type switch
-    {
-        Module.GateType.SliceIsRight when OnItinerary(ModuleNames.SliceIsRight) && !BossMod.IsInstalled => ChatStrings.GateSkipBossModNotLoaded,
-        _ => null
-    };
 
     // Without the two ownership checks the runner accepts the player's own duty, or waits out their queue.
     private static bool WaitForPopUp(DateTime now, uint dutyTerritoryId, TimeSpan patience)

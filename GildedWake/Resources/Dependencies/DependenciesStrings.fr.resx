@@ -102,16 +102,16 @@
     <value>Faire une pause</value>
   </data>
   <data name="WaitingForAutoRetainer" xml:space="preserve">
-    <value>En attente d'AutoRetainer…</value>
+    <value>Handling retainers…</value>
   </data>
   <data name="XRepositoryIsAlreadyAdded" xml:space="preserve">
     <value>[GildedWake] Le dépôt de {0} est déjà ajouté.</value>
   </data>
   <data name="VisitASummoningBellWhenRetainersAreReady" xml:space="preserve">
-    <value>Aller à une sonnette quand les servants sont prêts</value>
+    <value>Relancer les missions terminées entre deux parties</value>
   </data>
   <data name="BellTripArcadeHelp" xml:space="preserve">
-    <value>Entre deux parties, GildedWake utilise une sonnette proche ou vous mène à la sonnette de ville la plus proche, puis revient à cette machine et continue.</value>
+    <value>Après la partie, relancer les mêmes missions avec des jetons de tâche, puis revenir à cette machine.</value>
   </data>
   <data name="WalksToTheNearestSummoningBellAndBack" xml:space="preserve">
     <value>Vous mène à la sonnette la plus proche et vous ramène.</value>

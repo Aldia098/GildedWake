@@ -132,7 +132,7 @@
     <value>[GildedWake] Using existing optimized deck for {0} in profile slot {1}.</value>
   </data>
   <data name="WaitingForMappingTheRealmBeforeBuildingDeck" xml:space="preserve">
-    <value>[GildedWake] Waiting for MappingTheRealm before building deck…</value>
+    <value>Deck optimisation will resume when navigation is ready.</value>
   </data>
   <data name="WaitingForZoneRouteBeforeBuildingDeck" xml:space="preserve">
     <value>[GildedWake] Waiting for zone route before building deck…</value>

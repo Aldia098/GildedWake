@@ -216,7 +216,7 @@
     <value>The Moogle's Paw</value>
   </data>
   <data name="PreparingTheZoneMapX" xml:space="preserve">
-    <value>MappingTheRealm is preparing this zone’s map: {0}%</value>
+    <value>Preparing the area map · {0}%</value>
   </data>
   <data name="ThemeTooltip" xml:space="preserve">
     <value>{0} theme</value>
@@ -243,7 +243,7 @@
     <value>Not supported</value>
   </data>
   <data name="NeedsBossMod" xml:space="preserve">
-    <value>Needs Boss Mod</value>
+    <value>Automatic avoidance</value>
   </data>
   <data name="Minigames" xml:space="preserve">
     <value>Minigames</value>

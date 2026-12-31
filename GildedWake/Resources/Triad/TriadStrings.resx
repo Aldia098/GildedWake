@@ -171,13 +171,13 @@
     <value>In match…</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToThisNPC" xml:space="preserve">
-    <value>Install or update MappingTheRealm to travel to this NPC.</value>
+    <value>Navigation is unavailable. Please move closer manually.</value>
   </data>
   <data name="InstallQuestionableQstToStartQuestsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] Install Questionable (/qst) to start quests from GildedWake.</value>
+    <value>Quest guidance is temporarily unavailable.</value>
   </data>
   <data name="InstallQuestionableQstToStartThisQuest" xml:space="preserve">
-    <value>Install Questionable (/qst) to start this quest.</value>
+    <value>Quest guidance is temporarily unavailable.</value>
   </data>
   <data name="LastBuildTimedOutStillGeneratingNew" xml:space="preserve">
     <value>Last build timed out · still generating new…</value>
@@ -270,7 +270,7 @@
     <value>No Triple Triad NPC nearby ({0}). Move closer to the NPC you want to play.</value>
   </data>
   <data name="NotSupportedInQuestionableYet" xml:space="preserve">
-    <value>Not supported in Questionable yet.</value>
+    <value>No built-in route.</value>
   </data>
   <data name="NoUsableDecks" xml:space="preserve">
     <value>No usable decks</value>
@@ -330,13 +330,13 @@
     <value>Higher builds decks faster but uses more CPU. Lower it if the game stutters.</value>
   </data>
   <data name="PausedQuestionableIsRunning" xml:space="preserve">
-    <value>Paused — Questionable is running</value>
+    <value>Paused during quest guidance</value>
   </data>
   <data name="PausesBackgroundDeckBuildsWhileQuestionableQstIsQuestingMatc" xml:space="preserve">
     <value>Only background deck builds pause. GildedWake still builds a deck when you challenge an NPC.</value>
   </data>
   <data name="PauseWhileQuestionableIsRunning" xml:space="preserve">
-    <value>Pause while Questionable is running</value>
+    <value>Pause optimisation during quest guidance</value>
   </data>
   <data name="PicksADeckAtDeckSelectDefaultHighestOpeningWinAmongYourProfi" xml:space="preserve">
     <value>At deck select, picks your profile deck with the best predicted win chance. If none has 5 cards, uses the game's Recommended deck.</value>
@@ -348,7 +348,7 @@
     <value>Possible decks: {0}</value>
   </data>
   <data name="PrerequisitesNotMetYetCheckQuestionableQst" xml:space="preserve">
-    <value>Prerequisites not met yet (check Questionable /qst).</value>
+    <value>Check quest prerequisites.</value>
   </data>
   <data name="ProfileDeckInSlotXStillGeneratingNew" xml:space="preserve">
     <value>Profile deck in slot {0} · still generating new…</value>
@@ -363,10 +363,10 @@
     <value>Quest already accepted.</value>
   </data>
   <data name="QuestionableCouldNotStartX" xml:space="preserve">
-    <value>[GildedWake] Questionable could not start "{0}".</value>
+    <value>Could not guide {0}.</value>
   </data>
   <data name="QuestUnavailableInQuestionable" xml:space="preserve">
-    <value>Quest unavailable in Questionable.</value>
+    <value>This quest has no built-in route.</value>
   </data>
   <data name="QuestX" xml:space="preserve">
     <value>Quest #{0}</value>
@@ -396,7 +396,7 @@
     <value>Select deck</value>
   </data>
   <data name="SentXToQuestionable" xml:space="preserve">
-    <value>[GildedWake] Sent "{0}" to Questionable.</value>
+    <value>Guiding {0}.</value>
   </data>
   <data name="ShowDeckAutomationMessagesInChat" xml:space="preserve">
     <value>Show deck automation messages in chat</value>
@@ -426,7 +426,7 @@
     <value>Start Triple Triad unlock quests from GildedWake card and NPC search.</value>
   </data>
   <data name="StartXWithQuestionable" xml:space="preserve">
-    <value>Start "{0}" with Questionable</value>
+    <value>Guide {0}</value>
   </data>
   <data name="StopAfterFirstCardDrop" xml:space="preserve">
     <value>Stop after first card drop</value>
@@ -475,7 +475,7 @@ GildedWake cannot path there.</value>
     <value>Waiting for optimized deck…</value>
   </data>
   <data name="WaitingForMappingTheRealm" xml:space="preserve">
-    <value>Waiting for MappingTheRealm…</value>
+    <value>Waiting for navigation…</value>
   </data>
   <data name="WinRateX" xml:space="preserve">
     <value>Win rate: {0}</value>

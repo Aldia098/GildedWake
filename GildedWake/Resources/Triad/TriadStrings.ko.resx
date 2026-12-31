@@ -53,9 +53,9 @@
   <data name="HowManyTimes" xml:space="preserve"><value>횟수:</value></data>
   <data name="IncludesMGPFromSellingCards" xml:space="preserve"><value>카드 판매 MGP 포함</value></data>
   <data name="InMatch" xml:space="preserve"><value>대전 중…</value></data>
-  <data name="InstallOrUpdateMappingTheRealmToTravelToThisNPC" xml:space="preserve"><value>이 NPC에게 이동하려면 MappingTheRealm을 설치하거나 업데이트하세요.</value></data>
-  <data name="InstallQuestionableQstToStartQuestsFromSaucy" xml:space="preserve"><value>[GildedWake] GildedWake에서 퀘스트를 시작하려면 Questionable (/qst)을 설치하세요.</value></data>
-  <data name="InstallQuestionableQstToStartThisQuest" xml:space="preserve"><value>이 퀘스트를 시작하려면 Questionable (/qst)을 설치하세요.</value></data>
+  <data name="InstallOrUpdateMappingTheRealmToTravelToThisNPC" xml:space="preserve"><value>자동 이동을 이용할 수 없습니다. 직접 접근해 주세요.</value></data>
+  <data name="InstallQuestionableQstToStartQuestsFromSaucy" xml:space="preserve"><value>Quest guidance is temporarily unavailable.</value></data>
+  <data name="InstallQuestionableQstToStartThisQuest" xml:space="preserve"><value>Quest guidance is temporarily unavailable.</value></data>
   <data name="LastBuildTimedOutStillGeneratingNew" xml:space="preserve"><value>이전 생성 시간 초과 · 새 덱 계속 생성 중…</value></data>
   <data name="LeftClickPathThereAndFarmMissingCards" xml:space="preserve"><value>왼쪽 클릭: 경로 이동 후 부족한 카드 획득</value></data>
   <data name="LeftClickUsesMGPFarmIfYouAlreadyHaveEveryCardFromThisNPC" xml:space="preserve"><value>이 NPC의 카드를 모두 보유했다면 왼쪽 클릭으로 MGP를 획득합니다.</value></data>
@@ -86,7 +86,7 @@
   <data name="Notifications" xml:space="preserve"><value>알림</value></data>
   <data name="NoTripleTriadNPCNearbyMoveCloserToTheNPCYouWantToPlay" xml:space="preserve"><value>근처에 트리플 트라이어드 NPC가 없습니다. 대전할 NPC에게 가까이 가세요.</value></data>
   <data name="NoTripleTriadNPCNearbyXMoveCloserToTheNPCYouWantToPlay" xml:space="preserve"><value>근처에 트리플 트라이어드 NPC가 없습니다 ({0}). 대전할 NPC에게 가까이 가세요.</value></data>
-  <data name="NotSupportedInQuestionableYet" xml:space="preserve"><value>아직 Questionable에서 지원하지 않습니다.</value></data>
+  <data name="NotSupportedInQuestionableYet" xml:space="preserve"><value>No built-in route.</value></data>
   <data name="NoUsableDecks" xml:space="preserve"><value>사용 가능한 덱 없음</value></data>
   <data name="NPC" xml:space="preserve"><value>NPC</value></data>
   <data name="NPCOpenMatchRegistrationToListMissingCards" xml:space="preserve"><value>NPC: 대전 신청을 열어 부족한 카드를 확인하세요.</value></data>
@@ -106,19 +106,19 @@
   <data name="OptionalIntegrations" xml:space="preserve"><value>선택적 연동</value></data>
   <data name="OptionalPluginsForPathingToNPCsOnTheMapTeleportingWhenNeeded" xml:space="preserve"><value>지도에서 NPC까지 이동, 필요 시 순간이동, GildedWake에서 해금 퀘스트 시작을 위한 선택 플러그인입니다.</value></data>
   <data name="ParallelThreadsWhileBuildingAnOptimizedDeck0AllCores" xml:space="preserve"><value>높을수록 덱을 빨리 만들지만 CPU를 더 사용합니다. 게임이 끊기면 낮추세요.</value></data>
-  <data name="PausedQuestionableIsRunning" xml:space="preserve"><value>일시 정지 — Questionable 실행 중</value></data>
+  <data name="PausedQuestionableIsRunning" xml:space="preserve"><value>Paused during quest guidance</value></data>
   <data name="PausesBackgroundDeckBuildsWhileQuestionableQstIsQuestingMatc" xml:space="preserve"><value>백그라운드 덱 생성만 멈춥니다. NPC에게 도전하면 덱은 그대로 만듭니다.</value></data>
-  <data name="PauseWhileQuestionableIsRunning" xml:space="preserve"><value>Questionable 실행 중 일시 정지</value></data>
+  <data name="PauseWhileQuestionableIsRunning" xml:space="preserve"><value>퀘스트 안내 중 최적화 일시 정지</value></data>
   <data name="PicksADeckAtDeckSelectDefaultHighestOpeningWinAmongYourProfi" xml:space="preserve"><value>덱 선택 시 예상 승률이 가장 높은 프로필 덱을 고릅니다. 5장짜리 덱이 없으면 게임의 추천 덱을 사용합니다.</value></data>
   <data name="PlaySoundWhenRunCompletes" xml:space="preserve"><value>실행 완료 시 사운드 재생</value></data>
   <data name="PossibleDecksX" xml:space="preserve"><value>가능한 덱: {0}</value></data>
-  <data name="PrerequisitesNotMetYetCheckQuestionableQst" xml:space="preserve"><value>선행 조건이 아직 충족되지 않았습니다 (Questionable /qst 확인).</value></data>
+  <data name="PrerequisitesNotMetYetCheckQuestionableQst" xml:space="preserve"><value>Check quest prerequisites.</value></data>
   <data name="ProfileDeckInSlotXStillGeneratingNew" xml:space="preserve"><value>슬롯 {0}의 프로필 덱 사용 · 새 덱 생성 중…</value></data>
   <data name="ProfileDecksArenTSimmable" xml:space="preserve"><value>프로필 덱을 시뮬레이션할 수 없음</value></data>
   <data name="ProgressX" xml:space="preserve"><value>진행도: {0}%</value></data>
   <data name="QuestAlreadyAccepted" xml:space="preserve"><value>퀘스트를 이미 수락했습니다.</value></data>
-  <data name="QuestionableCouldNotStartX" xml:space="preserve"><value>[GildedWake] Questionable에서 &quot;{0}&quot;을(를) 시작할 수 없습니다.</value></data>
-  <data name="QuestUnavailableInQuestionable" xml:space="preserve"><value>Questionable에서 이용할 수 없는 퀘스트입니다.</value></data>
+  <data name="QuestionableCouldNotStartX" xml:space="preserve"><value>Could not guide {0}.</value></data>
+  <data name="QuestUnavailableInQuestionable" xml:space="preserve"><value>This quest has no built-in route.</value></data>
   <data name="QuestX" xml:space="preserve"><value>퀘스트 #{0}</value></data>
   <data name="RebuildDeck" xml:space="preserve"><value>덱 다시 생성</value></data>
   <data name="Reset" xml:space="preserve"><value>초기화</value></data>
@@ -128,7 +128,7 @@
   <data name="RunMode" xml:space="preserve"><value>실행 모드</value></data>
   <data name="RunsAFreshBuildAndOverwritesTheDeckInProfileSlot5" xml:space="preserve"><value>새로 생성하여 프로필 슬롯 5의 덱을 덮어씁니다.</value></data>
   <data name="SelectDeck" xml:space="preserve"><value>덱 선택</value></data>
-  <data name="SentXToQuestionable" xml:space="preserve"><value>[GildedWake] &quot;{0}&quot;을(를) Questionable로 보냈습니다.</value></data>
+  <data name="SentXToQuestionable" xml:space="preserve"><value>Guiding {0}.</value></data>
   <data name="ShowDeckAutomationMessagesInChat" xml:space="preserve"><value>덱 자동화 메시지를 채팅에 표시</value></data>
   <data name="ShowInNPCTab" xml:space="preserve"><value>NPC 탭에 표시</value></data>
   <data name="ShowOnMap" xml:space="preserve"><value>지도에 표시</value></data>
@@ -138,7 +138,7 @@
   <data name="SkippedNPCBeatenOrAllCardsOwned" xml:space="preserve"><value>건너뜀 — NPC를 이겼거나 카드를 모두 보유함</value></data>
   <data name="StartAMatchWithAnNPCToSeeWhichCardsAreStillMissing" xml:space="preserve"><value>NPC와 대전하면 아직 부족한 카드를 확인할 수 있습니다.</value></data>
   <data name="StartTripleTriadUnlockQuestsFromSaucyCardAndNPCSearch" xml:space="preserve"><value>GildedWake의 카드 및 NPC 검색에서 트리플 트라이어드 해금 퀘스트를 시작합니다.</value></data>
-  <data name="StartXWithQuestionable" xml:space="preserve"><value>Questionable로 &quot;{0}&quot; 시작</value></data>
+  <data name="StartXWithQuestionable" xml:space="preserve"><value>Guide {0}</value></data>
   <data name="StopAfterFirstCardDrop" xml:space="preserve"><value>카드 첫 획득 후 중지</value></data>
   <data name="StopsRematchingWhileDutyFinderIsReady" xml:space="preserve"><value>임무 찾기가 준비되면 재대전을 중지합니다.</value></data>
   <data name="StopsTheCurrentBackgroundDeckBuild" xml:space="preserve"><value>현재 백그라운드 덱 생성을 중지합니다.</value></data>
@@ -155,7 +155,7 @@ GildedWake가 경로를 찾을 수 없습니다.</value></data>
   <data name="UseCachedDeckIfAvailable" xml:space="preserve"><value>가능하면 캐시 덱 사용</value></data>
   <data name="UsesXOfXLogicalCoresForParallelDeckTests" xml:space="preserve"><value>논리 코어 {1}개 중 {0}개를 병렬 덱 테스트에 사용합니다.</value></data>
   <data name="WaitingForOptimizedDeck" xml:space="preserve"><value>최적화 덱 대기 중…</value></data>
-  <data name="WaitingForMappingTheRealm" xml:space="preserve"><value>MappingTheRealm 대기 중…</value></data>
+  <data name="WaitingForMappingTheRealm" xml:space="preserve"><value>이동 준비 중…</value></data>
   <data name="WinRateX" xml:space="preserve"><value>승률: {0}</value></data>
   <data name="XCachedDeckExists" xml:space="preserve"><value>{0} · 캐시 덱 있음</value></data>
   <data name="XCachedDecks" xml:space="preserve"><value>캐시 덱 {0}개</value></data>

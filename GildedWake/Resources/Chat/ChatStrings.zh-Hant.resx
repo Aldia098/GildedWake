@@ -45,10 +45,10 @@
     <value>[GildedWake] 已抵達 {0}，正在開始九宮幻卡…</value>
   </data>
   <data name="AutoRetainerFinishedResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] AutoRetainer 已完成，恢復自動化。</value>
+    <value>[GildedWake] Retainers finished. Resuming.</value>
   </data>
   <data name="AutoRetainerPauseTimedOutResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] AutoRetainer 暫停逾時，恢復自動化。</value>
+    <value>[GildedWake] Retainer check timed out. Please check the bell.</value>
   </data>
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[GildedWake] 陸行鳥競賽已完成 {0} 場，現已關閉。</value>
@@ -102,13 +102,13 @@
     <value>[GildedWake] 機遇任務自動執行已停止，先完成目前這一場。</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] 請安裝或更新 MappingTheRealm，才能從 GildedWake 前往 NPC。</value>
+    <value>[GildedWake] 內建尋路暫不可用，請手動靠近。</value>
   </data>
   <data name="KeyboundBrawlerPlayedXMatchesAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] Keybound Brawler 已遊玩 {0} 場。自動排隊已停用。</value>
   </data>
   <data name="MappingTheRealmIsBusyTryAgainInAMoment" xml:space="preserve">
-    <value>[GildedWake] MappingTheRealm 忙碌中，請稍後再試。</value>
+    <value>[GildedWake] 尋路忙碌中，請稍後再試。</value>
   </data>
   <data name="MGCCapReachedKeyboundBrawlerAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] MGC 已達上限。Keybound Brawler 自動排隊已停用。</value>
@@ -189,7 +189,7 @@
     <value>[GildedWake] 跳過 {0} 機遇任務：{1}</value>
   </data>
   <data name="GateSkipBossModNotLoaded" xml:space="preserve">
-    <value>Boss Mod 未載入，可能已被其他插件卸載。</value>
+    <value>Automatic movement is unavailable for this GATE.</value>
   </data>
   <data name="GateSkipAutoMovementOff" xml:space="preserve">
     <value>該頁面的自動移動已關閉。</value>
@@ -201,7 +201,7 @@
     <value>[GildedWake] 雇員已就緒：本局結束後前往最近的傳喚鈴。</value>
   </data>
   <data name="TravelNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] 移動需要 MappingTheRealm。</value>
+    <value>[GildedWake] 內建尋路暫不可用，請手動靠近。</value>
   </data>
   <data name="TravellingToTheCactpotCashier" xml:space="preserve">
     <value>[GildedWake] 正在前往仙人彩獎品兌換員。</value>
@@ -246,7 +246,7 @@
     <value>[GildedWake] 公開賽結束：第 {0} 名，積分 {1}。</value>
   </data>
   <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] GATE 自動巡迴需要 MappingTheRealm。</value>
+    <value>[GildedWake] 內建尋路暫不可用，巡迴未啟動。</value>
   </data>
   <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
     <value>[GildedWake] {0} 目前無法進行。先進行其他遊戲，{1} 分鐘後重試。</value>

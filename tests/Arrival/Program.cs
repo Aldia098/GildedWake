@@ -127,6 +127,10 @@ KeyboundBrawlerAutomation.IsInActiveMinigame=false;Pulse();
 Verify(Played.SequenceEqual(["triad","keys"]),"automatic queue or incorrect task");
 EndGame();
 
+ParkQuest.IsRunning=true;
+LeapSession.InCourse=true;Pulse();
+Verify(!LeapSession.Active && Played.Count==0,"auto-entry must not take over during a quest");
+LeapSession.InCourse=false;ParkQuest.IsRunning=false;Pulse();
 LeapSession.InCourse=true;Pulse();LeapSession.Stop();Pulse();
 Verify(Played.SequenceEqual(["leap"]),"restarted after stop");
 LeapSession.InCourse=false;Pulse();LeapSession.InCourse=true;Pulse();

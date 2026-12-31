@@ -8,4 +8,5 @@
   <Project Path="GildedWake/GildedWake.csproj">
     <Platform Project="x64" />
   </Project>
+  <Project Path="Wayfinding/GildedWake.Navigation.csproj" />
 </Solution>

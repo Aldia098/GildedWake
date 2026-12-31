@@ -131,7 +131,7 @@ internal sealed unsafe class RescueContact
             nextWalk = tick + 1200;
         }
         if (walking != null) return "前往报名员";
-        if (!MappingTheRealm.IsInstalled || manuallyApproach || attempts >= 3) return "请走近报名员，到达后自动报名";
+        if (!MappingTheRealm.Available || manuallyApproach || attempts >= 3) return "请走近报名员，到达后自动报名";
         if (tick >= nextWalk && !MappingTheRealm.IsPathing())
         {
             attempts++;

@@ -53,7 +53,7 @@ internal static class BreedingRun
     public static string Status { get; private set; } = string.Empty;
 
     public static bool CanStart =>
-        !IsRunning && MappingTheRealm.IsInstalled && IsStepKnown &&
+        !IsRunning && MappingTheRealm.Available && IsStepKnown &&
         (UpcomingStep != null || IsCleanupPending()) &&
         (StableErrand.CanStart || (ChocoboRacingSession.IsActive && UpcomingStep?.Kind == BreedingStepKind.Race));
 
@@ -178,9 +178,9 @@ internal static class BreedingRun
             ChocoboRacingSession.SetEnabled(false);
         }
 
-        if (questActiveAt != 0 && Questionable.IsQuestingNow())
+        if (questActiveAt != 0 && ParkQuest.IsRunning)
         {
-            Questionable.Stop.TryInvoke("GildedWake", out _);
+            ParkQuest.Stop();
         }
 
         questActiveAt = 0;
@@ -342,14 +342,14 @@ internal static class BreedingRun
 
     private static bool FinishQuest()
     {
-        if (Questionable.IsQuestingNow())
+        if (ParkQuest.IsRunning)
         {
             questActiveAt = Environment.TickCount64;
         }
 
-        if (Questionable.IsQuestingNow() || (!RaceChocobo.CanCover && Environment.TickCount64 - questActiveAt < QuestIdleMs))
+        if (ParkQuest.IsRunning || (!RaceChocobo.CanCover && Environment.TickCount64 - questActiveAt < QuestIdleMs))
         {
-            Status = GamesStrings.QuestionableIsDoingTheQuest;
+            Status = ParkQuest.IsRunning ? ParkQuest.Status : "正在确认配种解锁进度";
             return false;
         }
 

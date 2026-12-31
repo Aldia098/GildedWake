@@ -102,16 +102,16 @@
     <value>Take a break</value>
   </data>
   <data name="WaitingForAutoRetainer" xml:space="preserve">
-    <value>Waiting for AutoRetainer…</value>
+    <value>Handling retainers…</value>
   </data>
   <data name="XRepositoryIsAlreadyAdded" xml:space="preserve">
     <value>[GildedWake] {0} repository is already added.</value>
   </data>
   <data name="VisitASummoningBellWhenRetainersAreReady" xml:space="preserve">
-    <value>Visit a summoning bell when retainers are ready</value>
+    <value>Collect and repeat completed ventures between rounds</value>
   </data>
   <data name="BellTripArcadeHelp" xml:space="preserve">
-    <value>Between rounds, GildedWake uses a nearby summoning bell or walks you to the nearest city one, then comes back to this machine and carries on.</value>
+    <value>Between rounds, go to a summoning bell and spend ventures to repeat the same assignments. Return to this machine when finished.</value>
   </data>
   <data name="WalksToTheNearestSummoningBellAndBack" xml:space="preserve">
     <value>Walks you to the nearest summoning bell and back.</value>

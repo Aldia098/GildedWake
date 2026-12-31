@@ -137,7 +137,7 @@ public partial class TriadSession
             return;
         }
 
-        if (C.PauseOptimizedDeckBuildWhileQuestionable && Questionable.IsQuestingNow())
+        if (C.PauseOptimizedDeckBuildWhileQuestionable && ParkQuest.IsRunning)
         {
             lastWorldTargetOptimizerNpcId = -1;
             return;

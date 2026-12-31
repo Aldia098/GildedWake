@@ -81,7 +81,7 @@ internal static class GoalRun
         }
         if (!RaceChocobo.AreBagsLoaded) return Text("Unknown");
         if (!RaceChocobo.CanCover) return RaceChocobo.UnlockCoveringText;
-        if (!MappingTheRealm.IsInstalled) return Text("Nav");
+        if (!MappingTheRealm.Available) return Text("Nav");
         if (C.ChocoboRacing.GoalBuyLimit > 0 && PermitPrice() == 0) return Text("Price");
         return null;
     }
@@ -159,7 +159,7 @@ internal static class GoalRun
         var issue = GoalTraining.PurchaseBlocker(cost, unitCap, remaining,
             cost == 0 || RaceChocobo.HasSpace(), cost == 0 || StableErrand.CanAfford(step, cost));
         if (issue != null) return issue;
-        return !MappingTheRealm.IsInstalled && (cost > 0 || !StableErrand.IsAtTrainer) ? "Nav" : null;
+        return !MappingTheRealm.Available && (cost > 0 || !StableErrand.IsAtTrainer) ? "Nav" : null;
     }
 
     private static bool SameRacer(GoalPlanner.Adult? own) =>
@@ -215,7 +215,7 @@ internal static class GoalRun
         if (Leveling && !keepRacer) return Halt("Changed");
         Leveling = keepRacer;
         if (Leveling) canRetire = false;
-        if (!keepRacer && (!RaceChocobo.CanCover || !RaceChocobo.AreBagsLoaded || !MappingTheRealm.IsInstalled))
+        if (!keepRacer && (!RaceChocobo.CanCover || !RaceChocobo.AreBagsLoaded || !MappingTheRealm.Available))
             return Halt("Unknown");
         if (!keepRacer) RaceChocobo.RefreshForms();
         var forms = keepRacer ? Array.Empty<BreedingForm>() : RaceChocobo.GetForms();

@@ -171,13 +171,13 @@
     <value>En match…</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToThisNPC" xml:space="preserve">
-    <value>Installez ou mettez à jour MappingTheRealm pour rejoindre ce PNJ.</value>
+    <value>Navigation indisponible. Rapprochez-vous manuellement.</value>
   </data>
   <data name="InstallQuestionableQstToStartQuestsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] Installez Questionable (/qst) pour lancer des quêtes depuis GildedWake.</value>
+    <value>Quest guidance is temporarily unavailable.</value>
   </data>
   <data name="InstallQuestionableQstToStartThisQuest" xml:space="preserve">
-    <value>Installez Questionable (/qst) pour lancer cette quête.</value>
+    <value>Quest guidance is temporarily unavailable.</value>
   </data>
   <data name="LastBuildTimedOutStillGeneratingNew" xml:space="preserve">
     <value>Délai dépassé · création d'un nouveau deck en cours…</value>
@@ -270,7 +270,7 @@
     <value>Aucun PNJ de Triple Triade à proximité ({0}). Approchez-vous du PNJ que vous voulez affronter.</value>
   </data>
   <data name="NotSupportedInQuestionableYet" xml:space="preserve">
-    <value>Pas encore pris en charge par Questionable.</value>
+    <value>No built-in route.</value>
   </data>
   <data name="NoUsableDecks" xml:space="preserve">
     <value>Aucun deck utilisable</value>
@@ -330,13 +330,13 @@
     <value>Plus haut crée les decks plus vite mais utilise plus de processeur. Baissez-le si le jeu saccade.</value>
   </data>
   <data name="PausedQuestionableIsRunning" xml:space="preserve">
-    <value>En pause — Questionable est actif</value>
+    <value>Paused during quest guidance</value>
   </data>
   <data name="PausesBackgroundDeckBuildsWhileQuestionableQstIsQuestingMatc" xml:space="preserve">
     <value>Seules les créations de deck en arrière-plan sont mises en pause. GildedWake crée quand même un deck quand vous défiez un PNJ.</value>
   </data>
   <data name="PauseWhileQuestionableIsRunning" xml:space="preserve">
-    <value>Pause si Questionable est actif</value>
+    <value>Pause pendant le guidage de quête</value>
   </data>
   <data name="PicksADeckAtDeckSelectDefaultHighestOpeningWinAmongYourProfi" xml:space="preserve">
     <value>À la sélection, choisit le deck de profil avec la meilleure chance de victoire prévue. Si aucun n’a 5 cartes, GildedWake utilise le deck Recommandé du jeu.</value>
@@ -348,7 +348,7 @@
     <value>Decks possibles : {0}</value>
   </data>
   <data name="PrerequisitesNotMetYetCheckQuestionableQst" xml:space="preserve">
-    <value>Prérequis non remplis (vérifiez Questionable /qst).</value>
+    <value>Check quest prerequisites.</value>
   </data>
   <data name="ProfileDeckInSlotXStillGeneratingNew" xml:space="preserve">
     <value>Deck de profil dans l'emplacement {0} · nouveau en cours…</value>
@@ -363,10 +363,10 @@
     <value>Quête déjà acceptée.</value>
   </data>
   <data name="QuestionableCouldNotStartX" xml:space="preserve">
-    <value>[GildedWake] Questionable n'a pas pu lancer « {0} ».</value>
+    <value>Could not guide {0}.</value>
   </data>
   <data name="QuestUnavailableInQuestionable" xml:space="preserve">
-    <value>Quête indisponible dans Questionable.</value>
+    <value>This quest has no built-in route.</value>
   </data>
   <data name="QuestX" xml:space="preserve">
     <value>Quête n° {0}</value>
@@ -396,7 +396,7 @@
     <value>Choisir le deck</value>
   </data>
   <data name="SentXToQuestionable" xml:space="preserve">
-    <value>[GildedWake] « {0} » envoyé à Questionable.</value>
+    <value>Guiding {0}.</value>
   </data>
   <data name="ShowDeckAutomationMessagesInChat" xml:space="preserve">
     <value>Afficher les messages d'automatisation des decks dans le chat</value>
@@ -426,7 +426,7 @@
     <value>Lancer les quêtes de déblocage de Triple Triade depuis la recherche de cartes et de PNJ de GildedWake.</value>
   </data>
   <data name="StartXWithQuestionable" xml:space="preserve">
-    <value>Lancer « {0} » avec Questionable</value>
+    <value>Guide {0}</value>
   </data>
   <data name="StopAfterFirstCardDrop" xml:space="preserve">
     <value>Arrêter après la première carte obtenue</value>
@@ -475,7 +475,7 @@ GildedWake ne peut pas s'y déplacer.</value>
     <value>En attente du deck optimisé…</value>
   </data>
   <data name="WaitingForMappingTheRealm" xml:space="preserve">
-    <value>En attente de MappingTheRealm…</value>
+    <value>En attente de la navigation…</value>
   </data>
   <data name="WinRateX" xml:space="preserve">
     <value>Taux de victoire : {0}</value>

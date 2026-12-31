@@ -45,10 +45,10 @@
     <value>[GildedWake] Arrivé à {0}. Début de Triple Triade…</value>
   </data>
   <data name="AutoRetainerFinishedResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] AutoRetainer a terminé ; reprise de l’automatisation.</value>
+    <value>[GildedWake] Retainers finished. Resuming.</value>
   </data>
   <data name="AutoRetainerPauseTimedOutResumingAutomation" xml:space="preserve">
-    <value>[GildedWake] Pause AutoRetainer expirée ; reprise de l’automatisation.</value>
+    <value>[GildedWake] Retainer check timed out. Please check the bell.</value>
   </data>
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[GildedWake] Courses de chocobos a terminé {0} courses. Désactivation.</value>
@@ -102,13 +102,13 @@
     <value>[GildedWake] JACTA arrêtés. Fin du tour en cours d’abord.</value>
   </data>
   <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve">
-    <value>[GildedWake] Installez ou mettez à jour MappingTheRealm pour rejoindre les PNJ depuis GildedWake.</value>
+    <value>[GildedWake] Navigation indisponible. Rapprochez-vous manuellement.</value>
   </data>
   <data name="KeyboundBrawlerPlayedXMatchesAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] Frappe Fatale : {0} matchs joués. File auto désactivée.</value>
   </data>
   <data name="MappingTheRealmIsBusyTryAgainInAMoment" xml:space="preserve">
-    <value>[GildedWake] MappingTheRealm est occupé. Réessayez bientôt.</value>
+    <value>[GildedWake] Navigation occupée. Réessayez dans un instant.</value>
   </data>
   <data name="MGCCapReachedKeyboundBrawlerAutoQueueDisabled" xml:space="preserve">
     <value>[GildedWake] Limite de MGC atteinte. File auto de Frappe Fatale désactivée.</value>
@@ -190,7 +190,7 @@ GildedWake ne peut pas s’y rendre — entrez via l’Outil de mission.</value>
     <value>[GildedWake] JACTA {0} ignoré : {1}</value>
   </data>
   <data name="GateSkipBossModNotLoaded" xml:space="preserve">
-    <value>Boss Mod n’est pas chargé. Un autre plugin l’a peut-être déchargé.</value>
+    <value>Automatic movement is unavailable for this GATE.</value>
   </data>
   <data name="GateSkipAutoMovementOff" xml:space="preserve">
     <value>le déplacement automatique est désactivé dans sa page.</value>
@@ -202,7 +202,7 @@ GildedWake ne peut pas s’y rendre — entrez via l’Outil de mission.</value>
     <value>[GildedWake] Servants prêts : direction la sonnette la plus proche après cette partie.</value>
   </data>
   <data name="TravelNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] Le déplacement nécessite MappingTheRealm.</value>
+    <value>[GildedWake] Navigation indisponible. Rapprochez-vous manuellement.</value>
   </data>
   <data name="TravellingToTheCactpotCashier" xml:space="preserve">
     <value>[GildedWake] Direction l’hôtesse du Méga Cactpot.</value>
@@ -247,7 +247,7 @@ GildedWake ne peut pas s’y rendre — entrez via l’Outil de mission.</value>
     <value>[GildedWake] Tournoi officiel terminé : place {0} avec {1} points.</value>
   </data>
   <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] L’automatisation des JACTA nécessite MappingTheRealm.</value>
+    <value>[GildedWake] Navigation indisponible. Tournée non démarrée.</value>
   </data>
   <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
     <value>[GildedWake] {0} ne fonctionne pas pour le moment. Passage à autre chose, nouvel essai dans {1} minutes.</value>

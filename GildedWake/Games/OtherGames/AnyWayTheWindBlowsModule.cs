@@ -23,27 +23,21 @@ public class AnyWayTheWindBlows : Module
     {
         Svc.Framework.Update -= OnUpdate;
         Svc.PluginInterface.UiBuilder.Draw -= Draw;
-        WindBlowsGateMovement.Stop();
+        WindBlowsGateMovement.Reset();
     }
 
     private void OnUpdate(IFramework _)
     {
         if (!IsInGate(GateType.AnyWayTheWindBlows))
         {
-            WindBlowsGateMovement.Stop();
+            WindBlowsGateMovement.Reset();
             Stage.ForgetSpot();
-            return;
-        }
-
-        if (Stage.SafeSpot.On)
-        {
-            WindBlowsGateMovement.Stop();
             return;
         }
 
         if (!GoldSaucerGateRunner.AvoidWind)
         {
-            WindBlowsGateMovement.Stop();
+            WindBlowsGateMovement.Reset();
             return;
         }
 
@@ -120,8 +114,8 @@ public class AnyWayTheWindBlows : Module
         {
             public SafeSpotWrapper(Vector3 position) => Position = position;
             public Vector3 Position { get; }
-            public bool On => Player.DistanceTo(Position) < 0.00025;
-            public bool Near => Player.DistanceTo(Position) < 0.05;
+            public bool On => ObjectHelper.IsWithinHorizontalRange(Position, WindBlowsGateMovement.CloseRange);
+            public bool Near => Player.DistanceTo(Position) < 1.5f;
         }
     }
 }

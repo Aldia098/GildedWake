@@ -42,8 +42,8 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ArrivedAtXStartingTripleTriad" xml:space="preserve"><value>[GildedWake] {0} erreicht. Triple Triad wird gestartet...</value></data>
-  <data name="AutoRetainerFinishedResumingAutomation" xml:space="preserve"><value>[GildedWake] AutoRetainer abgeschlossen; Automatisierung wird fortgesetzt.</value></data>
-  <data name="AutoRetainerPauseTimedOutResumingAutomation" xml:space="preserve"><value>[GildedWake] Zeitüberschreitung bei AutoRetainer-Pause; Automatisierung wird fortgesetzt.</value></data>
+  <data name="AutoRetainerFinishedResumingAutomation" xml:space="preserve"><value>[GildedWake] Retainers finished. Resuming.</value></data>
+  <data name="AutoRetainerPauseTimedOutResumingAutomation" xml:space="preserve"><value>[GildedWake] Retainer check timed out. Please check the bell.</value></data>
   <data name="ChocoboRacingFinishedXRacesTurningItOff" xml:space="preserve">
     <value>[GildedWake] Chocobo-Rennen hat {0} Rennen beendet und wird ausgeschaltet.</value>
   </data>
@@ -65,9 +65,9 @@
   <data name="GATERunnerStarted" xml:space="preserve"><value>[GildedWake] GATE-Automatik gestartet.</value></data>
   <data name="GATERunnerStopped" xml:space="preserve"><value>[GildedWake] GATE-Automatik gestoppt.</value></data>
   <data name="GATERunnerStoppedFinishingTheCurrentRoundFirst" xml:space="preserve"><value>[GildedWake] GATE-Automatik gestoppt. Beende zuerst die aktuelle Runde.</value></data>
-  <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve"><value>[GildedWake] Installiere oder aktualisiere MappingTheRealm, um NPCs von GildedWake aus zu erreichen.</value></data>
+  <data name="InstallOrUpdateMappingTheRealmToTravelToNPCsFromSaucy" xml:space="preserve"><value>[GildedWake] Navigation nicht verfügbar. Bitte selbst näher herangehen.</value></data>
   <data name="KeyboundBrawlerPlayedXMatchesAutoQueueDisabled" xml:space="preserve"><value>[GildedWake] Tastenschläger: {0} Spiele absolviert. Automatische Anmeldung deaktiviert.</value></data>
-  <data name="MappingTheRealmIsBusyTryAgainInAMoment" xml:space="preserve"><value>[GildedWake] MappingTheRealm ist beschäftigt. Versuche es gleich erneut.</value></data>
+  <data name="MappingTheRealmIsBusyTryAgainInAMoment" xml:space="preserve"><value>[GildedWake] Navigation beschäftigt. Bitte später erneut versuchen.</value></data>
   <data name="MGCCapReachedKeyboundBrawlerAutoQueueDisabled" xml:space="preserve"><value>[GildedWake] MGC-Limit erreicht. Automatische Anmeldung für Tastenschläger deaktiviert.</value></data>
   <data name="MovingToX" xml:space="preserve"><value>[GildedWake] Unterwegs nach {0}...</value></data>
   <data name="NavigationTimedOut" xml:space="preserve"><value>[GildedWake] Zeitüberschreitung bei der Navigation.</value></data>
@@ -95,7 +95,7 @@ GildedWake kann dort keinen Weg finden – betrete ihn über die Inhaltssuche.</
   <data name="XSTripleTriadIsnTUnlockedYetCompleteXFirst" xml:space="preserve"><value>[GildedWake] Triple Triad für {0} ist noch nicht freigeschaltet – schließe zuerst {1} ab.</value></data>
   <data name="YouAlreadyHaveEveryCardFromXFarmingMGPInstead" xml:space="preserve"><value>[GildedWake] Du hast bereits alle Karten von {0}. Stattdessen wird MGP gesammelt.</value></data>
   <data name="SkippingTheXGATEX" xml:space="preserve"><value>[GildedWake] Überspringe GATE {0}: {1}</value></data>
-  <data name="GateSkipBossModNotLoaded" xml:space="preserve"><value>Boss Mod ist nicht geladen. Ein anderes Plugin hat es möglicherweise entladen.</value></data>
+  <data name="GateSkipBossModNotLoaded" xml:space="preserve"><value>Automatic movement is unavailable for this GATE.</value></data>
   <data name="GateSkipAutoMovementOff" xml:space="preserve"><value>Automatische Bewegung ist auf der zugehörigen Seite deaktiviert.</value></data>  <data name="CouldNotReachASummoningBellHeadingBack" xml:space="preserve">
     <value>[GildedWake] Keine Krämerklingel erreicht. Gehe zurück zum Gold Saucer.</value>
   </data>
@@ -103,7 +103,7 @@ GildedWake kann dort keinen Weg finden – betrete ihn über die Inhaltssuche.</
     <value>[GildedWake] Gehilfen sind bereit: Nach dieser Runde geht es zur nächsten Krämerklingel.</value>
   </data>
   <data name="TravelNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] Für die Reise wird MappingTheRealm benötigt.</value>
+    <value>[GildedWake] Navigation nicht verfügbar. Bitte selbst näher herangehen.</value>
   </data>
   <data name="TravellingToTheCactpotCashier" xml:space="preserve">
     <value>[GildedWake] Reise zur Glückskaktor-Kassiererin.</value>
@@ -148,7 +148,7 @@ GildedWake kann dort keinen Weg finden – betrete ihn über die Inhaltssuche.</
     <value>[GildedWake] Manderville-Turnier beendet: Platz {0} mit {1} Punkten.</value>
   </data>
   <data name="TheGATERunnerNeedsMappingTheRealm" xml:space="preserve">
-    <value>[GildedWake] Die GATE-Automatik benötigt MappingTheRealm.</value>
+    <value>[GildedWake] GATE-Runde konnte ohne Navigation nicht starten.</value>
   </data>
   <data name="XDoesNotWorkRightNowTryingItAgainInYMinutes" xml:space="preserve">
     <value>[GildedWake] {0} klappt gerade nicht. Spiele etwas anderes und versuche es in {1} Minuten erneut.</value>

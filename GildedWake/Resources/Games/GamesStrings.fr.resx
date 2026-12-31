@@ -42,7 +42,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ActivatesTheVBMAIPresetSoBossModSSliceIsRightModuleCanPathYo" xml:space="preserve">
-    <value>Active le préréglage d’IA de VBM pour que le module La coupe est pleine de Boss Mod vous fasse éviter les zones dangereuses.</value>
+    <value>Avoid falling bamboo and charges. Manual movement returns control to you.</value>
   </data>
   <data name="AlsoPlayASound" xml:space="preserve">
     <value>Jouer aussi un son</value>
@@ -51,7 +51,7 @@
     <value>Doublez toujours la mise tant que le chronomètre du mini-jeu dépasse cette valeur. Encaissez s’il ne reste pas assez de temps pour une autre manche.</value>
   </data>
   <data name="AutomaticMovementBossModVBMAI" xml:space="preserve">
-    <value>Déplacement automatique (IA VBM de Boss Mod)</value>
+    <value>Avoid hazards automatically</value>
   </data>
   <data name="AutomaticMovement" xml:space="preserve">
     <value>Déplacement automatique</value>
@@ -93,7 +93,7 @@
     <value>Compter seulement les victoires</value>
   </data>
   <data name="CyclesThroughEnabledGATEsAirForceOneSliceIsRightAndAnyWayThe" xml:space="preserve">
-    <value>Parcourt les JACTA activées : As de l’air, La coupe est pleine et Un sacré courant d’air. Nécessite MappingTheRealm. La coupe est pleine requiert aussi Boss Mod et le déplacement automatique. Un sacré courant d’air requiert le déplacement automatique.</value>
+    <value>Participer aux JACTA sélectionnés dans l’ordre prévu.</value>
   </data>
   <data name="Daily33Scratcher" xml:space="preserve">
     <value>grattoir quotidien 3×3</value>
@@ -168,7 +168,7 @@
     <value>Saisie manuelle détectée, contrôle en pause ({0:F1} s)</value>
   </data>
   <data name="MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional" xml:space="preserve">
-    <value>MappingTheRealm est requis. Boss Mod est facultatif, pour éviter les obstacles de La coupe est pleine. AutoRetainer est facultatif, pour les passages à la sonnette.</value>
+    <value>The tour uses built-in navigation. Bell visits are optional.</value>
   </data>
   <data name="MaximumTypingTimePerCharacterMs" xml:space="preserve">
     <value>Temps de saisie maximal par caractère (ms)</value>
@@ -258,7 +258,7 @@
     <value>Voies préférées</value>
   </data>
   <data name="ProvidesTheSliceIsRightBossModuleHazardZonesAndTheVBMAIPrese" xml:space="preserve">
-    <value>Fournit le module de Boss Mod pour La coupe est pleine (zones dangereuses) et le préréglage d’IA VBM activé par GildedWake pendant le JACTA. Laissez le module La coupe est pleine du Gold Saucer activé dans les paramètres de Boss Mod.</value>
+    <value>Show the danger zones and move to safety when enabled.</value>
   </data>
   <data name="PunchTheCactuar" xml:space="preserve">
     <value>frapper le Pampa</value>
@@ -438,10 +438,10 @@
     <value>Visite d'une sonnette</value>
   </data>
   <data name="VisitASummoningBellBetweenGATEsWhenRetainersAreReady" xml:space="preserve">
-    <value>Aller à une sonnette entre les JACTA quand les servants sont prêts</value>
+    <value>Relancer les missions terminées entre deux JACTA</value>
   </data>
   <data name="BellTripHelp" xml:space="preserve">
-    <value>Seulement si la prochaine JACTA est dans au moins 10 minutes. GildedWake termine la partie en cours, se rend à la sonnette de ville la plus proche, puis vous ramène au Gold Saucer.</value>
+    <value>Seulement à 10 minutes ou plus du prochain JACTA. Prévoir des jetons de tâche et deux places libres.</value>
   </data>
   <data name="Pacing" xml:space="preserve">
     <value>Rythme</value>
@@ -645,10 +645,10 @@
     <value>L’élevage nécessite la quête « {0} », donnée par l’écuyère du Square des chocobos. Elle est disponible dès que l’un de vos chocobos de course a atteint le rang 40.</value>
   </data>
   <data name="LetQuestionableDoTheQuest" xml:space="preserve">
-    <value>Laisser Questionable faire la quête</value>
+    <value>Start quest guidance</value>
   </data>
   <data name="QuestionableIsDoingTheQuest" xml:space="preserve">
-    <value>Questionable fait la quête pour l’élevage</value>
+    <value>Guiding the breeding unlock quest</value>
   </data>
   <data name="JoinOpenTournaments" xml:space="preserve">
     <value>Participer aux tournois officiels de Triple Triade</value>

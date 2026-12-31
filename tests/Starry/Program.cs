@@ -544,6 +544,7 @@ public unsafe partial class PluginUI
                 view.Race=view.Race.Read(0,roulette,false,false,false,null,false);Settle();
                 var key=new[]{"bird","bird-coast","bird-forest","bird-random"}[(roulette-18)%4];
                 Check(lastPoster=="stage-"+key,"wrong race poster "+roulette+" "+lastPoster);
+                Check(!sceneArt.Any(a=>a.Art.Contains("-flag")),"course marker overlay on tracking shot "+roulette);
                 if(roulette<22)Save("native-track-"+key);
             }
             view.Race=view.Race.Read(390,21,true,true,false,65.4f,false);

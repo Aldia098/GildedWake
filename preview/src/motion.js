@@ -90,6 +90,7 @@ function raceSky(host,now,calm,force){
   host.style.setProperty('--marker',coursePalette[course][3]);
   host.style.setProperty('--sky-origin',Math.round((w-skyW)*courseAnchor[course]/480)+'px');
   host.style.setProperty('--flag-width',flagW+'px');host.style.setProperty('--flag-x',left+'px');
+  host.style.setProperty('--race-center',Math.round(left/2+flagW*poleCenter/poleWidth)+'px');
   host.dataset.layout=dim
  }
  for(const [cls,name,draw]of [['draft','draft'+course,()=>courseAtmosphere(course,index)],['finish-banner','finish-flag'+course,()=>courseFlag(course,index,true)],['start-banner','start-flag'+course,()=>courseFlag(course,index,false)]]){
@@ -100,7 +101,7 @@ function raceSky(host,now,calm,force){
  }
  return [left+flagW*poleCenter/poleWidth,flagW]
 }
-// Keep the tail clear of the start arrow and bring the breast to the finish post.
+// Keep the tail clear of the start pennant and bring the breast to the finish post.
 function coursePosition(width,size,progress,pole,flagWidth){
  const end=Math.floor(Math.min(pole-.63*size,width-size*74/78-2));
  const start=Math.min(end,Math.round(Math.max(width*.018,flagWidth*31/poleWidth-size*.14)));

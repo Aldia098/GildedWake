@@ -257,8 +257,9 @@ public partial class PluginUI
             {
                 var title = Race.Title;
                 var distance = Race.DistanceLabel;
-                var left = at + new Vector2(e * .42f);
-                var right = left + new Vector2(flagX - Measure(distance) - e * 1.7f, 0);
+                // Keep the title clear of the starting pennant and its finial.
+                var left = at + new Vector2(flagWidth, e * .42f);
+                var right = at + new Vector2(flagX - Measure(distance) - e * 1.28f, e * .42f);
                 Fill(left, new(Measure(title) + .86f * e, e * 1.55f), Night, 230);
                 Fill(right, new(Measure(distance) + .86f * e, e * 1.55f), Night, 230);
                 Label(left + new Vector2(.43f, .25f) * e, title);

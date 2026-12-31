@@ -164,14 +164,14 @@ function courseScene(course,d,wide=false){
  const lane=span+32;
  for(let j=0;j<46*scale;j++){
   const y=79+(j*13)%33;
-  // A stationary verge holds the stakes. Only markings inside the racing lane scroll.
-  const x=(j*47+lane-(y<89?0:8*f))%lane-16;
-  b(x,y,2+j%8,1,j%3?mid:light)
+  // A full loop moves the near ground one tile and the far ground half a tile.
+  const period=!wide&&y<89?lane/2:lane;
+  const x=(j*47+period-f*period/24)%period-16;
+  b(x,y,2+j%8,1,j%3?mid:light);
+  if(period!==lane)b(x+period,y,2+j%8,1,j%3?mid:light)
  }
- // The HUD positions flags and the bird after cropping to the current window.
+ // The close-up follows the bird. Only the progress view has fixed endpoints.
  if(wide)return;
- plantCourseFlag(d,course,7,83,36,f,false);
- plantCourseFlag(d,course,139,83,36,f,true);
  o(81,94,38,4,shade);
  for(let j=0;j<10;j++){
   const step=(f+j*5)%12,x=61-3.25*step,y=93-rd(sin(step*Math.PI/12)*9)-j%4;

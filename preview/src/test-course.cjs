@@ -26,37 +26,49 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
     const {g}=inkGrid(map.width,map.height);g.drawImage(map,0,0);
     const signal=(x)=>g.getImageData(x,11,14,13).data;
     const center=wide?84:73;
-    const colors=buf=>{
-     let mint=0,white=0;
+    const silkColors=buf=>{
+     let body=0,trim=0;
      for(let i=0;i<buf.length;i+=4){
-      if(buf[i]===7&&buf[i+1]===155&&buf[i+2]===148)mint++;
-      if(buf[i]===255&&buf[i+1]===252&&buf[i+2]===228)white++;
+      if(buf[i]===38&&buf[i+1]===185&&buf[i+2]===188)body++;
+      if(buf[i]===139&&buf[i+1]===245&&buf[i+2]===228)trim++;
      }
-     return [mint,white]
+     return [body,trim]
     };
-    const left=colors(signal(center-27)),right=colors(signal(center+14));
+    const left=silkColors(signal(center-27)),right=silkColors(signal(center+14));
     ok(left[0]>17&&left[1]>6&&right[0]===0,'map signals '+wide+' '+tone+' '+left+' '+right)
    }
    const stamps=new Set(),surfaces=new Set();
    for(let t=0;t<4;t++){
-    const stake=new Set(),moving=new Set(),arrows=new Set(),verge=new Set();
+    const stake=new Set(),moving=new Set(),silk=new Set(),leftVerge=new Set(),rightVerge=new Set();
     const back=courseBackdrop(t);
     ok(back===courseBackdrop(t+4)&&ribbonTile('road'+t,0)===back,'backdrop '+t);
     surfaces.add(back.toDataURL());
     for(let f=0;f<24;f++){
      const flag=courseFlag(t,f,true),start=courseFlag(t,f,false),art=frameArt(coursePosters[t],f);
-     stake.add(sample(flag,0,27,poleWidth,31));moving.add(sample(flag,0,0,poleWidth,27));
-     arrows.add(sample(start,0,15,poleWidth,21));
-     verge.add(sample(art,0,78,19,10)+'|'+sample(art,132,78,28,10));
-     ok(sample(start,0,39,poleWidth,10)===sample(flag,0,39,poleWidth,10),'different stake '+t);
-     ok(sample(start,0,0,poleWidth,38)!==sample(flag,0,0,poleWidth,38),'same signal '+t);
-     const arrow=start.getContext('2d').getImageData(0,0,poleWidth,58).data;
-     let white=0,teal=0;
-     for(let i=0;i<arrow.length;i+=4){
-      if(arrow[i]===255&&arrow[i+1]===252&&arrow[i+2]===228)white++;
-      if(arrow[i]<15&&arrow[i+1]>93&&arrow[i+2]>95)teal++;
+     stake.add(sample(flag,0,31,poleWidth,27));moving.add(sample(flag,9,11,21,19));
+     silk.add(sample(start,9,11,21,19));
+     // A tracking shot has no stationary stakes, course paint or race banners.
+     leftVerge.add(sample(art,0,78,23,10));rightVerge.add(sample(art,134,78,26,11));
+     const image=art.getContext('2d').getImageData(0,0,art.width,art.height).data;
+     const signalColors=new Set([0xffc666,0x26b9bc,0x8bf5e4,0x079b94,0x40dcc3,0xb1fff0]);
+     let painted=false;
+     for(let i=0;i<image.length;i+=4){
+      if(signalColors.has((image[i]<<16)|(image[i+1]<<8)|image[i+2])){painted=true;break}
      }
-     ok(white>=22&&teal>=92,'arrow or swallowtail missing '+t+' '+f);
+     ok(!painted,'marker in close-up '+t+' '+f);
+     ok(sample(start,0,31,poleWidth,18)===sample(flag,0,31,poleWidth,18),'different stake '+t);
+     // The silk narrows toward the tip. The chequered cloth stays rectangular.
+     const column=(el,x)=>{
+      const buf=el.getContext('2d').getImageData(x,10,1,20).data;
+      let height=0,mint=0;
+      for(let i=0;i<buf.length;i+=4){
+       if(buf[i+3])height++;
+       if(buf[i]===38&&buf[i+1]===185&&buf[i+2]===188)mint++;
+      }
+      return {height,mint}
+     };
+     const base=column(start,12),tip=column(start,29),check=column(flag,29);
+     ok(base.height>tip.height&&tip.mint>=2&&base.mint>tip.mint&&check.mint===0&&check.height===14,'start or finish shape '+t+' '+f);
      ok(flag.width===poleWidth&&flag.height===58,'flag bounds '+t);
      ok(ribbonTile('finish-flag'+t,f).toDataURL()===flag.toDataURL()&&ribbonTile('start-flag'+t,f).toDataURL()===start.toDataURL(),'wrong miniature flag '+t);
      const alpha=(x,y)=>flag.getContext('2d').getImageData(x,y,1,1).data[3];
@@ -64,8 +76,8 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
      ok(alpha(poleCenter+11,49)>0,'detached shadow '+t);
     }
     stamps.add([...stake][0]);
-    ok(stake.size===1&&moving.size>12&&arrows.size>12,'pole or cloth motion '+t+' '+stake.size+' '+moving.size);
-    ok(verge.size===1,'verge drift '+t+' '+verge.size)
+    ok(stake.size===1&&moving.size>12&&silk.size>12,'pole or cloth motion '+t+' '+stake.size+' '+moving.size);
+    ok(leftVerge.size===24&&rightVerge.size===24,'stationary verge in close-up '+t)
    }
    ok(surfaces.size===4&&stamps.size===4,'missing terrain');
    for(let i=0;i<8;i++){
@@ -87,9 +99,25 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
     };
     checkRoad(document.querySelector('.race-strip'),which,'home');
     go('ChocoboRacing');animateGuide(true);
-    ok(document.querySelector('.play-poster canvas').dataset.feature===coursePosters[which],'preview '+i);
+    const poster=document.querySelector('.play-poster canvas');
+    ok(poster.dataset.feature===coursePosters[which],'preview '+i);
+    ok(!document.querySelector('.play-poster [class$="-banner"]')&&poster.toDataURL()===frameArt(coursePosters[which],+poster.dataset.frame).toDataURL(),'extra close-up overlays '+i);
     start('race');animateGuide(true);
-    checkRoad(document.querySelector('.race-strip'),which,'queue');
+    const queue=document.querySelector('.race-strip');
+    checkRoad(queue,which,'queue');
+    const checkLabels=(road,phase)=>{
+     const title=road.querySelector('.track').getBoundingClientRect(),caption=road.querySelector('.distance').getBoundingClientRect();
+     ok(title.right+4<=caption.left,phase+' overlap '+road.clientWidth+' '+i);
+     for(const end of road.querySelectorAll('canvas[class$="-banner"]')){
+      const a=end.getBoundingClientRect(),pole=a.left+a.width*poleCenter/poleWidth;
+      const cap=pole+(end.classList.contains('start-banner')?1:-1)*a.width*3/poleWidth;
+      ok(end.classList.contains('start-banner')?cap<title.left:cap>caption.right,phase+' hidden finial '+road.clientWidth+' '+i)
+     }
+    };
+    for(const w of [232,276,320,360,368,530,1100]){
+     queue.style.width=w+'px';displayRace(queue,0,0,false,false,true);checkLabels(queue,'queued')
+    }
+    queue.style.removeProperty('width');
     ok(ribbonInfo().track===which,'random queue '+i);
     miniToggle(true);updateRibbon(stageStamp+400,true);
     ok(+miniCanvas.dataset.course===which,'mini queue '+i);
@@ -102,6 +130,7 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
      let last=-1;road.style.width=w+'px';
      for(const q of [0,5,25,52,81,98,100]){
       s.run.elapsed=q*s.run.duration/100;displayRace(road,q,833,true,false,true);
+      checkLabels(road,'live');
       const x=Number(runner.dataset.x),b=runner.getBoundingClientRect(),r=road.getBoundingClientRect();
       ok(x>=last&&x>=0&&x+runner.clientWidth*74/78<=road.clientWidth+1,'runner outside '+w+' '+i+' '+q);
       ok(Math.abs(+road.dataset.progress-q)<.01&&Math.abs(ribbonInfo().p*100-q)<.01,'mismatched progress '+i+' '+q);
@@ -152,6 +181,6 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
   await p.close()
  }
  assert.deepEqual(errors,[]);
- console.log('PASS: all 8 course choices, matched vs queued scenes, 4 fixed grounds with distinct start and finish flags, 24 frames, 6 viewport widths, identical terrain, 0-100% progress.');
+ console.log('PASS: all 8 course choices, matched vs queued scenes, 4 flag-free tracking shots, fixed stakes and tapered pennants on progress views, 24 frames, narrow and wide labels, identical terrain, 0-100% progress.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

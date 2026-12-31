@@ -145,7 +145,8 @@ body[data-skin] .race-strip canvas.finish-banner{left:var(--flag-x);width:var(--
 .race-strip .rail i{box-shadow:inset 0 2px #fff3c4,inset 0 -1px #b56a44}
 .race-strip.finished .rail i{background:var(--mint)}
 body[data-skin] .scene span{z-index:2;top:7px;line-height:1.4;font-size:15px;padding:2px 7px;background:#171127ed;box-shadow:0 0 0 1px #ffe1a46b;color:#fff5c8}
-body[data-skin] .scene .track{left:9px}
+body[data-skin] .scene.race-strip{container:race / inline-size}
+body[data-skin] .scene .track{left:var(--flag-width,9px)}
 body[data-skin] .scene .distance{right:calc(100% - var(--flag-x,100%) + 7px)}
 body .race-strip.region-detail{height:108px;box-shadow:0 0 0 2px var(--line),0 4px var(--low)}
 body .region-detail .runner{height:82%}
@@ -241,3 +242,10 @@ body[data-skin] .event-line b[data-clock]{font:400 17px var(--type)}
 @media(max-width:900px){.certs{grid-template-columns:1fr}.event-line{flex-wrap:wrap}.event-info{font-size:13px}}
 @media(max-width:620px){.foot-menu{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:7px}body .foot-menu button.plain{padding:4px 6px;min-height:32px}.foot-menu .gold{padding:3px 5px}}
 @media(max-width:440px){body .library .row:first-child{flex-wrap:wrap;gap:7px}body .library .row:first-child h2{font-size:18px}body .library .row:first-child button.plain{font-size:13px;padding:4px 5px}}
+
+/* A narrow progress strip keeps both labels together, between the two finials. */
+@container race (max-width:360px){
+ body[data-skin] .scene span{top:4px;font-size:12px;padding:1px 3px;white-space:nowrap}
+ body[data-skin] .scene .track{left:auto;right:calc(100% - var(--race-center,50%) + 3px)}
+ body[data-skin] .scene .distance{right:auto;left:calc(var(--race-center,50%) + 3px)}
+}

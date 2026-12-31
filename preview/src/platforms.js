@@ -174,17 +174,8 @@ function planImage(variant=0,wide=false){
  }
  function pennant(x,y,d=1,tall=29){
   b(x-1,y-tall,3,tall,ink);b(x,y-tall,1,tall,ochre);b(x,y-tall-2,1,3,lamp);
-  if(d<0){
-   // At map scale the start arrow still points toward the finish on the right.
-   const top=y-tall;
-   for(let i=0;i<8;i++){
-    const r=Math.floor(Math.abs(i-3.5)),left=x-10-r;
-    b(left-1,top+i,x-left+1,1,ink);
-    b(left,top+i,x-left-1,1,i===0?'#91f9d1':i>=6?'#075462':'#079b94');
-    if(r<=2)b(x-5-r,top+i,2,1,'#fffce4');
-    if(r===0)b(x-9,top+i,5,1,'#fffce4')
-   }
-  }else for(let i=0;i<6;i++)for(let j=0;j<4;j++)b(x+2*i+1,y-tall+Math.round(Math.sin(i-2))+2*j,2,2,(i+j)%2?ink:cream)
+  if(d<0)startSilk(b,x-1,y-tall,0,13,-1);
+  else for(let i=0;i<6;i++)for(let j=0;j<4;j++)b(x+2*i+1,y-tall+Math.round(Math.sin(i-2))+2*j,2,2,(i+j)%2?ink:cream)
  }
  function split(x,y,h,r=3){
   b(x-r,y,r*2+1,h,ink);b(x-r+1,y,r*2-1,h,bronze);b(x-1,y,r,h,ochre);b(x-1,y,1,h,gold);

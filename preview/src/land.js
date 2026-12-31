@@ -55,30 +55,43 @@ function courseAtmosphere(course,f){
  }
  return c
 }
-// The foot, contact shadow and material in front of the pole stay still.
-// All window sizes use the same ground contact, only the cloth changes frame.
+// A tapering silk pennant with a bright folded edge. The miniature on the map
+// is mirrored beside the gate, while the pennant on the track moves with the wind.
+function startSilk(b,x,y,f,width=21,dir=1){
+ const scale=width/21,phase=f*Math.PI/12;
+ for(let i=0;i<width;i++){
+  const u=i/scale,xx=x+dir*i;
+  const yy=y+Math.round(scale*(Math.sin(phase-u*.38)*u*.09+Math.sin(u*.35)*.8));
+  const h=Math.round(scale*(10-Math.floor(u/3)));
+  b(xx,yy-1,1,h+2,'#110e29');
+  b(xx,yy,1,h,'#26b9bc');
+  b(xx,yy,1,Math.round(2*scale),'#8bf5e4')
+ }
+}
+// A fixed camera shows both stakes in the guide, race banner and task window.
+// Each foot and its contact shadow stay still while the cloth moves above.
 const poleWidth=36,poleCenter=8;
-function plantCourseFlag(d,course,x,y,clothTop,f,finish){
- const {g,b,l,p,o}=d;
+function courseFlag(course,f,finish){
+ const {c,g,b,l,p,o,gem,A,Y,W,star}=ribbonTools(poleWidth,58);
+ const x=poleCenter,y=46,clothTop=14;
  const [,dirt,mid,light,shade,post,top]=coursePalette[course];
  const ink='#1c152b',cream='#fff5d7',gold='#ffc666';
  // Perspective paint starts just beneath the stake. Only the finish gets checks.
- const deep=d.c.height>64,tile=deep?3:2,rows=deep?8:4;
+ const tile=2,rows=4;
  g.save();g.globalAlpha=finish?.86:.74;
  for(let j=0;j<rows;j++){
-  const yy=y+3+tile*j,edge=x-(deep?Math.round(j*1.35):j);
+  const yy=y+3+tile*j,edge=x-j;
   if(finish){
    for(let i=-1;i<=1;i++)b(edge+i*tile,yy,tile,tile,(i+j)%2?ink:cream)
   }else{
-   const xx=x-(deep?Math.round(j*.75):j);
-   b(xx,yy,2,tile,'#40dcc3');b(xx+2,yy,1,tile,'#b1fff0')
+   b(edge,yy,2,tile,'#40dcc3');b(edge+2,yy,1,tile,'#b1fff0')
   }
  }
  g.globalAlpha=.60;
  p([[x-2,y],[x+2,y-1],[x+16,y+3],[x+12,y+4],[x+8,y+2],[x+3,y+2]],shade);
  g.restore();
  o(x+1,y,6,2,shade);b(x-5,y-1,10,1,mid);
- b(x-1,clothTop-2,3,y-clothTop+3,ink);
+ b(x-1,clothTop-3,3,y-clothTop+4,ink);
  b(x,clothTop-2,1,y-clothTop-2,gold);
  b(x-1,y-7,1,5,post);
  // An iron ferrule and a brass collar, partially buried.
@@ -102,32 +115,15 @@ function plantCourseFlag(d,course,x,y,clothTop,f,finish){
   if(course===1){b(x-6,y+2,6,1,light);b(x+5,y+2,5,1,mid);b(x+7,y,3,1,top)}
   else{b(x+8,y,2,1,mid);b(x+5,y+2,2,1,light);b(x-5,y+3,3,1,mid)}
  }
- o(x,clothTop-2,2,2,ink);o(x,clothTop-2,1,1,gold);b(x,clothTop-3,1,1,cream);
- b(x+1,clothTop,1,2,gold);b(x+1,clothTop+10,1,2,gold);
- const length=deep?15:21;
- for(let i=0;i<length;i++){
-  const a=i*.37-f*Math.PI/12,yy=clothTop+Math.round(1.75*i/length*Math.sin(a)),xx=x+2+i;
-  if(finish){
-   b(xx,yy-1,1,14,ink);
-   for(let j=0;j<4;j++)if((Math.floor(i/3)+j)%2===0)
-    b(xx,yy+j*3,1,3,Math.cos(a)>.45?'#e4d4d6':cream);
-   continue
+ if(finish){
+  for(let i=0;i<21;i++){
+   const a=f*Math.PI/12-i*.38,yy=clothTop+Math.round(Math.sin(a)*i*.09+Math.sin(i*.35)*.8);
+   b(x+1+i,yy-1,1,14,ink);
+   for(let j=0;j<3;j++)if((Math.floor(i/4)+j)%2===0)
+    b(x+1+i,yy+j*4,1,4,Math.sin(a)<-.5?'#d6cfe0':cream)
   }
-  // A split tail and bold right arrow remain distinct at small sizes or in grey.
-  const notch=Math.max(0,i-length+6),lit=Math.cos(a)>.35;
-  b(xx,yy-1,1,8-notch,ink);
-  b(xx,yy+5+notch,1,8-notch,ink);
-  for(let j=0;j<12;j++){
-   if(j>=6-notch&&j<6+notch)continue;
-   const u=i-(deep?1:3),r=Math.floor(Math.abs(j-5.5));
-   const arrow=(r<=1&&u>=1&&u<=7)||(r<=4&&u>=7-r&&u<=9-r);
-   const color=arrow?'#fffce4':j===0?'#94ffde':j>=10?'#075462':lit?'#079b94':'#087078';
-   b(xx,yy+j,1,1,color)
-  }
- }
-}
-function courseFlag(course,f,finish){
- const d=inkGrid(poleWidth,58);
- plantCourseFlag(d,course,poleCenter,46,finish?6:21,f,finish);
- return d.c
+ }else startSilk(b,x+1,clothTop,f);
+ gem(x,clothTop-5,3,finish?Y:A);
+ if(f%12<3)star(x,clothTop-5,W,3);
+ return c
 }

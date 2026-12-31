@@ -1,0 +1,111 @@
+/* The illustration owns its aspect ratio. Any spare height belongs to the caption,
+   the useful part of the ticket, then the skyline, in that order. */
+body[data-skin] .game-sheet .play-poster{
+ grid-template-rows:max-content minmax(min-content,88px) max-content minmax(0,1fr);
+ gap:0;align-content:stretch;align-items:stretch;align-self:stretch;
+ min-height:min-content;max-height:calc(var(--guide-height,100dvh) - 115px);top:10px;
+}
+body[data-skin] .play-poster .artCaption{
+ align-content:center;gap:3px;padding:12px 0 3px;min-width:0;overflow-wrap:anywhere;
+}
+body[data-skin] .play-poster .artCaption b{
+ display:flex;gap:11px;justify-content:center;align-items:center;width:100%;min-width:0;
+}
+.play-poster .artCaption b:before,.play-poster .artCaption b:after{
+ content:"";width:22px;flex:0 4 22px;height:10px;
+ background:linear-gradient(var(--yellow),var(--yellow)) right 3px center/2px 10px no-repeat,
+ linear-gradient(var(--yellow),var(--yellow)) right 1px center/6px 4px no-repeat,
+ linear-gradient(var(--trim),var(--trim)) left center/calc(100% - 10px) 2px no-repeat;
+}
+.play-poster .artCaption b:after{transform:scaleX(-1)}
+.play-poster .print-slot{min-width:0;display:block;text-shadow:none}
+.print-slot:not(:empty){margin-top:10px;padding-top:11px;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 11px) top left/100% 2px no-repeat}
+.play-poster .print-sky{
+ position:relative;display:block;container:printsky / size;pointer-events:none;min-width:0;min-height:0;
+ overflow:hidden;margin:0 -8px -8px;align-self:stretch;
+}
+.print-sky canvas{display:none}
+@container printsky (min-height:42px){
+ .print-sky canvas{display:block;image-rendering:pixelated;position:absolute;bottom:0;width:100%;height:auto;
+  max-height:100%;object-fit:cover;object-position:center bottom;mask-image:linear-gradient(transparent,#000 min(36px,27%));opacity:.84}
+}
+body[data-skin] .sheet-items:has(>section:only-child){grid-template-rows:1fr;align-content:stretch}
+body[data-skin] .sheet-items>section:only-child{height:auto;align-content:center}
+#next-tour{display:grid;gap:3px;text-align:left;min-height:55px;align-content:center;padding:0 5px}
+.tour-time,.tour-act{display:flex;align-items:center;gap:9px}
+.tour-time{color:var(--sub);font-size:14px;justify-content:space-between}
+.tour-time b{color:var(--yellow);font-size:18px;line-height:1.2}
+.tour-act b{color:var(--mint);font-size:16px;line-height:1.35}
+/* Give the schedule a little more room on 720p and 768p screens. */
+#main:has(#next-tour){container:rotation / inline-size}
+@container rotation (min-width:980px){
+ body[data-skin] .game-sheet:has(#next-tour){
+  grid-template-columns:clamp(232px,calc(var(--guide-height,100dvh) - 505px),29%) minmax(0,1fr)
+ }
+}
+.game-sheet:has(#next-tour) .sheet-items{container:itinerary / inline-size}
+.game-sheet:has(#next-tour) .sheet-items>section{align-content:space-between}
+.rotation-heading{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px}
+.rotation-heading .sub{font-size:14px}
+.rotation-heading .plain{justify-self:end}
+@container itinerary (min-width:708px){
+ .items.gates{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .items.gates label.check{grid-column:span 2;padding-inline:13px;gap:9px;min-height:68px}
+ .items.gates label.check:nth-last-child(-n+2){grid-column:span 3}
+}
+@container itinerary (max-width:707px){
+ .items.gates .check:last-child{grid-column:1/-1}
+}
+.tour-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,36%);align-items:center;gap:16px}
+.tour-footer .gold{min-height:46px}
+.print-layout,.print-layout .layout-picker,.play-poster .print-filters{display:grid;gap:7px}
+.print-layout .layout-picker{grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr))}
+.print-layout .layoutOption{gap:8px;padding:6px;font-size:15px;min-height:42px}
+.print-layout .tiny{text-align:left}
+.print-filters .check{text-align:left;line-height:1.35;gap:8px;min-height:36px;margin:0}
+.print-filters .check:has(:checked){color:var(--mint)}
+/* Use the actual space beside the clock. Long names get the middle column. */
+body[data-skin] .sheet-items>section:only-child:has(#upcoming){align-content:stretch;grid-template-rows:auto auto 1fr auto}
+#upcoming{container:agenda / inline-size;align-self:center}
+.agenda-empty{display:grid;justify-items:center;gap:12px;text-align:center;color:var(--sub);padding:15px}
+#upcoming .event-line{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto 6em auto;gap:9px}
+#upcoming .event-line .spc{display:none}
+#upcoming .event-line b[data-clock]{grid-column:auto;text-align:right;min-width:0}
+#upcoming .event-line img{grid-row:auto}
+#upcoming .event-line small{display:block}
+#upcoming .event-line :is(span,button,b[data-clock]){white-space:nowrap}
+@container agenda (max-width:520px){
+ #upcoming .event-line{grid-template-columns:auto minmax(0,1fr) auto 5.1em auto;gap:7px;padding-inline:9px;font-size:14px}
+ #upcoming .event-line small{display:none}
+ #upcoming .event-line button{padding-inline:0;font-size:14px}
+ #upcoming .event-line b[data-clock]{font-size:16px}
+}
+@container agenda (max-width:420px){
+ #upcoming .event-line{grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;padding-inline:8px}
+ #upcoming .event-line img{grid-row:1/3;width:30px;height:30px}
+ #upcoming .event-line b[data-clock]{grid-column:2;text-align:left}
+ #upcoming .event-line span{font-size:13px}
+ #upcoming .event-line .plain{min-height:30px;justify-self:end}
+}
+@media(max-width:900px){
+ .tour-act b{font-size:14px}
+ #next-tour{padding:0}
+ body[data-skin] .play-poster .artCaption b{gap:6px}
+ .play-poster .print-filters .check{font-size:14px;padding-inline:5px;gap:6px}
+}
+@media(max-width:740px){
+ body[data-skin] .game-sheet .play-poster{
+  align-items:center;max-height:none;position:relative;top:auto;column-gap:12px;
+  grid-template-rows:auto auto;min-height:85px;
+ }
+ body[data-skin] .play-poster .artCaption{padding:0}
+ .play-poster .artCaption b:before,.play-poster .artCaption b:after,.play-poster .print-sky,.play-poster .print-slot:empty{display:none}
+ .play-poster .print-slot{grid-column:1/-1}
+ .play-poster .print-filters{grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
+ #next-tour{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap;min-height:35px}
+ .tour-time{flex:1 0 auto}
+ .tour-act{flex:1 0 auto;justify-content:flex-end}
+ .tour-footer{grid-template-columns:1fr;gap:10px}
+ .rotation-heading{grid-template-columns:1fr auto;gap:5px 12px}
+ .rotation-heading .sub{grid-row:2;grid-column:1/-1}
+}

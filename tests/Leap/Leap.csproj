@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LeapDir>../../GildedWake/Games/Leap</LeapDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(LeapDir)/Engine/Nav/*.cs;$(LeapDir)/Engine/TrophyTable.cs;$(LeapDir)/Engine/CourseIds.cs;$(LeapDir)/LeapFlow.cs" />
+    <EmbeddedResource Include="$(LeapDir)/Courses/*.nav;$(LeapDir)/Courses/fixes.json" LogicalName="Saucy.Leap.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

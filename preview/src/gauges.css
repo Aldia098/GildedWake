@@ -1,0 +1,44 @@
+/* Small pixel instruments, with enough empty space for a very low reading. */
+.met,.skill-stat{min-width:0;--gauge-ink:#95dcff}
+[data-tone="2"]{--gauge-ink:#85f5cd}
+[data-tone="3"]{--gauge-ink:#ffda81}
+[data-tone="4"]{--gauge-ink:#ffa989}
+[data-tone="5"]{--gauge-ink:#d4b3ff}
+[data-tone="6"]{--gauge-ink:#ff8996}
+body[data-skin] .pixel-meter{position:relative;display:block;height:20px;width:100%;min-width:0;overflow:hidden;line-height:0;box-shadow:none}
+body[data-skin] .pixel-meter.compact{height:18px}
+body[data-skin] #monitor .pixel-meter{height:24px}
+body[data-skin] .brief .pixel-meter{height:13px}
+.gauge-track{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.gauge-badge{display:inline-block;image-rendering:pixelated;width:19px;height:19px;flex:none;pointer-events:none}
+body[data-skin] .meter-label{margin-bottom:5px;gap:4px 10px;line-height:1.35}
+body[data-skin] .meter-label span,.skill-stat>span:first-child{display:flex;align-items:center;gap:7px;color:var(--ink)}
+body[data-skin] .meter-label b{color:var(--gauge-ink);text-align:right;font-variant-numeric:tabular-nums}
+body[data-skin] #monitor .meter-label{font-size:16px}
+body[data-skin] #monitor .gauge-badge{height:20px;width:20px}
+body[data-skin] .brief .meter-label{margin-bottom:2px}
+.brief .gauge-badge{display:none}
+body[data-skin] .ability{gap:11px}
+body[data-skin] .bird-panels>section:has(>.ability){display:flex;flex-direction:column;justify-content:flex-start}
+body[data-skin] .bird-panels .ability{flex:1;align-content:space-evenly;gap:8px}
+body[data-skin] .ability>div{grid-template-columns:6.1em 4.35em minmax(45px,1fr) 5.7em;align-items:center;min-height:23px}
+body[data-skin] .ability .stars{font-size:14px;letter-spacing:0}
+body[data-skin] .ability strong{font-size:16px;white-space:nowrap;color:var(--ink)}
+body[data-skin] .ability small{font-size:14px}
+body[data-skin] .ability .gauge-badge{width:18px;height:18px}
+body[data-skin] .ability .skill-stat>span:first-child{white-space:nowrap;gap:6px}
+body[data-skin] .met[data-meter=energy]:is([data-tone="3"],[data-tone="6"]) .meter-label span{color:var(--gauge-ink)}
+@media(max-width:1024px){
+ body[data-skin] .ability>div{grid-template-columns:6em 4.4em minmax(36px,1fr) 5.5em;gap:6px}
+ body[data-skin] .ability .skill-stat>span:first-child{gap:5px}
+ body[data-skin] .ability strong{font-size:15px}
+ body[data-skin] .ability small{font-size:13px}
+}
+@media(max-width:580px){
+ body[data-skin] .ability>div{grid-template-columns:auto 1fr auto;gap:3px 9px}
+ body[data-skin] .ability .pixel-meter{grid-row:2;grid-column:1/-1;height:16px}
+ body[data-skin] .ability{gap:9px}
+ body[data-skin] #monitor .pixel-meter{height:21px}
+ body[data-skin] .meter-label{font-size:14px}
+ body[data-skin] .meter-label .gauge-badge{width:16px;height:16px}
+}

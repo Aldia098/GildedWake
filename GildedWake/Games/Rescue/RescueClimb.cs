@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using System.Threading.Tasks;
+using SirenBox.LeapOfFaith;
+using SirenBox.LeapOfFaith.Nav;
+
+namespace Saucy;
+
+internal sealed class RescueClimb(RescueSite site) : IDisposable
+{
+    private sealed record Plan(PackedCourse? Map, RoutePlanner? Planner, Route? Route, Exception? Error = null);
+    private readonly RescueHazards hazards = new();
+    private Movement? movement;
+    private Runner? runner;
+    private PackedCourse? map;
+    private RoutePlanner? planner;
+    private Route? route;
+    private Task<Plan>? planning;
+    private long restUntil, waitSince, searchSince;
+    private bool jog;
+    private Vector3 origin;
+    private int failures;
+    private int previousJumps;
+
+    internal string Message { get; private set; } = "正在确认落脚点";
+    internal int Jumps => previousJumps + (route?.Jumps ?? 0);
+    internal int Landed => previousJumps + (runner is { State: RunState.Running } r ?
+        route?.LandedJumps(r.Remaining) ?? 0 : 0);
+    internal bool WaitingForBlast => waitSince != 0;
+    internal bool Manual => movement?.UserInput == true;
+
+    private static Plan Compute(RescueSite site, Vector3 pos, bool jog, long remaining, PackedCourse? cached, RoutePlanner? earlier)
+    {
+        try
+        {
+            var course = cached ?? site.Load(jog);
+            if (course == null) return new(null, null, null);
+            var solver = earlier ?? RescueSite.Planner(course);
+            return new(course, solver, solver.Plan(pos, new HashSet<int>(), Math.Max(1, remaining - 3)));
+        }
+        catch (Exception ex) { return new(null, null, null, ex); }
+    }
+
+    internal void Release()
+    {
+        // A plan is pure and has no actuator. A discarded plan must never start its own run.
+        if (planning != null) { planning = null; planner = null; }
+        previousJumps = Landed;
+        route = null;
+        runner?.Cancel();
+        movement?.Release();
+        waitSince = 0;
+    }
+
+    internal string? Tick(Vector3 feet, long tick, long remaining, bool air, bool fast)
+    {
+        if (Manual) return "检测到手动移动，已交还控制。";
+        if (runner is { State: RunState.Running })
+        {
+            if (!air && !runner.CommittedJump && jog != fast)
+            {
+                Release();
+                restUntil = tick + 300;
+                Message = "跑速变化，重新选落点";
+                return null;
+            }
+            if (hazards.Wait(site, runner, feet, air, tick))
+            {
+                if (waitSince == 0) waitSince = tick;
+                if (tick - waitSince > 9500) return "前方危险持续过久，已交还控制。";
+                runner.Hold();
+                Message = "等待前方爆弹消失";
+                return null;
+            }
+            waitSince = 0;
+            runner.Update();
+            if (runner.State == RunState.Running)
+            {
+                Message = runner.Current is Leg.Jump ? "跳向下一处平台" : "沿平台前进";
+                return null;
+            }
+            if (runner.State == RunState.Failed)
+            {
+                if (runner.Current is Leg.Jump jump) planner!.ReportFailure(jump);
+                else if (runner.Current is Leg.Walk) planner!.ReportFailure(runner.FailedAt);
+                previousJumps += route!.LandedJumps(Math.Min(route.Legs.Count, runner.Remaining + 1));
+                Svc.Log.Debug($"[小雏鸟] {site.Key} {runner.Failure}");
+            }
+            else previousJumps += route!.Jumps;
+            route = null;
+            if (++failures > 6) return "多次偏离平台，已交还控制。";
+            restUntil = tick + 400;
+            Message = "确认落地位置，重新规划";
+            return null;
+        }
+
+        if (tick < restUntil || air)
+        {
+            if (air) restUntil = tick + 250;
+            return null;
+        }
+        if (searchSince == 0) searchSince = tick;
+        if (tick - searchSince > 8500) return "找不到可靠落脚点，已交还控制。";
+        if (planning == null)
+        {
+            if (jog != fast) { map = null; planner = null; jog = fast; }
+            var cached = map;
+            var solver = planner;
+            origin = feet;
+            planning = Task.Run(() => Compute(site, feet, fast, remaining, cached, solver));
+            Message = "按当前位置规划路线";
+            return null;
+        }
+        if (!planning.IsCompleted) return null;
+        var plan = planning.GetAwaiter().GetResult();
+        planning = null;
+        if (plan.Error != null) throw new InvalidOperationException("Rescue route", plan.Error);
+        if (plan.Map == null) return "营救路线无法读取，已交还控制。";
+        map = plan.Map;
+        planner = plan.Planner;
+        if (Vector3.DistanceSquared(origin, feet) > 0.25f || jog != fast) return null;
+        if (plan.Route is not { ReachesGoal: true, Legs.Count: > 0 } path)
+        {
+            restUntil = tick + 650;
+            Message = "等待可站立的平台";
+            return null;
+        }
+        if (remaining < path.Seconds + 2) return "剩余时间不够到达雏鸟，已交还控制。";
+        if (Movement.Walking) return "当前是步行模式，请切回跑步后再开始。";
+        movement ??= new Movement();
+        runner ??= new Runner(movement) { PreserveTakeoffs = true };
+        route = path;
+        searchSince = 0;
+        runner.Start(path.Legs, map.Graph.Speed, $"rescue-{site.Key}-{failures}");
+        Svc.Log.Debug($"[小雏鸟] {site.Key} {map.Graph.Speed:F1} m/s · {path.Jumps} jumps · {path.Seconds:F1}s");
+        Message = "开始攀登";
+        return null;
+    }
+
+    public void Dispose()
+    {
+        try { Release(); }
+        finally { movement?.Dispose(); }
+    }
+}

@@ -1,0 +1,243 @@
+/* Arcade cabinet framing. Keep the guide's two-column geometry and live hit areas. */
+body[data-skin]{
+ --back:#0e0c21;--base:#19152f;--low:#100e24;--panel:#25203f;--inner:#2c254a;--high:#38305a;
+ --thin:#494063;--line:#756590;--frame:#a591c8;--shadow:#0a081a;--trim:#59476f;--edge:#b77951;
+ --ink:#fff5df;--sub:#cec2e1;--yellow:#ffd77c;--blue:#97caff;--mint:#7fedd8;--pink:#ffa78d;--stop:#ff9e91;--spark:#f7a875;
+ --smallgrid:radial-gradient(circle at 2px 2px,#a698e21c 0 1px,transparent 1.4px) 0 0/14px 14px;
+ --stud:linear-gradient(var(--yellow),var(--yellow)) no-repeat;
+ --rail:linear-gradient(90deg,var(--trim) 0 5px,transparent 5px 9px,var(--line) 9px 14px,transparent 14px 18px,var(--trim) 18px) 0 0/18px 1px;
+ --type:Guide12,"SimSun","Microsoft YaHei UI",sans-serif;
+ --metal:inset 0 2px var(--line),inset 2px 0 var(--line),inset 0 -3px var(--shadow),inset -2px 0 var(--shadow);
+ --dot:linear-gradient(var(--trim),var(--trim)) no-repeat;
+ --softline:color-mix(in srgb,var(--line) 68%,var(--low));
+ padding:24px 18px 25px;
+ background:var(--smallgrid),linear-gradient(180deg,#130f2d 0%,#0d0c1f 73%,#131126 73%,#131126 90%,#16122c 90%,#16122c 94%,#1a1530 94%);
+ background-attachment:fixed; font:400 16px/1.5 var(--type);font-synthesis:none;letter-spacing:0;text-rendering:optimizeSpeed;
+}
+body[data-skin=patina]{
+ --back:#0a1b22;--base:#10262b;--low:#081c20;--panel:#193338;--inner:#1f3f42;--high:#245051;--thin:#335754;--line:#638c80;--frame:#86be9f;--shadow:#07151d;--trim:#436661;--edge:#a87542;--yellow:#ffd689;--blue:#89def0;--mint:#95f0be;--sub:#bfd7c8;
+ background:var(--smallgrid),#09171d
+}
+body[data-skin=mist]{
+ --base:#1f153c;--low:#130c2b;--panel:#302052;--inner:#3a265e;--high:#49356e;--thin:#544070;--line:#966ac4;--frame:#bc96f0;--trim:#70509d;--edge:#ad6990;--sub:#d6bfeb;--mint:#ffa4d6;--yellow:#ffe3ab;--spark:#ee91cf;background:var(--smallgrid),#110923
+}
+body[data-skin] :is(b,strong,h1,h2,h3,h4,span,small,label,input,select,output,button,div,p,.tag,.tile .num,.meter-label b,#clock,.cash b,.number-ticket b,.info .value,.choice select,.dest small){font-family:var(--type);font-weight:400;font-synthesis:none}
+body[data-skin] :is(h1,h2,h3,b,strong,.tag,button){text-shadow:0 2px var(--shadow)}
+body[data-skin] :is(button,select,section,dialog,dialog.library,.info,.tile,.switch,input,.title,.current,.choice,.counter,.counter button,.items label,.fold,.folded,.fold>button,.note,.met,.meter,.check .ck,.playing,.hand,.listitem,#toast,.filler,.stats,.chip,.number-ticket,.ticket-input,.layoutOption,.styleBtn,.nav-links,.gr,.field,.items,.faq,#all-colors,.cash,.play-poster,.frame-bed,.passport,.scene,.scene span,.guide-number,.tags,.filters,#bar,.crumb,#zoneBox,.paper,.tag:before,.cabinets button,.deck,.time,.entry,.site:before){border-radius:0}
+body[data-skin] #app{
+ background:var(--smallgrid),var(--base);border:1px solid var(--shadow);border-radius:0;
+ box-shadow:0 0 0 2px var(--frame),0 0 0 5px var(--inner),0 0 0 7px var(--trim),0 0 0 9px var(--shadow),0 8px 0 5px var(--shadow);
+}
+body[data-skin] #app:after,body[data-skin] dialog:after{
+ content:"";pointer-events:none;position:absolute;inset:0;z-index:5;
+ background:var(--stud) left top/14px 3px,var(--stud) left top/3px 14px,var(--stud) right top/14px 3px,var(--stud) right top/3px 14px,var(--stud) left bottom/14px 3px,var(--stud) left bottom/3px 14px,var(--stud) right bottom/14px 3px,var(--stud) right bottom/3px 14px
+}
+body[data-skin] #mast{position:relative;isolation:isolate;background:linear-gradient(180deg,var(--high) 0 3px,transparent 3px),var(--inner);box-shadow:inset 0 -2px var(--trim);border-bottom:2px solid var(--frame)}
+#mast:after{content:"";height:2px;position:absolute;inset:auto 0 -2px;background:linear-gradient(90deg,var(--yellow) 0 12%,var(--edge) 12% 25%,var(--line) 25% 75%,var(--edge) 75% 88%,var(--yellow) 88%)}
+body #mast .brand b{color:var(--ink);text-shadow:2px 2px var(--shadow)}
+body[data-skin] #mast .cash b,body[data-skin] #clock{font-size:20px;color:var(--yellow)}
+body[data-skin] #mast .offline{font:400 12px/1.25 var(--type);letter-spacing:.04em;color:var(--mint);padding:4px 5px;background:var(--base);box-shadow:0 0 0 1px var(--mint)}
+body[data-skin] #mast :is(.top,.nav-key){font:400 16px/1.4 var(--type);gap:7px}
+body[data-skin] #mast .top img{height:24px;width:24px}
+body[data-skin] .crumb{min-width:0}
+body[data-skin] .crumb h2,body[data-skin] .zone-heading h2,body[data-skin] h2{font-size:22px;letter-spacing:.03em;line-height:1.32}
+body[data-skin] .zone-heading h2{font-size:24px}
+body[data-skin] .zone-heading:before,body[data-skin] .tag:before{
+ content:"";display:inline-block;flex:none;width:12px;height:16px;background:linear-gradient(90deg,var(--yellow) 0 25%,#fff5c4 25% 50%,var(--yellow) 50% 75%,var(--spark) 75%);
+ clip-path:polygon(0 35%,16% 35%,16% 20%,33% 20%,33% 0,67% 0,67% 20%,84% 20%,84% 35%,100% 35%,100% 65%,84% 65%,84% 80%,67% 80%,67% 100%,33% 100%,33% 80%,16% 80%,16% 65%,0 65%);
+}
+body[data-skin] .tag{font-size:19px;display:inline-flex;align-items:center;gap:9px;letter-spacing:.04em}
+body[data-skin] .tag:before{margin:0;position:static}
+body[data-skin] #zoneBox{position:relative;border-left:2px solid var(--frame);background:var(--smallgrid),var(--panel);box-shadow:inset 3px 0 var(--shadow),inset 5px 0 var(--trim),inset 0 2px var(--shadow)}
+body[data-skin] .two{background:var(--low)}
+body[data-skin] .map-holder{background:var(--smallgrid),var(--low)}
+.guide .park-lights{position:absolute;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated;pointer-events:none}
+.guide .site{z-index:1}
+.guide:after{content:"";inset:0;position:absolute;pointer-events:none;box-shadow:inset 0 0 0 2px var(--shadow);background:var(--stud) left 7px top 7px/12px 2px,var(--stud) left 7px top 7px/2px 12px,var(--stud) right 7px top 7px/12px 2px,var(--stud) right 7px top 7px/2px 12px,var(--stud) left 7px bottom 7px/12px 2px,var(--stud) left 7px bottom 7px/2px 12px,var(--stud) right 7px bottom 7px/12px 2px,var(--stud) right 7px bottom 7px/2px 12px}
+body .guide button.site .zone-name{background:var(--shadow);color:var(--ink);padding:.16em .5em .22em;text-shadow:0 2px #110923;box-shadow:inset 0 -2px var(--trim)}
+body .guide button.site[aria-pressed=true] .zone-name,body .guide button.site:is(:hover,:focus-visible) .zone-name{color:#311830;background:var(--yellow);text-shadow:none;box-shadow:inset 0 2px #fff5b1,inset 0 -3px var(--edge)}
+body[data-skin] .destinations{border-top:0;gap:6px}
+body[data-skin] .destinations button.dest{border:1px solid var(--thin);background:var(--base);padding:7px 11px;gap:12px;min-height:63px;box-shadow:inset 2px 0 var(--trim),inset 0 1px var(--trim),inset 0 -2px var(--shadow)}
+body[data-skin] .destinations button.dest:hover,body[data-skin] .destinations button.dest:focus-visible{background:var(--high);box-shadow:inset 3px 0 var(--yellow),inset 0 -2px var(--shadow);border-color:var(--yellow);color:var(--yellow)}
+body[data-skin] .dest b{font-size:17px}
+body[data-skin] .dest small{font-size:14px;line-height:1.26}
+body[data-skin] .dest .right-arrow,.right-arrow{color:var(--yellow);font-family:var(--type);font-size:20px}
+body .brief .meter-label,body .brief .row:last-child,body[data-skin] .tiny{font-size:14px}
+body[data-skin] .brief{gap:10px}
+body[data-skin] footer{border-top:2px solid var(--frame);box-shadow:inset 0 3px var(--trim),inset 0 -3px var(--base);background:var(--inner)}
+body[data-skin] .gate-ribbon b,body[data-skin] .gate-ribbon span,body[data-skin] .foot-menu button{font-family:var(--type);font-weight:400}
+body[data-skin] .dest img,body[data-skin] .quick img,body[data-skin] .top img,body[data-skin] .items img{image-rendering:pixelated;filter:drop-shadow(0 2px var(--shadow))}
+body[data-skin]:not(.calm) :is(.dest,.quick,.top,.items button,.brand):hover img{animation:littleBow .55s steps(4) 1}
+@keyframes littleBow{0%,100%{translate:0 0}42%{translate:0 -4px}80%{translate:0 1px}}
+body[data-skin]:not(.calm) #zoneBox .dest-entry{animation:enterSeat .17s steps(4) both}
+body[data-skin]:not(.calm) .dest-entry:nth-child(2){animation-delay:.03s}body[data-skin]:not(.calm) .dest-entry:nth-child(3){animation-delay:.06s}body[data-skin]:not(.calm) .dest-entry:nth-child(n+4){animation-delay:.08s}
+@keyframes enterSeat{from{translate:6px 0}to{translate:0}}
+body[data-skin] :is(main>section,.game-sheet section,.bird-panels section,.play-poster,dialog){position:relative;border:2px solid var(--line);box-shadow:inset 0 0 0 2px var(--low),inset 0 4px var(--trim),0 3px var(--shadow);background-color:var(--panel)}
+body[data-skin] :is(.sheet-items,main>section,.game-sheet,.bird-panels,.game-sheet section,.play-poster){min-width:0}
+body[data-skin] section:not(:has(>.scene)):before,body[data-skin] .play-poster:before{
+ content:"";position:absolute;inset:5px;pointer-events:none;z-index:1;
+ background:var(--dot) left top/8px 2px,var(--dot) left top/2px 8px,var(--dot) right top/8px 2px,var(--dot) right top/2px 8px,var(--dot) left bottom/8px 2px,var(--dot) left bottom/2px 8px,var(--dot) right bottom/8px 2px,var(--dot) right bottom/2px 8px
+}
+body[data-skin] :is(.info,.tile,.listitem,.note,.current){box-shadow:inset 0 0 0 1px var(--thin),inset 0 2px var(--shadow);background:var(--low)}
+body[data-skin] .note{border-left:3px solid var(--line)}
+body[data-skin] :is(input:not([type=checkbox]),select,.counter,.number-ticket){box-shadow:inset 0 0 0 2px var(--line),inset 3px 3px var(--shadow);background-color:var(--low);border:none}
+body[data-skin] .switch{padding:4px;box-shadow:0 0 0 1px var(--line),inset 0 2px var(--shadow);gap:3px}
+body[data-skin] button:not(.plain,.top,.site,.dest,.favorite,.gold,.nav-key,.brand,.on,.stop){background-color:var(--high);box-shadow:var(--metal);border:0}
+body[data-skin] .fold>button:not(.plain){box-shadow:inset 0 0 0 2px var(--line),inset 0 4px var(--trim),0 2px 0 var(--shadow);background:var(--high)}
+body[data-skin] .fold>button.expanded{box-shadow:inset 0 0 0 2px var(--mint),0 2px var(--shadow)}
+body[data-skin] .folded{background:var(--base);padding:14px;margin-top:4px;border:1px solid var(--thin)}
+body[data-skin] :is(button:not(.plain,.top,.site,.dest,.favorite,.gold,.nav-key,.brand),select):hover:not(:disabled),body[data-skin] :is(button.on,.items.gates label:has(input:checked)){color:var(--mint);background-color:color-mix(in srgb,var(--mint) 12%,var(--base));box-shadow:inset 0 0 0 2px var(--mint),inset 0 -4px var(--shadow)}
+body[data-skin] button.gold{background:linear-gradient(#fff1b0 0 3px,#ffd577 3px 51%,#f2bd66 51% calc(100% - 4px),#b77641 calc(100% - 4px));color:#321b30;text-shadow:none;box-shadow:inset 2px 0 #ffe694,inset -2px 0 #c88b4d,0 3px var(--shadow);font-size:17px}
+body[data-skin] button.gold:hover:not(:disabled){background:linear-gradient(#fffbd9 0 3px,#ffe998 3px 51%,#ffd678 51% calc(100% - 4px),#d8944c calc(100% - 4px));color:#231430}
+body[data-skin] button.stop:not(.plain){background:color-mix(in srgb,var(--stop) 10%,var(--panel));box-shadow:inset 0 0 0 2px var(--stop),0 2px var(--shadow)}
+body[data-skin] .check .ck{width:20px;height:20px;border:2px solid var(--frame);background:var(--low);box-shadow:inset 2px 2px var(--shadow)}
+body[data-skin] .check input:checked+.ck{background:var(--mint);border-color:var(--mint);box-shadow:inset 0 2px #ffffff77}
+body[data-skin] .check input:checked+.ck:after{border:none;width:14px;height:14px;transform:none;position:static;margin:0;background:var(--low);clip-path:polygon(0 44%,20% 44%,20% 57%,33% 57%,33% 72%,44% 72%,44% 50%,55% 50%,55% 36%,67% 36%,67% 22%,78% 22%,78% 10%,100% 10%,100% 33%,88% 33%,88% 45%,78% 45%,78% 56%,67% 56%,67% 68%,55% 68%,55% 81%,44% 81%,44% 95%,25% 95%,25% 81%,13% 81%,13% 67%,0 67%)}
+body[data-skin] .choice:after{transform:none;border:0;background:var(--mint);width:13px;height:8px;right:13px;top:44%;clip-path:polygon(0 0,100% 0,100% 25%,83% 25%,83% 50%,67% 50%,67% 75%,55% 75%,55% 100%,43% 100%,43% 75%,31% 75%,31% 50%,15% 50%,15% 25%,0 25%)}
+body[data-skin] .stars{letter-spacing:.12em}
+body[data-skin] dialog,body[data-skin] dialog.library{background:var(--smallgrid),var(--base);border:2px solid var(--frame);box-shadow:0 0 0 3px var(--base),0 0 0 5px var(--trim),0 0 0 7px var(--shadow);inset:0;position:fixed}
+body[data-skin] dialog:after{display:none}
+body[data-skin] dialog::backdrop{background:#060419d6}
+body[data-skin] dialog.library{width:min(1040px,94vw);padding:16px 20px;max-height:93vh}
+body[data-skin] dialog.library .nav-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body[data-skin] .nav-section h3{font-size:16px;color:var(--mint)}
+body[data-skin] .nav-section{grid-template-columns:98px minmax(0,1fr);gap:13px}
+body[data-skin] .nav-section button.quick{justify-content:flex-start;font-size:16px;padding:5px 8px;gap:10px;line-height:1.25;min-height:48px;text-align:left}
+body .nav-links img{width:36px;height:36px;flex:none}
+body .nav-links{min-width:0}
+body[data-skin] #all-links{min-width:0;gap:12px}
+body[data-skin] .cabinets .items button{padding:10px 5px;gap:6px;background:var(--smallgrid),var(--panel)}
+body[data-skin] .cabinets .items img{width:88px;height:88px}
+body[data-skin] .playing img{width:min(75%,53px);height:auto}
+
+
+/* Insets in the game sheet keep the full drawing visible, even under expanded settings. */
+body[data-skin] .sheet-items{display:grid;gap:16px;align-content:start}
+body[data-skin] .sheet-items>section:only-child{height:100%}
+body[data-skin] .game-sheet{grid-template-columns:minmax(210px,29%) minmax(0,1fr);position:relative;align-items:stretch}
+body[data-skin] .game-sheet .play-poster{display:grid;grid-template-rows:auto auto;align-content:center;justify-content:stretch;gap:12px;min-height:0;padding:12px;align-self:start;position:sticky;top:12px;clip-path:none;background:var(--smallgrid),var(--inner);border-color:var(--line)}
+body[data-skin] .play-poster:after, body[data-skin] .passport:after{content:none}
+body[data-skin] .play-poster .frame-bed{display:block;width:100%;margin:0;box-shadow:0 0 0 2px var(--low),0 0 0 3px var(--line)}
+body[data-skin] .play-poster .artCaption{display:grid;gap:2px;text-align:center;justify-items:center;line-height:1.42;padding:0 0 3px}
+body[data-skin] .artCaption b{font:400 20px/1.35 var(--type);color:var(--yellow)}
+body[data-skin] .artCaption span{font:400 15px/1.4 var(--type);color:var(--sub)}
+.vignette{display:block;image-rendering:pixelated;width:100%;height:auto;max-width:100%;aspect-ratio:10/7;object-fit:contain;pointer-events:none}
+.local-art,.passport .passport-image{display:grid;place-items:center;background:var(--smallgrid),var(--base);overflow:hidden;min-width:0}
+.local-art.postcard{aspect-ratio:10/7;box-shadow:0 0 0 2px var(--line),0 3px var(--low)}
+.local-art.ticket-art{width:150px;max-width:24%;mask-image:none;align-self:center}
+body[data-skin] .game-sheet .passport,body[data-skin] .bird-panels .passport{min-height:113px;padding:0;overflow:visible;clip-path:none;background:var(--smallgrid),var(--low);border:2px solid var(--line)}
+body .passport .passport-image{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+body .passport-image .standing{height:108px;width:108px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 3px 0 #100d29);padding:4px}
+body .passport .passport-image{background:radial-gradient(circle at 50% 50%,var(--high) 0 40px,var(--trim) 40px 41px,var(--panel) 41px 46px,var(--edge) 46px 48px,var(--panel) 48px 53px,var(--line) 53px 54px,transparent 54px),var(--smallgrid),var(--base)}
+body[data-skin]:not(.calm) .passport-image:before,body[data-skin]:not(.calm) .passport-image:after{animation:gleam 2.4s steps(4) infinite alternate}
+body[data-skin]:not(.calm) .passport-image:after{animation-delay:-1.8s}
+@keyframes gleam{from{opacity:.3}to{opacity:1}}
+body[data-skin] .game-sheet .play-poster + section{min-height:100%}
+body[data-skin] .offline,body[data-skin] .counter output{border-radius:0}
+body[data-skin] .passport :is(strong,span){font:400 16px var(--type);border:1px solid var(--line);background:var(--base);padding:3px 6px;margin:7px}
+body[data-skin] .race-strip{position:relative;isolation:isolate;overflow:hidden;line-height:0;border-bottom:2px solid var(--trim);background:var(--base)}
+body[data-skin] .race-strip :is(img.land,canvas.draft,canvas.start-banner,canvas.finish-banner){position:absolute;top:0;left:var(--sky-origin,0);width:var(--sky-width,100%);max-width:none;height:100%;image-rendering:pixelated;object-fit:fill;pointer-events:none}
+body[data-skin] .race-strip canvas.start-banner{left:0;width:var(--flag-width)}
+body[data-skin] .race-strip canvas.finish-banner{left:var(--flag-x);width:var(--flag-width)}
+.race-strip .runner{position:absolute;z-index:1;left:0;bottom:2%;height:73%;width:auto;max-width:40%;object-fit:contain;object-position:bottom left;image-rendering:pixelated;pointer-events:none}
+.race-strip .stride-marks{position:absolute;inset:78% 0 auto;height:1px;background:repeating-linear-gradient(90deg,var(--marker) 0 4px,transparent 4px 16px);background-position-x:var(--stride,0px);opacity:.7}
+.race-strip .rail{z-index:2;bottom:0;height:6px;background:#14112d}
+.race-strip .rail i{box-shadow:inset 0 2px #fff3c4,inset 0 -1px #b56a44}
+.race-strip.finished .rail i{background:var(--mint)}
+body[data-skin] .scene span{z-index:2;top:7px;line-height:1.4;font-size:15px;padding:2px 7px;background:#171127ed;box-shadow:0 0 0 1px #ffe1a46b;color:#fff5c8}
+body[data-skin] .scene .track{left:9px}
+body[data-skin] .scene .distance{right:calc(100% - var(--flag-x,100%) + 7px)}
+body .race-strip.region-detail{height:108px;box-shadow:0 0 0 2px var(--line),0 4px var(--low)}
+body .region-detail .runner{height:82%}
+body[data-skin] main section>.scene:first-child{border-radius:0;min-height:130px}
+body .passport .passport-image:before,body .passport .passport-image:after{content:"";position:absolute;left:14%;top:24%;width:6px;height:6px;background:var(--yellow);box-shadow:0 -6px 0 -1px var(--yellow),0 6px 0 -1px var(--yellow),-6px 0 0 -1px var(--yellow),6px 0 0 -1px var(--yellow)}
+body .passport .passport-image:after{left:auto;right:14%;top:31%}
+@media(min-width:901px){
+ body .panoramic #zoneBox{border-left:0;border-top:2px solid var(--frame);box-shadow:inset 0 2px var(--trim)}
+ body .panoramic .region-detail,body .panoramic .postcard{display:none}
+ body .panoramic .ticket-art{min-height:0;display:block;max-height:96px;width:auto}
+ body .panoramic .ticket-art .vignette{height:100%;max-height:96px;width:auto}
+}
+@media(max-width:1024px){
+ body[data-skin] dialog.library .nav-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body[data-skin] .game-sheet{grid-template-columns:minmax(180px,27%) minmax(0,1fr)}
+ body[data-skin] .destinations button.dest{padding:6px 8px;gap:10px;min-height:56px}
+ body[data-skin] .dest b{font-size:16px}
+ body .race-strip.region-detail{height:82px}
+}
+@media(max-width:900px){
+ body[data-skin] #zoneBox{border-top:2px solid var(--frame);border-left:0;box-shadow:inset 0 2px var(--trim)}
+ body[data-skin] .dest small{font-size:13px}
+ body[data-skin] .cabinets .items img{width:64px;height:64px}
+ body[data-skin] .nav-section{grid-template-columns:1fr;gap:5px}
+ body[data-skin] .nav-section h3{padding-top:4px}
+ body[data-skin] .game-sheet .play-poster{padding:9px}
+ body[data-skin] .artCaption b{font-size:17px}
+ body[data-skin] #mast{gap:10px}
+ body[data-skin] #mast :is(.top,.nav-key){font-size:14px;padding:4px}
+ body .passport .passport-image:before,body .passport .passport-image:after{display:none}
+}
+@media(max-width:740px){
+ body[data-skin]{padding:14px 11px;font-size:15px}
+ body[data-skin] .game-sheet{grid-template-columns:1fr;gap:13px}
+ body[data-skin] .game-sheet .play-poster{display:grid;position:relative;top:auto;grid-template-rows:auto;grid-template-columns:minmax(110px,36%) minmax(0,1fr);gap:12px;min-height:85px;align-items:center}
+ body[data-skin] .artCaption span{font-size:14px}
+ body[data-skin] dialog.library .nav-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-skin] dialog.library{padding:13px}
+ body[data-skin] .nav-section button.quick{font-size:15px;min-height:41px;gap:7px}
+ body .nav-links img{width:28px;height:28px}
+ body[data-skin] #mast .cash b{font-size:16px}
+ body[data-skin] .tag{font-size:17px}
+ body[data-skin] .crumb h2,body[data-skin] h2,body[data-skin] .zone-heading h2{font-size:19px}
+ body[data-skin] .destinations button.dest{min-height:46px;gap:7px;padding:5px 7px}
+ body[data-skin] .game-sheet .choice,body[data-skin] .game-sheet .choice select{width:100%}
+ body[data-skin] :is(button,.foot-menu button,.filters label,.tiny){font-size:14px}
+ body[data-skin] .sheet-items{gap:13px}
+ body[data-skin] .scene span{font-size:13px}
+ body[data-skin] .items.gates label{font-size:14px;padding:6px}
+}
+@media(max-width:625px){
+ body[data-skin] #mast{gap:6px;padding-inline:9px}
+ body[data-skin] #mast :is(.top,.nav-key){min-width:26px;padding:3px}
+ body[data-skin] #mast .top img{width:21px;height:21px}
+ body[data-skin] .crumb .switch{max-width:100%;flex-wrap:wrap}
+ body[data-skin] .dest b{font-size:14px;letter-spacing:0}
+ body[data-skin] .dest small{display:none}
+ body[data-skin] .dest .pixel{width:29px;height:29px}
+ body[data-skin] .destinations button.dest{gap:6px;padding:4px 6px}
+ body[data-skin] .cabinets .items img{width:48px;height:48px}
+ body[data-skin] main section>.scene:first-child{min-height:112px}
+ body[data-skin] .race-strip .runner{height:66%}
+ body[data-skin] .guide .zone-name{font-size:12px;letter-spacing:0;padding:.14em .28em .24em}
+ body[data-skin] .nav-section button.quick{padding:5px;font-size:14px}
+ body[data-skin] .folded{padding:9px}
+ body[data-skin] .nav-links{gap:5px}
+ body[data-skin] #clock{font-size:15px}
+}
+@media(max-width:415px){
+ body[data-skin] .dest .right-arrow{display:none}body[data-skin] .dest b{font-size:13px}
+ body[data-skin] .dest .pixel{width:26px;height:26px}
+ body[data-skin] .gate-ribbon img{width:19px;height:19px}
+ body .nav-links img{width:24px;height:24px}
+ body[data-skin] #mast{gap:3px;padding-inline:5px}
+ body[data-skin] #mast .top img{width:19px;height:19px}
+ body[data-skin] #mast .brand b{font-size:16px}
+}
+@media(max-width:350px){body[data-skin] #mast .cash{gap:2px;font-size:12px}body[data-skin] #mast .cash img{width:18px;height:18px}body[data-skin] #mast .cash b{font-size:13px}}
+body[data-skin] .hand{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1.3vw,15px);max-width:560px;width:100%;justify-self:center;min-width:0}
+body[data-skin] .hand .playing{width:100%;min-width:0;max-width:100px;justify-self:center}
+body[data-skin] .sheet-items>section:has(.hand){grid-template-columns:minmax(0,1fr)}
+body[data-skin] .sheet-items .hand+.sub+.fold{min-width:0}
+.event-info{color:var(--sub);font-size:14px}
+.certs,.name-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.certificate{border:2px solid var(--line);background:var(--base);padding:10px;display:grid;gap:6px;line-height:1.55}
+.certificate.chosen{border-color:var(--mint);background:var(--panel)}
+.certificate .sub{font-size:14px}
+.name-list{grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr));gap:9px}
+#word-filter{width:100px;min-width:0;flex:1}
+body[data-skin] .event-line{font-size:15px}
+body[data-skin] .filters .check{border-radius:0;border:1px solid var(--thin)}
+body[data-skin] .event-line b[data-clock]{font:400 17px var(--type)}
+@media(max-width:900px){.certs{grid-template-columns:1fr}.event-line{flex-wrap:wrap}.event-info{font-size:13px}}
+@media(max-width:620px){.foot-menu{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:7px}body .foot-menu button.plain{padding:4px 6px;min-height:32px}.foot-menu .gold{padding:3px 5px}}
+@media(max-width:440px){body .library .row:first-child{flex-wrap:wrap;gap:7px}body .library .row:first-child h2{font-size:18px}body .library .row:first-child button.plain{font-size:13px;padding:4px 5px}}

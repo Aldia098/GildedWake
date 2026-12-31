@@ -1,0 +1,87 @@
+# Run on Windows with .NET 10, the local Dalamud API 15 developer files, and PowerShell 7.
+# All tests use offline inputs. No client processes are opened or modified.
+[CmdletBinding()]
+param(
+    [string]$DalamudHome = $env:DALAMUD_HOME,
+    [string]$OfflineSource
+)
+
+$ErrorActionPreference = 'Stop'
+if (-not $DalamudHome) { $DalamudHome = Join-Path $env:APPDATA 'XIVLauncherCN\addon\Hooks\dev' }
+if (-not (Test-Path -LiteralPath (Join-Path $DalamudHome 'Dalamud.dll'))) {
+    throw 'Set DALAMUD_HOME to the folder containing Dalamud.dll.'
+}
+
+function Invoke-DotNetStep {
+    & dotnet @args
+    if ($LASTEXITCODE) { throw "Failed to run dotnet $($args[0]) $($args[1])" }
+}
+
+$originalHome = $env:DALAMUD_HOME
+$env:DALAMUD_HOME = (Resolve-Path -LiteralPath $DalamudHome).Path
+Push-Location (Split-Path $PSScriptRoot -Parent)
+try {
+    $buildFlags = @("-p:DalamudLibPath=$env:DALAMUD_HOME/", '-p:UseSharedCompilation=false')
+    $restoreFlags = @()
+    if ($OfflineSource) { $restoreFlags = @('--source', $OfflineSource, '-p:NuGetAudit=false') }
+    $project = 'GildedWake/GildedWake.csproj'
+    $tests = 'Arrival','ChocoboPlannerTests','ChocoboRaceDodgeTests','Leap','Rescue','Starry'
+    $tools = 'GuideFixtures','RescueMaps'
+    $target = 'GildedWake/bin/Release'
+    $artifacts = Join-Path $PWD 'artifacts'
+    $null = New-Item -ItemType Directory -Force -Path $artifacts
+
+    foreach ($file in @($project) + @($tests + $tools | ForEach-Object { "tests/$_/$_.csproj" })) {
+        Invoke-DotNetStep restore $file @restoreFlags @buildFlags --verbosity quiet
+        Invoke-DotNetStep build $file -c Release --no-restore @buildFlags --verbosity quiet
+    }
+
+    $dll = (Resolve-Path "$target/GildedWake.dll").Path
+    $metadata = Get-Content "$target/GildedWake.json" -Raw | ConvertFrom-Json
+    $assembly = [System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($dll))
+    if ($metadata.InternalName -cne 'GildedWake' -or $metadata.AssemblyVersion -ne $assembly.GetName().Version.ToString() -or
+        $metadata.DalamudApiLevel -ne 15 -or $assembly.GetName().Name -cne 'GildedWake') {
+        throw 'Unexpected plugin identity or version.'
+    }
+    $resources = $assembly.GetManifestResourceNames()
+    foreach ($expectation in @(
+        @('Starry.*.png',131), @('Saucy.Leap.*.nav',27), @('Saucy.Rescue.*.nav',4),
+        @('Saucy.Resources.*.resources',7), @('Starry.Guide.ttf',1)
+    )) {
+        if (@($resources -like $expectation[0]).Count -ne $expectation[1]) {
+            throw "Unexpected resource count for $($expectation[0])"
+        }
+    }
+    $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "$target/GildedWake/latest.zip").Path)
+    try {
+        $files = @($zip.Entries | ForEach-Object { $_.FullName.Replace('\','/') })
+        foreach ($file in @('GildedWake.dll','GildedWake.json','ECommons.dll','PunishLib.dll','NAudio.dll',
+               'zh-Hans/GildedWake.resources.dll','licenses/LICENSE','licenses/LICENSE-FusionPixel.txt',
+               'licenses/NOTICE.md','licenses/Saucy-BSD-3-Clause.md','licenses/THIRD-PARTY.md',
+               'licenses/Genesis-LICENSE.txt','licenses/PunishLib-LICENCE.md','Games/Leap/NOTICE.md',
+               'Games/Leap/LICENSE-AGPL-3.0.txt','Sounds/星砂.mp3','Sounds/微风.mp3','Sounds/叩木.mp3')) {
+            if ($file -cnotin $files) { throw "Packaged file missing: $file" }
+        }
+        if (@($files -like 'Games/ChocoboRacing/Routes/*.json').Count -ne 23 -or 'Saucy.dll' -in $files) {
+            throw 'Incorrect course assets or plugin identity.'
+        }
+    } finally { $zip.Dispose() }
+
+    if ((Get-FileHash 'GildedWake/Icon.png').Hash -ne (Get-FileHash "$target/GildedWake/images/icon.png").Hash) {
+        throw 'Launcher icon mismatch.'
+    }
+    Write-Host "Package verified. GildedWake $($metadata.AssemblyVersion) API 15"
+
+    foreach ($name in $tests) {
+        $parameters = @()
+        if ($name -in 'Leap','Rescue') { $parameters = @($dll) }
+        if ($name -eq 'Starry') {
+            $parameters = @((Join-Path $artifacts 'native'), (Resolve-Path 'preview/src/fixtures.json').Path)
+        }
+        Invoke-DotNetStep run --project "tests/$name/$name.csproj" -c Release --no-build -- @parameters
+    }
+    Write-Host 'All six offline suites passed.'
+} finally {
+    $env:DALAMUD_HOME = $originalHome
+    Pop-Location
+}

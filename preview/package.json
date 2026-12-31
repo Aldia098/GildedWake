@@ -1,0 +1,16 @@
+{
+  "name": "gildedwake-preview",
+  "private": true,
+  "version": "0.1.0",
+  "description": "金碟夜航离线导览",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "cd src && node build.cjs",
+    "art": "cd src && node export-native.cjs",
+    "test": "node verify.cjs",
+    "proof": "cd src && node test-wake.cjs --proof && node test-course.cjs --proof"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

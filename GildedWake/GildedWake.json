@@ -1,0 +1,16 @@
+{
+  "Author": "Aldia098",
+  "Name": "金碟夜航 · GildedWake",
+  "InternalName": "GildedWake",
+  "Punchline": "一张像素导览图，串起金碟游乐场的七个区域。",
+  "Description": "从导览图进入赛鸟比赛与培养、机遇巡回、九宫幻卡、街机、多玛方城战、魔光键影和仙人彩。输入 /gwake 打开界面，/gwake stop 停止任务。\n私有开发预览。跳跳乐与小雏鸟的营救者待实机验证。",
+  "RepoUrl": "https://github.com/Aldia098/GildedWake",
+  "DalamudApiLevel": 15,
+  "Tags": [
+    "金碟游乐场",
+    "陆行鸟",
+    "九宫幻卡",
+    "mgp",
+    "gold saucer"
+  ]
+}

@@ -1,0 +1,93 @@
+/* Keep window controls together even when the wallet and labels collapse. */
+body[data-skin] :is(#mast,#ribbon) .exit-key .ico{color:inherit;display:block}
+body[data-skin] :is(#mast,#ribbon) button.exit-key:is(:hover,:focus-visible){background:color-mix(in srgb,var(--stop) 25%,var(--base));color:var(--stop);border-color:var(--stop)}
+body[data-skin] #mast button.exit-key{margin-left:-6px}
+body.guide-closed :is(#app,#toast),#reopen[hidden]{display:none!important}
+#reopen:not([hidden]){position:fixed;inset:0;margin:auto;max-width:calc(100vw - 24px);width:max-content;height:max-content;display:flex;align-items:center;gap:16px;background:var(--inner);padding:14px 18px;border:2px solid var(--line);box-shadow:0 0 0 3px var(--sh),inset 0 2px var(--high),inset 0 -2px var(--trim)}
+#reopen div{display:grid;gap:3px}
+#reopen span{color:var(--sub);font-size:14px}
+#reopen button{white-space:nowrap}
+
+/* The route and its star are adjacent, separate keyboard and pointer targets. */
+.dest-entry{display:flex;align-items:stretch;min-width:0;position:relative}
+body[data-skin] #zoneBox .dest-entry .dest{flex:1;min-width:0;padding-right:6px;border-right:0}
+.dest-entry .dest>span{min-width:0}
+.dest-entry .dest>.pixel{flex-shrink:0}
+body[data-skin] :is(#zoneBox,#modal) button.favorite{display:flex;flex:0 0 37px;position:relative;align-items:center;justify-content:center;min-width:0;min-height:34px;padding:0;background:transparent;box-shadow:none;border:0;color:color-mix(in srgb,var(--sub) 65%,var(--base))}
+body[data-skin] #zoneBox .dest-entry .favorite{border:1px solid var(--thin);border-left:0;background:var(--base);box-shadow:inset 0 1px var(--trim),inset 0 -2px var(--shadow)}
+body[data-skin] #zoneBox .dest-entry .dest:is(:hover,:focus-visible)+.favorite{border-color:var(--yellow);background:var(--high)}
+.favorite:before{content:"";position:absolute;left:0;top:24%;bottom:24%;border-left:1px solid var(--line)}
+.favorite .ico{display:block;color:inherit;pointer-events:none}
+body[data-skin] :is(#zoneBox,#modal) button.favorite[aria-pressed=true]{color:var(--yellow)}
+body[data-skin] :is(#zoneBox,#modal) :is(.dest-entry,.menu-entry) button.favorite:is(:hover,:focus-visible){background:var(--inner);color:var(--yellow);box-shadow:inset 0 0 0 2px var(--yellow)}
+body[data-skin] :is(#zoneBox,#modal) button.favorite:is(:hover,:focus-visible):before{display:none}
+.bookmarks{display:flex;align-items:center;gap:7px;flex-wrap:wrap;max-height:84px;overflow-y:auto;scroll-snap-type:y proximity;scroll-padding-block:7px;padding:9px 12px;background:var(--low);border-bottom:2px solid var(--thin)}
+.bookmarks strong{display:flex;align-items:center;color:var(--yellow);gap:7px;margin-right:6px;font-size:15px;white-space:nowrap}
+body[data-skin] .bookmarks button.bookmark{scroll-snap-align:start;min-height:30px;padding:4px 11px;font-size:15px;line-height:1.25;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+body[data-skin] .bookmarks button.bookmark:is(:hover,:focus-visible){color:var(--mint);box-shadow:inset 0 0 0 2px var(--mint);background:color-mix(in srgb,var(--mint) 10%,var(--panel))}
+#menu-pins:empty,#menu-pins[hidden]{display:none}
+#modal .bookmarks{border:1px solid var(--thin)}
+@media(min-width:901px) and (max-width:1140px){
+ body[data-skin] .panoramic .zone-heading h2{font-size:19px;letter-spacing:0}
+ body[data-skin] .panoramic #zoneBox .dest-entry .dest{padding-inline:5px;gap:6px}
+ body[data-skin] .panoramic #zoneBox .dest-entry .dest .pixel{width:33px;height:33px}
+ body[data-skin] .panoramic #zoneBox .dest-entry .dest b{font-size:15px;letter-spacing:0}
+}
+@media(max-width:740px){
+ body[data-skin] #zoneBox button.favorite{flex-basis:33px}
+ body[data-skin] #zoneBox .dest-entry .dest{padding-inline:5px;gap:5px}
+}
+@media(max-width:475px){
+ #zoneBox .destinations,#zoneBox:not(:has(.brief)) .destinations{grid-template-columns:minmax(0,1fr);gap:5px}
+}
+
+body[data-skin] #modal.library{width:min(1100px,96vw);max-height:93vh}
+body[data-skin] #modal.library .nav-links{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 10px}
+.menu-entry{display:flex;min-width:0;align-items:stretch;background:var(--high);box-shadow:var(--metal)}
+body[data-skin] #modal .menu-entry .quick{min-height:45px;background:none;border:0;box-shadow:none}
+body[data-skin] #modal .menu-entry .quick{flex:1 1 auto;gap:8px;padding:5px 7px;font-size:15px;line-height:1.2}
+.menu-entry .quick img{flex:none;max-width:32px;max-height:32px;object-fit:contain}
+.menu-entry .quick span{min-width:0;text-wrap:balance}
+body[data-skin] #modal .menu-entry .quick:is(:hover,:focus-visible){color:var(--yellow);background:var(--inner);box-shadow:inset 0 0 0 2px var(--yellow)}
+@media(max-width:1050px){body[data-skin] #modal.library .nav-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:815px){body[data-skin] #modal.library .nav-section{grid-template-columns:1fr;gap:6px}}
+@media(max-width:710px){body[data-skin] #modal.library .nav-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){body[data-skin] #modal.library .nav-links{grid-template-columns:minmax(0,1fr);gap:6px}.menu-entry .quick img{width:28px;height:28px}}
+
+/* Only results scroll. Search, current range and navigation stay at hand. */
+body[data-skin] #modal:is(.firstName,.secondName)[open]{width:min(720px,96vw);height:min(592px,93vh);max-height:94vh;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:11px;padding:19px 21px;overflow:hidden}
+#modal:is(.firstName,.secondName)>*{margin:0;min-width:0}
+.word-search{display:flex;align-items:stretch;gap:12px}
+.word-search input{flex:auto;min-width:0}
+.word-search button{flex:none}
+#word-hint{line-height:1.2;font-variant-numeric:tabular-nums;color:var(--sub)}
+#name-options{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;align-content:start;min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px 4px 5px 3px}
+body[data-skin] #name-options .name-opt{overflow-wrap:anywhere;white-space:normal;font-size:16px;line-height:1.18;min-width:0;min-height:36px;padding:4px;text-wrap:balance}
+#word-pager:not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+body[data-skin] [data-act$=Name].goal-btn{white-space:normal;overflow-wrap:anywhere}
+#word-index{width:100%;min-width:0;text-align:center;text-overflow:ellipsis;color:var(--mint)}
+#word-pager button{min-height:35px;white-space:nowrap}
+#word-pager .ico{display:none}
+#word-pager [data-act=wordPrev] .ico{transform:scaleX(-1)}
+.word-empty{grid-column:1/-1;text-align:center;padding:20px 0}
+@media(max-width:660px){
+ #name-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body[data-skin] #modal:is(.firstName,.secondName)[open]{gap:8px;padding:14px 11px}
+ body[data-skin] #name-options .name-opt{font-size:14px}
+ body[data-skin] #word-pager :is(button,select){padding:4px 8px;font-size:14px}
+}
+@media(max-width:480px){#name-options{grid-template-columns:repeat(3,minmax(0,1fr))}#word-pager:not([hidden]){gap:5px}#reopen:not([hidden]){gap:8px;padding:11px}#reopen img{display:none}}
+@media(max-width:380px){
+ #word-pager:not([hidden]){grid-template-columns:32px minmax(0,1fr) 32px}
+ #word-pager button span{display:none}
+ #word-pager .ico{display:block}
+ body[data-skin] #word-pager #word-index{padding-inline:3px}
+}
+@media(max-width:350px){#name-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:745px){body[data-skin] #mast button.exit-key{margin-left:0}}
+@media(max-width:352px){body[data-skin] #mast [data-act="page:13"]{display:none}}
+@media(max-width:312px){body[data-skin] #mast [data-act="page:5"]{display:none}}
+@media(max-height:420px){
+ body[data-skin] #modal:is(.firstName,.secondName)[open]{padding:6px 10px;gap:5px}
+ body[data-skin] #modal:is(.firstName,.secondName) :is(.row,.word-search,#word-pager) :is(button,input,select){min-height:28px;padding-block:3px}
+}

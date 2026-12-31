@@ -15,6 +15,7 @@ if (args.Length is < 2 or > 4)
     throw new ArgumentException("Usage: Standalone <zip> <DalamudHome> [sqpack] [unpacked-directory]");
 using var kit = new Package(args[0], args[1], args.ElementAtOrDefault(3));
 var plugin = kit.CheckPlugin();
+kit.CheckFirstRoute(plugin);
 kit.CheckMap(args.ElementAtOrDefault(2));
 
 using var routes = plugin.GetManifestResourceStream("GildedWake.Quests.json")!;

@@ -7,7 +7,7 @@ using System.Text.Json;
 
 // Only the zip, the supplied Dalamud developer folder and the standard .NET runtime are on
 // the load path. We never instantiate a plugin, a framework service, or a live game binding.
-internal sealed class Package : AssemblyLoadContext, IDisposable
+internal sealed partial class Package : AssemblyLoadContext, IDisposable
 {
     private const BindingFlags Members = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
     private readonly Dictionary<string, byte[]> files = new(StringComparer.OrdinalIgnoreCase);

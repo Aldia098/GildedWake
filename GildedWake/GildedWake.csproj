@@ -28,7 +28,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="ECommons" Version="3.2.1.31" />
+        <PackageReference Include="ECommons" Version="$(ECommonsVersion)" />
         <PackageReference Include="NAudio" Version="2.3.0"/>
         <ProjectReference Include="..\Wayfinding\GildedWake.Navigation.csproj" Aliases="Wayfinding" />
         <ProjectReference Include="..\PunishLib\PunishLib\PunishLib.csproj"/>

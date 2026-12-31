@@ -30,6 +30,9 @@ internal static class StandingSpot
     public static async Task Walk(Func<Task> approach, Func<bool> isBuilding, Func<IEnumerable<Vector3>> look, Func<Vector3, Task<bool>> canReach,
         Func<Vector3, Task> stand, string noSpot, CancellationToken token, int lookMs = 10_000)
     {
+        // A stopped framework callback may already have been dequeued. Do not create
+        // a new navigation session after Stop cancelled this walk.
+        token.ThrowIfCancellationRequested();
         await approach();
         long until = Environment.TickCount64 + lookMs;
         List<Vector3> cutOff = [];

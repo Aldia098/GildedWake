@@ -32,15 +32,18 @@ internal static class MappingTheRealm
             if (failure != null) throw new InvalidOperationException("内置寻路不可用，请查看日志。", failure);
             try
             {
+                // Every route, including NPC approaches scheduled by IFramework.Run, uses
+                // the host's existing service set. Only route state is created on demand.
                 var plugin = Svc.PluginInterface;
-                Nav.GameBindings.Initialize(plugin);
+                var startedAt = Environment.TickCount64;
+                Svc.Log.Information($"[夜航] 初始化内置寻路，区域 {Svc.ClientState.TerritoryType}。");
                 storage = new Nav.NavigationStorage(plugin);
                 Nav.NavigationPreferences.Current.Movement.CancelOnInput = true;
                 session = new Nav.NavigationSession(plugin, storage);
                 lastUse = Environment.TickCount64;
                 lastTerritory = Svc.ClientState.TerritoryType;
                 session.Update(Svc.Framework);
-                Svc.Log.Information("[夜航] 内置寻路已就绪。");
+                Svc.Log.Information($"[夜航] 内置寻路已就绪，耗时 {Environment.TickCount64 - startedAt} ms。");
                 return session.Travel;
             }
             catch (Exception ex)

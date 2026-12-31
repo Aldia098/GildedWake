@@ -22,13 +22,13 @@ public partial class PluginUI
         ];
         private void PinStar(Vector2 center, bool saved, bool over)
         {
-            float k = Math.Max(1, MathF.Round(Em / 13f));
+            float k = Math.Max(1, 18 * Unit / 13f);
             var at = new Vector2(MathF.Floor(center.X - 6.5f * k), MathF.Floor(center.Y - 6.5f * k));
             uint color = saved || over ? finish.Sun : 0x9083A7;
             for (int y = 0; y < Badge.Length; y++)
                 for (int x = 0; x < Badge[y].Length; x++)
                     if (Badge[y][x] == '#' || (saved && Badge[y][x] == 'o'))
-                        Fill(at + new Vector2(x, y) * k, new(k), color);
+                        Solid(at + new Vector2(x, y) * k, new(k), color);
         }
 
         private void LandmarkMarker(Vector2 center, float width)
@@ -183,15 +183,15 @@ public partial class PluginUI
                     if (!race) Solid(row - new Vector2(inset, 8 * u), new(innerW, 31 * u), finish.Low);
                     float room = innerW - 2 * inset;
                     var value = Ellipsis(b, room * .65f / scale);
-                    var valueWidth = Measure(value) * scale;
+                    var valueWidth = FaceWidth(value, scale);
                     Print(row + new Vector2(leading, 0), Ellipsis(a, (room - valueWidth - 7 * u - leading) / scale), c1, scale, false);
                     Print(row + new Vector2(room - valueWidth, 0), value, c2, scale, false);
                 }
                 if (!race)
                 {
                     var note = describe(chosen.Id);
-                    Pair(16, note.First, note.Value, finish.Sub, finish.Aqua, .94f);
-                    Pair(55, note.Other, note.Detail, finish.Sub, finish.Aqua, .94f);
+                    Pair(16, note.First, note.Value, finish.Sub, finish.Aqua, 15f / 16);
+                    Pair(55, note.Other, note.Detail, finish.Sub, finish.Aqua, 15f / 16);
                 }
                 else
                 {
@@ -269,7 +269,7 @@ public partial class PluginUI
         {
             bool click = Hit(id, at, size, out bool hover);
             float scale = Math.Min(1, size.X / (Measure(label) + 4 * Unit));
-            Print(at + (size - new Vector2(Measure(label), Em) * scale) * .5f, label, hover ? finish.Aqua : Ink, scale);
+            Print(at + (size - new Vector2(FaceWidth(label, scale), Em * scale)) * .5f, label, hover ? finish.Aqua : Ink, scale);
             return click;
         }
 
@@ -287,7 +287,7 @@ public partial class PluginUI
             Solid(at + new Vector2(0, size.Y - 4 * u), new(size.X, 4 * u), stop ? 0x49202Du : finish.Edge);
             Solid(at + new Vector2(size.X - 2 * u, 2 * u), new(2 * u, size.Y - 6 * u), stop ? 0x49202Du : 0xD89D54);
             float scale = Math.Min(1.0625f, (size.X - 8 * u) / Math.Max(1, Measure(label)));
-            Print(at + (size - new Vector2(Measure(label), Em) * scale) / 2 - new Vector2(0, u), label,
+            Print(at + (size - new Vector2(FaceWidth(label, scale), Em * scale)) / 2 - new Vector2(0, u), label,
                 stop ? Ink : 0x311830u, scale, false);
             return click;
         }
@@ -315,13 +315,14 @@ public partial class PluginUI
             Art("clock", center - new Vector2(0, 13 * u), new(26 * u));
             var p = center + new Vector2(38 * u, 0);
             var room = start.X + (wrapped ? w - pad : x - 8 * u) - p.X;
-            float clockWidth = Measure(remaining) * 1.25f;
+            float clockWidth = FaceWidth(remaining, 1.25f);
             bool caption = room >= (Measure(heading) + 76 * u + clockWidth);
             if (caption)
             {
                 Print(p - new Vector2(0, 7.5f * u), heading, finish.Sub, .9375f, false);
-                p.X += Measure(heading) * .9375f + 12 * u;
-                room -= Measure(heading) * .9375f + 12 * u;
+                float used = FaceWidth(heading, .9375f) + 12 * u;
+                p.X += used;
+                room -= used;
             }
             string title = Ellipsis(name, room - clockWidth - 12 * u);
             Print(p - new Vector2(0, 8 * u), title, Ink);

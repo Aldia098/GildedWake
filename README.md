@@ -4,9 +4,11 @@
 
 一个面向 FF14 国服金碟游乐场的像素导览插件。点选地图上的七个区域，进入比赛、培养、小游戏或机遇任务。常用的子菜单可以单独收藏。
 
-当前为 **0.1.0.3 私有实测版**。插件和离线演示分开提供，尚未发布到卫月更新源。
+当前为 **0.1.0.4 私有实测版**。插件和离线演示分开提供，尚未发布到卫月更新源。
 
-本次修复了巡回首次前往报名点时可能导致游戏无响应的问题。寻路模块直接复用主插件已有的卫月服务。升级时请替换完整目录中的文件，主程序和寻路库需要同一版本。
+本版按像素导览的夜幕金原稿调整了标题、正文、按钮和窗口比例。赛鸟培养的目标、档案与五项属性分开显示。「全部功能」固定搜索栏和外框，只有结果列表随滚轮移动。
+
+保留 0.1.0.3 的巡回修复。寻路模块直接复用主插件已有的卫月服务，避免第一次前往报名点时重复申请导致游戏无响应。升级时请先停用旧版，再加载新版完整目录里的主文件。
 
 ## 游戏内实测
 
@@ -26,7 +28,9 @@
 
 ![左右分栏的原生导览图与陆行鸟广场](docs/images/native-hall.png)
 
-[全部功能](docs/images/native-menu.png) · [比赛设置](docs/images/native-race-full.png) · [巡回安排](docs/images/native-tour.png) · [游乐机街](docs/images/native-arcade-desk.png) · [对照浏览器预览](docs/images/guide.png)
+在「设置 → 导览图大小」里可以保留卫月的缩放比例，或单独选择 100% 至 200%。默认按原稿显示，在卫月缩放超过 175% 时限制到 175%。此设置只影响本插件。赛鸟满级且没有训练项目时，「前往比赛」只打开比赛页。
+
+[赛鸟培养](docs/images/native-stable.png) · [训练偏好](docs/images/native-train.png) · [全部功能](docs/images/native-menu.png) · [比赛设置](docs/images/native-race-full.png) · [巡回安排](docs/images/native-tour.png) · [游乐机街](docs/images/native-arcade-desk.png) · [对照浏览器预览](docs/images/guide.png)
 
 ## 浏览器预览
 
@@ -84,7 +88,7 @@ npm.cmd test
 npm.cmd run proof
 ```
 
-`build` 生成两份单文件预览，`art` 将同一套画面导出到插件项目，`proof` 把预览截图写入 `preview/test-results/`。修改了界面文字且需要补字时，可在 `preview/src` 用装有 fontTools 的 Python 运行 `python typeface.py`，再重新构建。提示音的生成方法见 [make-effects.py](tools/make-effects.py)。
+`build` 生成两份单文件预览，`art` 将同一套画面导出到插件项目，`proof` 把预览截图写入 `preview/test-results/`。修改了界面文字且需要补字时，可在 `preview/src` 用装有 fontTools 的 Python 运行 `python typeface.py`，再用 `python display_font.py` 更新标题和小字号字库。若仅修改了原生导览图文字，可直接运行后一个脚本。两份字库都已随源码提供。提示音的生成方法见 [make-effects.py](tools/make-effects.py)。
 
 ## 致谢与许可
 

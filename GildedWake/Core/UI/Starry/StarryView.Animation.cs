@@ -127,7 +127,7 @@ public partial class PluginUI
 
         public GuideBill TourBill;
 
-        public void BesideScene(NavItem key, Action body, float height = 0)
+        public void BesideScene(NavItem key, Action body, float height = 0, string? subtitle = null)
         {
             var available = ImGui.GetContentRegionAvail();
             var origin = Cursor;
@@ -135,7 +135,7 @@ public partial class PluginUI
             bool compact = available.X < Em * 52 || available.Y < Em * 13 && height == 0;
             float width = compact ? available.X : MathF.Round(Math.Min((key == NavItem.GateRunner ? 232 : 330) * u, available.X * .29f));
             float room = height > 0 ? height * u : Math.Max(available.Y - 6 * u, 200 * u);
-            Poster(key, width, compact, room);
+            Poster(key, width, compact, room, subtitle);
             if (compact)
             {
                 float used = Cursor.Y - origin.Y + 8 * u;
@@ -152,12 +152,12 @@ public partial class PluginUI
         }
 
         // Keep the main picture at 10:7. On short windows, the decorative layers go first.
-        private void Poster(NavItem key, float width, bool compact, float room)
+        private void Poster(NavItem key, float width, bool compact, float room, string? subtitleText)
         {
             var pos = Cursor;
             float e = Em;
             string label = StarNavigation.Find(key).Label;
-            string sub = key == NavItem.ChocoboRacing ? Race.Title : TagLine(key);
+            string sub = subtitleText ?? (key == NavItem.ChocoboRacing ? Race.Title : TagLine(key));
             if (compact)
             {
                 float h = Math.Min(6.25f * e, width * .52f);
@@ -187,16 +187,16 @@ public partial class PluginUI
             float inner = width - 2 * inset;
             bool ticket = key == NavItem.GateRunner && rest >= e * 6.35f;
             float ticketHeight = ticket ? e * 3.85f : 0;
-            float textHeight = MathF.Min(rest - ticketHeight, e * 5f);
+            float textHeight = MathF.Min(rest - ticketHeight, e * 5.5f);
             float textScale = MathF.Min(1.25f, (inner - 16 * Unit) / Measure(label));
             bool twoLines = sub.Length != 0 && textHeight >= 3.4f * e;
-            float free = (inner - Measure(label) * textScale) * .5f;
-            float mid = (textHeight - (twoLines ? 1.5f * e : 0)) / 2 + 3 * Unit;
+            float free = (inner - FaceWidth(label, textScale)) * .5f;
+            float mid = (textHeight - (twoLines ? 1.5f * e : 0)) / 2 + 4 * Unit;
             Print(caption + new Vector2(free, mid - e * textScale / 2), label, finish.Sun, textScale);
             if (twoLines)
             {
                 var subLabel = Ellipsis(sub, inner - 8 * Unit);
-                Print(caption + new Vector2((inner - Measure(subLabel)) / 2, mid + 17 * Unit), subLabel, finish.Sub, 1, false);
+                Print(caption + new Vector2((inner - FaceWidth(subLabel, 15f / 16)) / 2, mid + 17 * Unit), subLabel, finish.Sub, 15f / 16, false);
             }
             if (free > e * 1.6f)
                 for (int side = -1; side <= 1; side += 2)
@@ -208,7 +208,7 @@ public partial class PluginUI
                     Solid(a - new Vector2(3, 1) * Unit, new Vector2(6, 2) * Unit, finish.Sun);
                 }
             if (ticket) DrawTourBill(caption + new Vector2(0, textHeight), inner, ticketHeight);
-            float space = rest - textHeight - ticketHeight;
+            float space = rest - textHeight - ticketHeight + 5 * Unit;
             if (space > 2.3f * e)
             {
                 // Only the night skyline can be clipped, never the primary scene or caption.

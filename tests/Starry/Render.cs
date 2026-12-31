@@ -16,26 +16,52 @@ internal static unsafe class Render
     private static readonly Dictionary<ulong, Pixels> Textures = [];
     private static readonly Dictionary<string, ulong> Art = [];
     public static int Drawn => Art.Count;
-    private static ImFontPtr heading;
+    private static readonly Dictionary<(float Scale, int Logical), ImFontPtr> Faces = [];
     private sealed class RestoreFont : IDisposable
     {
         public void Dispose() => ImGui.PopFont();
     }
-    public static IDisposable UseHeading()
+    public static float Density { get; set; } = 1;
+    public static IDisposable? UseSize(int logical)
     {
-        ImGui.PushFont(heading);
+        if (!Faces.TryGetValue((Density, logical), out var face)) return null;
+        ImGui.PushFont(face);
         return new RestoreFont();
     }
+
     public static void Init(ImGuiIOPtr io)
     {
-        fixed(ushort* titles=PluginUI.HeadingRanges)
         fixed(ushort* ranges=PluginUI.GuideFontRanges)
         {
-            var font=io.Fonts.AddFontFromFileTTF(System.IO.Path.Combine(AppContext.BaseDirectory,"Guide.ttf"),16f,default,ranges);
-            heading=io.Fonts.AddFontFromFileTTF(System.IO.Path.Combine(AppContext.BaseDirectory,"Guide.ttf"),24f,default,titles);
+            ImFontPtr LoadFace(string file, int size, float scale, ushort* coverage)
+            {
+                var config = ImGui.ImFontConfig();
+                try
+                {
+                    config.PixelSnapH = size == 16;
+                    config.RasterizerMultiply = PluginUI.GuideMetrics.InkWeight(size);
+                    config.OversampleH = config.OversampleV = 1;
+                    return io.Fonts.AddFontFromFileTTF(file, PluginUI.GuideMetrics.Pixels(size,scale),config,coverage);
+                }
+                finally { config.Destroy(); }
+            }
+            // Reproduce both the base CSS grid and the device-sized glyphs of a 175% desktop.
+            // Scaling a screenshot or io.FontGlobalScale alone would magnify the 16px raster.
+            foreach (float scale in new[] { 1f, 1.75f })
+            {
+                var fontPath=System.IO.Path.Combine(AppContext.BaseDirectory,"Guide.ttf");
+                var displayPath=System.IO.Path.Combine(AppContext.BaseDirectory,"GuideDisplay.ttf");
+                Faces[(scale,16)]=LoadFace(fontPath,16,scale,ranges);
+                foreach (int logical in PluginUI.GuideMetrics.DisplaySizes)
+                    Faces[(scale,logical)]=LoadFace(displayPath,logical,scale,ranges);
+            }
             if (!io.Fonts.Build()) throw new Exception("Font could not be built");
-            foreach(char symbol in "★☆→·%赛程体力最高速度加速持久适应经验级")
-                if(font.FindGlyphNoFallback(symbol)==null) throw new Exception("Missing meter glyph "+symbol);
+            foreach (var ((scale,size),font) in Faces)
+            {
+                if (font.FontSize!=PluginUI.GuideMetrics.Pixels(size,scale)) throw new Exception($"Bad raster {size} at {scale}");
+                foreach(char symbol in "★☆→·%赛程体力最高速度加速持久适应经验级金碟夜航全部功能陆行鸟培养")
+                    if(font.FindGlyphNoFallback(symbol)==null) throw new Exception("Missing meter glyph "+symbol+" at "+size);
+            }
         }
         // Full Chinese glyph coverage can spill onto additional atlas pages.
         for (int page = 0; page < io.Fonts.Textures.Size; page++)

@@ -163,6 +163,11 @@ public unsafe partial class PluginUI
         if (view.ShowRaceSettings)
             view.Section("Driving", 268, () => DrawRaceSettings(bird));
 
+        DrawStarryPassport(view, bird);
+    }
+
+    private static void DrawStarryPassport(StarryView view, GoalPlanner.Adult? bird)
+    {
         var manager = RaceChocoboManager.Instance();
         if (bird == null || manager == null)
         {

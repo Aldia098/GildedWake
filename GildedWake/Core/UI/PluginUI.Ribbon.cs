@@ -28,7 +28,7 @@ public partial class PluginUI
     private void CaptureRibbonAnchor()
     {
         var size = ImGui.GetWindowSize();
-        if (!_miniWidthChosen) _miniWidth = Math.Clamp(size.X / ImGuiHelpers.GlobalScale, 280, 976);
+        if (!_miniWidthChosen) _miniWidth = Math.Clamp(size.X / GuideScale, 280, 976);
         _miniAnchor = ImGui.GetWindowPos() + new Vector2(size.X * .5f, 0);
     }
 
@@ -50,7 +50,7 @@ public partial class PluginUI
             return;
         }
         var viewport = ImGui.GetMainViewport();
-        float scale = ImGuiHelpers.GlobalScale;
+        float scale = GuideScale;
         var size = StarryView.RibbonSize(_miniWidth, viewport.WorkSize.X / scale);
         if (!_miniActive)
         {
@@ -69,13 +69,13 @@ public partial class PluginUI
             ImGui.SetNextWindowPos(Vector2.Clamp(pos, viewport.WorkPos,
                 viewport.WorkPos + Vector2.Max(Vector2.Zero, viewport.WorkSize - size * scale)), ImGuiCond.Always);
         }
-        Size = size;
+        Size = size * (scale / ImGuiHelpers.GlobalScale);
     }
 
     private void AdjustRibbonWidth(float delta)
     {
         if (delta == 0) return;
-        _miniWidth = Math.Clamp((ImGui.GetWindowSize().X + delta) / ImGuiHelpers.GlobalScale, 280, 976);
+        _miniWidth = Math.Clamp((ImGui.GetWindowSize().X + delta) / GuideScale, 280, 976);
         _miniWidthChosen = true;
     }
 

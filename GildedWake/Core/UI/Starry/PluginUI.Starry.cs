@@ -25,29 +25,47 @@ public unsafe partial class PluginUI
     private RaceReading? _guideReading;
     private bool _useStarry;
     private bool _scrollTop;
-    private IFontHandle? _guideFont, _headingFont;
+    private IFontHandle? _guideFont;
+    private readonly Dictionary<int, IFontHandle> _displayFonts = [];
+    private int _fontChoice = -1;
+    private static float GuideScale => GuideMetrics.Scale(Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale, C.GuideScale);
 
-    // The typeface and animation sheets are assembly resources. No other plugin or font installation is needed.
-    private static IFontHandle LoadGuideFont(bool headings = false) =>
+    // Capture the choice, never mutable game state, on the atlas builder thread. The compact
+    // display subset prevents duplicating the full Chinese character set at every text size.
+    private static IFontHandle LoadGuideFont(int logical, int choice) =>
         Svc.PluginInterface.UiBuilder.FontAtlas.NewDelegateFontHandle(atlas => atlas.OnPreBuild(toolkit =>
         {
-            using var stream = typeof(PluginUI).Assembly.GetManifestResourceStream("Starry.Guide.ttf")
-                ?? throw new InvalidOperationException("Missing embedded pixel typeface.");
+            string resource = logical == 16 ? "Starry.Guide.ttf" : "Starry.GuideDisplay.ttf";
+            using var stream = typeof(PluginUI).Assembly.GetManifestResourceStream(resource)
+                ?? throw new InvalidOperationException("Missing embedded typeface " + resource);
             var config = new SafeFontConfig
             {
-                SizePx = headings ? 24 : 16,
-                PixelSnapH = true, OversampleH = 1, OversampleV = 1,
-                GlyphRanges = headings ? HeadingRanges : [.. GuideFontRanges]
+                SizePx = GuideMetrics.Pixels(logical, GuideMetrics.Scale(toolkit.Scale, choice)),
+                PixelSnapH = logical == 16, OversampleH = 1, OversampleV = 1,
+                RasterizerMultiply = GuideMetrics.InkWeight(logical),
+                GlyphRanges = [.. GuideFontRanges]
             };
-            toolkit.AddFontFromStream(stream, config, true, headings ? "GuideTitles" : "GuideBody");
+            var face = toolkit.AddFontFromStream(stream, config, true, $"Guide{logical}");
+            toolkit.SetFontScaleMode(face, FontScaleMode.UndoGlobalScale);
         }));
+
+    private IFontHandle GuideBody()
+    {
+        int choice = C.GuideScale;
+        if (_guideFont != null && _fontChoice == choice) return _guideFont;
+        DisposeGuideFont();
+        _fontChoice = choice;
+        foreach (int logical in GuideMetrics.DisplaySizes)
+            _displayFonts.Add(logical, LoadGuideFont(logical, choice));
+        return _guideFont = LoadGuideFont(16, choice);
+    }
 
     internal void DisposeGuideFont()
     {
         _guideFont?.Dispose();
         _guideFont = null;
-        _headingFont?.Dispose();
-        _headingFont = null;
+        foreach (var font in _displayFonts.Values) font.Dispose();
+        _displayFonts.Clear();
     }
 
     private static bool StarryLanguage => Resources.Localization.Current.TwoLetterISOLanguageName == "zh"
@@ -66,7 +84,8 @@ public unsafe partial class PluginUI
         ResetStarryNavigation();
         _useStarry = selected;
         ShowCloseButton = !selected; // Pixel headers provide their own close button, including the ribbon.
-        Size = selected ? new Vector2(1186, 746) : new Vector2(620, 610);
+        Size = selected ? new Vector2(1186, 746) * (GuideScale / Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale)
+            : new Vector2(620, 610);
         Theme.SetPunishLook(selected ? SaucyLook.Starry : SaucyLook.Look);
     }
 
@@ -100,6 +119,13 @@ public unsafe partial class PluginUI
             if (ImGui.Checkbox("减少动态效果（保留实时赛程）", ref calm))
             {
                 C.GuideReduceMotion = calm;
+                C.Save();
+            }
+            int size = Math.Clamp(C.GuideScale, 0, GuideMetrics.Options.Length - 1);
+            ImGui.SetNextItemWidth(Math.Min(ImGui.GetContentRegionAvail().X * .65f, ImGui.GetFontSize() * 15));
+            if (ImGui.Combo("导览图大小", ref size, GuideMetrics.Options, GuideMetrics.Options.Length))
+            {
+                C.GuideScale = size;
                 C.Save();
             }
             int palette = Math.Clamp(C.GuidePalette, 0, 2);
@@ -202,12 +228,10 @@ public unsafe partial class PluginUI
 
     private void DrawStarry()
     {
-        _guideFont ??= LoadGuideFont();
-        _headingFont ??= LoadGuideFont(true);
-        using var font = _guideFont.Push();
+        using var font = GuideBody().Push();
         var view = _view ??= new StarryView(_stars, PaintStarry);
-        // Opening About in the classic layout can construct this view before the guide fonts exist.
-        view.UseHeading ??= () => _headingFont is { Available: true } ? _headingFont.Push() : null;
+        view.UseSize ??= logical => _displayFonts.TryGetValue(logical, out var face) && face.Available
+            ? face.Push() : null;
         view.Calm = C.GuideReduceMotion;
         var current = _guideReading = ChocoboRacingSession.ReadRace();
         var course = ChocoboRacingSession.IsEnabled ? ChocoboRacingSession.Track : RaceCfg.Roulette;
@@ -237,7 +261,8 @@ public unsafe partial class PluginUI
         if (AutoRetainerPause.WaitingForPlayer) ImGui.TextWrapped("请手动处理雇员窗口，退出传唤铃后继续。");
         var selected = _stars.Selected(_selectedNav);
         var space = view.PageSpace(selected);
-        using (var body = ImRaii.Child(_stars.Library ? "###StarLibrary" : $"###StarBody{selected}", space, false))
+        using (var body = ImRaii.Child(_stars.Library ? "###StarLibrary" : $"###StarBody{selected}", space, false,
+                   view.PageFlags(selected)))
         {
             if (body)
             {
@@ -362,7 +387,7 @@ public unsafe partial class PluginUI
                     _view.RaceScene();
                     if (_guideReading is { } race) _view.LiveMeters(race.Place, _view.Race.Percent, race.Stamina);
                 }
-                BesideScene(NavItem.ChocoboBreeding, DrawChocoboBreedingPanel);
+                DrawStarryStable();
                 return;
             }
             if (!ChocoboRacingSession.IsEnabled)

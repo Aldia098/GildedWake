@@ -150,7 +150,7 @@ public partial class PluginUI
             Advance(start, Em);
         }
 
-        public void Attribute(int i, string name, string stars, int current, int maximum)
+        public void Attribute(int i, string name, string stars, int current, int maximum, bool passport = false)
         {
             int kind = FirstStat + i;
             string value = $"{current} / {maximum}";
@@ -165,7 +165,7 @@ public partial class PluginUI
             float labelWidth = Math.Max(e * 4.25f, Measure(name));
             float starsWidth = Math.Max(4.1f * e, Measure(stars));
             float left = text + labelWidth + starsWidth + e;
-            float right = w - Math.Max(5.6f * e, valueW) - .58f * e;
+            float right = w - Math.Max(5.6f * e, valueW) - (passport ? .4f : .58f) * e;
             bool compact = right - left < 7.5f * e;
             float starsAt = text + labelWidth + e * .5f;
             bool noBadge = w < starsAt + starsWidth + valueW + e * .4f;
@@ -178,9 +178,17 @@ public partial class PluginUI
             float y = .08f * e;
             bool stacked = starsAt - text < 2.8f * e;
             if (stacked) starsAt = 0;
-            Label(pos + new Vector2(text, y), Ellipsis(name, stacked ? w - valueW - .5f * e : starsAt - text), Ink);
-            Label(pos + new Vector2(starsAt, y + (stacked ? e * 1.1f : 0)), stars, Gold);
-            Label(pos + new Vector2(w - valueW, y), value, Ink);
+            string stat = Ellipsis(name, stacked ? w - valueW - .5f * e : starsAt - text);
+            Print(pos + new Vector2(text, y), stat, Ink, passport ? 15f / 16 : 1, false);
+            Print(pos + new Vector2(starsAt, y + (stacked ? e * 1.1f : 0)), stars, Gold, passport ? 14f / 16 : 1, false);
+            if (passport)
+            {
+                string rest = $"/ {maximum}";
+                float rightText = w - FaceWidth(rest, 14f / 16);
+                Print(pos + new Vector2(rightText - Measure(current.ToString()) - .5f * e, y), current.ToString(), Ink);
+                Print(pos + new Vector2(rightText, y + Unit), rest, finish.Sub, 14f / 16, false);
+            }
+            else Label(pos + new Vector2(w - valueW, y), value, Ink);
             float line = compact ? (stacked ? 2.4f : 1.4f) * e : 0;
             Gauge(pos + new Vector2(compact ? 0 : left, line), new(compact ? w : right - left, e * 1.125f),
                 kind, pct, Clock - statTime[i]);

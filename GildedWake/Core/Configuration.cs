@@ -82,6 +82,7 @@ public class Configuration : IPluginConfiguration
     public bool MenuCollapsed { get; set; }
     public bool PanoramicGuide { get; set; }
     public int GuidePalette { get; set; }
+    public int GuideScale { get; set; }
     public bool GuideReduceMotion { get; set; }
     public bool StarryLayout { get; set; } = true;
     public List<string> StarryPinned { get; set; } = [];

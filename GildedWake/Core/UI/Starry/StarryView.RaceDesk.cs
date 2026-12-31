@@ -26,8 +26,8 @@ public partial class PluginUI
         private void Field(string id, string name, string value, Vector2 at, float w, bool menu, Action options)
         {
             float u = Unit;
-            float left = Measure(name) + 13 * u;
-            Print(at + new Vector2(0, 13 * u), name, finish.Sub);
+            float left = Measure(name) + 12 * u;
+            Print(at + new Vector2(0, 13 * u), name, finish.Sub, relief:false);
             var box = new Vector2(w - left, 42 * u);
             var p = at + new Vector2(left, 0);
             string popup = "###GuideEdit" + id;
@@ -39,11 +39,11 @@ public partial class PluginUI
             }
             else Tile(p, box, hover);
             var title = Ellipsis(value, box.X - 46 * u);
-            Print(p + new Vector2(13, 13) * u, title, hover ? finish.Aqua : Ink);
+            Print(p + new Vector2(13, 13) * u, title, hover ? finish.Aqua : Ink, relief: !menu);
             if (hover && title != value) ImGui.SetTooltip(value);
             for (int i = 0; i < 4; ++i)
             {
-                if (menu) Solid(p + new Vector2(box.X + (i-27)*u, (18+2*i)*u), new((8-2*i)*u,2*u), finish.Aqua);
+                if (menu) Solid(p + new Vector2(box.X + (i*1.5f-26)*u, (18+2*i)*u), new((13-3*i)*u,2*u), finish.Aqua);
                 else Solid(p + new Vector2(box.X + ((i < 2 ? i : 3-i)*2-24)*u, (16+3*i)*u), new(3*u), finish.Aqua);
             }
             ImGui.SetNextWindowSizeConstraints(new(MathF.Min(box.X, 440 * u), 0),
@@ -93,9 +93,9 @@ public partial class PluginUI
             bool stacked = w < 805 * u;
             float gap = 16 * u;
             float left = stacked ? w : MathF.Round(w * .4f);
-            float h = 291 * u;
+            float h = 298 * u;
             float right = stacked ? w : w - left - gap;
-            float statsHeight = (right < 330 * u ? 540 : right < 560 * u ? 422 : 291) * u;
+            float statsHeight = (right < 330 * u ? 540 : right < 560 * u ? 422 : 298) * u;
             PanelBody("Passport", origin, new(left, h), () => Identity(profile));
             var other = origin + (stacked ? new Vector2(0, h + gap) : new Vector2(left + gap, 0));
             PanelBody("RaceStats", other, new(right, statsHeight), () =>
@@ -104,16 +104,18 @@ public partial class PluginUI
                 float inner = Width;
                 int full = profile.Stats.Count(stat => stat.Stars == "★★★★");
                 var title = full == 5 ? "五项全 4 星" : $"满星属性 {full} / 5";
-                Caption(pos, title, inner);
-                bool wrap = Measure(profile.Skills) + Measure(title) + 48 * u > inner;
-                var skills = Ellipsis(profile.Skills, inner);
-                Print(pos + (wrap ? new Vector2(0, 30 * u) : new Vector2(inner - Measure(skills), 2 * u)), skills, finish.Sub, 1, false);
-                JoinBelow(pos, (wrap ? 68 : 48) * u);
+                Caption(pos + new Vector2(0, 7 * u), title, inner);
+                bool wrap = FaceWidth(profile.Skills, 14f / 16) + Measure(title) * 1.24f + 48 * u > inner;
+                var skills = Ellipsis(profile.Skills, inner * 16 / 14);
+                Print(pos + (wrap ? new Vector2(0, 33 * u) : new Vector2(inner - FaceWidth(skills, 14f / 16), 9 * u)),
+                    skills, finish.Sub, 14f / 16, false);
+                JoinBelow(pos, (wrap ? 65 : 59) * u);
                 for (int i = 0; i < profile.Stats.Length; i++)
                 {
                     var stat = profile.Stats[i];
-                    Attribute(i, stat.Name, stat.Stars, stat.Value, stat.Max);
-                    if (i < profile.Stats.Length - 1) ImGui.Dummy(new(0, 1 * u));
+                    if (inner >= 515 * u && !wrap)
+                        ImGui.SetCursorScreenPos(pos + new Vector2(0, (59 + i * 41.6f) * u));
+                    Attribute(i, stat.Name, stat.Stars, stat.Value, stat.Max, passport:true);
                 }
             });
             JoinBelow(origin, (stacked ? h + gap + statsHeight : MathF.Max(h, statsHeight)) + gap);
@@ -124,7 +126,7 @@ public partial class PluginUI
             float u = Unit, w = Width;
             var pos = Cursor;
             var bird = profile.Bird;
-            var size = new Vector2(w, 112 * u);
+            var size = new Vector2(w, 113 * u);
             Solid(pos, size, finish.Base);
             DotPaper(pos, size);
             Border(pos, size, 2 * u, finish.Rail);
@@ -160,15 +162,15 @@ public partial class PluginUI
             Print(nameAt + new Vector2(w - Measure(bird.Division), 0), bird.Division, finish.Aqua);
             var xpAt = pos + new Vector2(0, 168 * u);
             BadgeIcon(xpAt, 18 * u, ExperienceMeter, bird.Done * 100);
-            string xpTitle = profile.Rank >= 50 ? "等级经验" : $"等级经验   Lv.{profile.Rank} → Lv.{profile.Rank+1}";
+            string xpTitle = profile.Rank >= 50 ? "等级经验   Lv.50" : $"等级经验   Lv.{profile.Rank} → Lv.{profile.Rank+1}";
             if (Measure(xpTitle) > w - Measure(bird.Experience) - 34 * u) xpTitle = "等级经验";
-            Print(xpAt + new Vector2(24 * u, 0), xpTitle, Ink);
-            Print(xpAt + new Vector2(w - Measure(bird.Experience), 0), bird.Experience, finish.Sun);
-            Gauge(pos + new Vector2(0, 191 * u), new(w, 18 * u), ExperienceMeter, bird.Done * 100);
+            Print(xpAt + new Vector2(24 * u, 0), xpTitle, Ink, 15f / 16);
+            Print(xpAt + new Vector2(w - FaceWidth(bird.Experience, 15f / 16), 0), bird.Experience, finish.Sun, 15f / 16);
+            Gauge(pos + new Vector2(0, 191 * u), new(w, 20 * u), ExperienceMeter, bird.Done * 100);
             var foot = pos + new Vector2(0, 218 * u);
             string note = $"评分 {profile.Rating}   {bird.Training}";
             if (w < Measure(note) + 100 * u) note = bird.Training;
-            Print(foot + new Vector2(0, 7 * u), note, finish.Sub, 1, false);
+            Print(foot + new Vector2(0, 7 * u), note, finish.Sub, 14f / 16, false);
             if (TextLink("BirdDetails", "详细属性 ›", foot + new Vector2(w - 96 * u, 0), new(96 * u, 30 * u)))
                 ImGui.OpenPopup("###BirdDetails");
             if (ImGui.BeginPopup("###BirdDetails"))

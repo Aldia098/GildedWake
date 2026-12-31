@@ -11,14 +11,18 @@ public partial class PluginUI
     {
         // The original settings still run inside these children, including their
         // help, validation, debug and unavailable states. Keep styles local to them.
-        private void PanelBody(string id, Vector2 at, Vector2 size, Action body, float padding = 20)
+        private void PanelBody(string id, Vector2 at, Vector2 size, Action body, float padding = 21)
         {
             float u = Unit;
-            float pad = MathF.Round(MathF.Min(padding, size.X < 390 * u ? 11 : 21) * u);
+            float inset = MathF.Min(padding, size.X < 390 * u ? 11 : 21) * u;
+            float pad = MathF.Round(inset);
+            // ImGui rounds each child edge independently. At 175%, two 36.75px
+            // insets could leave half a pixel too little and trigger a second scrollbar.
+            var content = new Vector2(size.X - 2 * pad, MathF.Ceiling(size.Y - 2 * inset) + 1);
             PanelFrame(at, size);
             ImGui.SetCursorScreenPos(at + new Vector2(pad));
             using var paper = ImRaii.PushColor(ImGuiCol.ChildBg, Vector4.Zero);
-            using var card = ImRaii.Child("###GuideOptions" + id, Vector2.Max(new(1), size - new Vector2(2 * pad)), false);
+            using var card = ImRaii.Child("###GuideOptions" + id, Vector2.Max(new(1), content), false);
             if (!card) return;
             using var colors = ImRaii.PushColor(ImGuiCol.Text, Shade(Ink))
                 .Push(ImGuiCol.TextDisabled, Shade(finish.Sub))

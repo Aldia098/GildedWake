@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>0.1.0.3</Version>
+    <Version>0.1.0.4</Version>
     <ECommonsVersion>3.2.1.31</ECommonsVersion>
   </PropertyGroup>
 </Project>

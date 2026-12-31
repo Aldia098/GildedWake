@@ -166,6 +166,15 @@ public unsafe partial class PluginUI : ThemedWindow
     {
         PrepareStarryLayout();
         PrepareRibbonWindow();
+        if (!_miniActive)
+        {
+            // Manual guide scaling must not make the host's smallest window unusable.
+            float ratio = _useStarry ? Math.Max(1f, GuideScale / ImGuiHelpers.GlobalScale) : 1;
+            SizeConstraints = new WindowSizeConstraints
+            {
+                MinimumSize = new Vector2(280, 240) * ratio, MaximumSize = new(float.MaxValue, float.MaxValue)
+            };
+        }
         base.PreDraw();
 
         var info = _banner = BuildBannerInfo();
@@ -185,7 +194,7 @@ public unsafe partial class PluginUI : ThemedWindow
         _quietCorner = _useStarry && !_miniActive;
         if (_quietCorner)
         {
-            PushQuietCorner(Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale);
+            PushQuietCorner(GuideScale);
             _view?.MoveWindow(IsPinned);
         }
     }

@@ -84,15 +84,57 @@ public partial class PluginUI
             ImGui.SetCursorScreenPos(at + new Vector2(0, height));
         }
 
-        public Func<IDisposable?>? UseHeading;
-        private void Print(Vector2 at, string text, uint color, float scale = 1, bool relief = true)
+        public Func<int, IDisposable?>? UseSize;
+
+        // Draw at the requested size, with a full-font fallback for live game strings
+        // (for example a player name containing a glyph outside the display subset).
+        private unsafe IDisposable? DisplayFace(string text, float scale)
+        {
+            if (scale == 1 || UseSize == null) return null;
+            int logical = (int)MathF.Round(16 * scale);
+            if (MathF.Abs(logical - 16 * scale) > .02f) return null;
+            var pushed = UseSize(logical);
+            if (pushed == null) return null;
+            var font = ImGui.GetFont();
+            foreach (char c in text)
+                if (font.FindGlyphNoFallback(c) == null)
+                {
+                    pushed.Dispose();
+                    return null;
+                }
+            return pushed;
+        }
+
+        // A native 14px face is 25px at 175%, not 24.5px. Use the actual
+        // advances for right-aligned/centred runs, including fallback characters.
+        private float FaceWidth(string text, float scale)
+        {
+            using var font = DisplayFace(text, scale);
+            return Measure(text) * (font == null ? scale : 1);
+        }
+
+        private void Print(Vector2 at, string text, uint color, float scale = 1, bool relief = true,
+            float tracking = 0, bool raised = false)
         {
             if (text.Length == 0) return;
-            float shadow = 2 * Unit;
-            using var heading = scale == 1.5f ? UseHeading?.Invoke() : null;
-            if (heading != null) scale = 1;
-            if (relief) Label(at + new Vector2(0, shadow), text, finish.Dark, scale);
-            Label(at, text, color, scale);
+            float u = Unit;
+            var shadow = new Vector2(raised ? 2 * u : 0, 2 * u);
+            using var face = DisplayFace(text, scale);
+            if (face != null) scale = 1;
+            if (tracking == 0)
+            {
+                if (relief) Label(at + shadow, text, finish.Dark, scale);
+                Label(at, text, color, scale);
+                return;
+            }
+            // Only the short display titles have CSS letter spacing.
+            foreach (char c in text)
+            {
+                string glyph = c.ToString();
+                if (relief) Label(at + shadow, glyph, finish.Dark, scale);
+                Label(at, glyph, color, scale);
+                at.X += (Measure(glyph) + tracking * Em) * scale;
+            }
         }
 
         private void Gem(Vector2 at)
@@ -194,11 +236,11 @@ public partial class PluginUI
             var homeSize = new Vector2(brand, logo);
             if (Hit("Home", Point(margin, logo), homeSize, out bool homeOver)) nav.Requested = NavItem.Home;
             Art("seal", Point(margin, logo), new(logo));
-            if (!small) Print(Point(margin + 49 * u, 24 * u), "金碟夜航", homeOver ? finish.Aqua : Ink, 1.5f);
+            if (!small) Print(Point(margin + 49.5f * u, 22 * u), "金碟夜航", homeOver ? finish.Aqua : Ink, 1.5f, tracking: .04f, raised: true);
             if (homeOver && !home) ImGui.SetTooltip("返回导览图");
             float left = margin + brand;
             string balance = $"{mgp:N0}";
-            float digits = Measure(balance) * 1.25f;
+            float digits = FaceWidth(balance, 1.25f);
             float label = w >= u * 830 ? 48 * u : 0;
             float divider = right - gap;
             float coin = divider - digits - label - (small ? 36 : 51) * u;
@@ -213,13 +255,13 @@ public partial class PluginUI
                 right = coin;
             }
             else if (homeOver && small) ImGui.SetTooltip($"{balance} 金碟币");
-            var tag = new Vector2(Measure(BuildLabel) * .75f + 12 * u, 24 * u);
+            var tag = new Vector2(FaceWidth(BuildLabel, .75f) + 12 * u, 24 * u);
             if (!small && right - left >= tag.X + 65 * u)
             {
                 var loc = Point(left + 16 * u, tag.Y);
                 Solid(loc, tag, finish.Base);
                 Border(loc, tag, u, finish.Aqua);
-                Label(loc + new Vector2(6, 6) * u, BuildLabel, finish.Aqua, .75f);
+                Print(loc + new Vector2(6, 6) * u, BuildLabel, finish.Aqua, .75f, false);
             }
             Handle(at + new Vector2(left, 0), new(right - left, h - 4 * u));
             if (active)

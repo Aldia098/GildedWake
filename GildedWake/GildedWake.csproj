@@ -45,6 +45,7 @@
         <EmbeddedResource Include="..\preview\src\guide-portrait.png" LogicalName="Starry.portrait.png" />
         <EmbeddedResource Include="Art\Pixel\*.png" LogicalName="Starry.%(Filename)%(Extension)" />
         <EmbeddedResource Include="Art\Pixel\Guide.ttf" LogicalName="Starry.Guide.ttf" />
+        <EmbeddedResource Include="Art\Pixel\GuideDisplay.ttf" LogicalName="Starry.GuideDisplay.ttf" />
         <EmbeddedResource Include="Art\Pixel\LICENSE-FusionPixel.txt" LogicalName="Starry.LICENSE-FusionPixel.txt" />
     </ItemGroup>
 

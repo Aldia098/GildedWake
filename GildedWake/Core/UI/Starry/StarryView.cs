@@ -11,12 +11,6 @@ public partial class PluginUI
     internal static ReadOnlySpan<ushort> GuideFontRanges =>
         [0x20,0x024f, 0x2000,0x27ff, 0x3000,0x30ff, 0x4e00,0x9fff, 0xff01,0xffee, 0];
 
-    // Only the handful of display glyphs should be rasterized twice. Keep the atlas
-    // small even when Dalamud scales both fonts for a high-DPI monitor.
-    internal static ushort[] HeadingRanges => ("金碟夜航全部功能大厅与设置0123456789 …" +
-        string.Concat(Areas.Select(a => a.Name)) + string.Concat(StarIndex.Select(s => s.Label)))
-        .Distinct().Order().SelectMany(c => new ushort[] { c, c }).Append((ushort)0).ToArray();
-
     // All positions are in text-relative units. Art is decorative, and every hit area has a label.
     private sealed partial class StarryView(StarNavigation nav, Action<string, Vector2, Vector2, uint, Vector2, Vector2> paint)
     {

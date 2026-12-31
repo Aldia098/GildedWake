@@ -20,6 +20,7 @@
     <Compile Include="../../GildedWake/Core/UI/SaucyWidgets.cs" />
     <Compile Include="../../GildedWake/Core/UI/Starry/*.cs" Exclude="../../GildedWake/Core/UI/Starry/PluginUI.Starry.cs"/>
     <None Include="../../GildedWake/Art/Pixel/Guide.ttf" Link="Guide.ttf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../GildedWake/Art/Pixel/GuideDisplay.ttf" Link="GuideDisplay.ttf" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../preview/src/guide-portrait.png" LogicalName="Starry.portrait.png" />
     <EmbeddedResource Include="../../GildedWake/Art/Pixel/*.png" LogicalName="Starry.%(Filename)%(Extension)"/>
   </ItemGroup>

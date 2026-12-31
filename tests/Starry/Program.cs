@@ -56,7 +56,7 @@ public unsafe partial class PluginUI
                 if(nav.Minimized) stripInk.Add((art,min,max,uvMin,uvMax));
                 Render.Image(art,min,max,color,uvMin,uvMax);
             });
-            view.UseHeading=Render.UseHeading;
+            view.UseSize=Render.UseSize;
             float stamina=38;
             int[] demoValues=[320,150,310,320,190];
             string[] demoLabels=["最高速度","加速力","体力","持久力","适应力"];
@@ -78,6 +78,18 @@ public unsafe partial class PluginUI
             var passport = new RacePassport(new GuideBird("橡果棕","G9   Lv.26","180羽力级","429 / 2,700","可训练 0 次",429f/2700,0x925A1C),
                 9,26,180,"超级冲刺  ·  陆行鸟康复",
                 [..demoLabels.Select((name,i)=>new BirdAttribute(name,"★★★★",demoValues[i],500))]);
+            StablePlan? stable=null;
+            var pairPreview = new PairInfo(new("父鸟  G9 · 背包 1-01","橡果棕",0x925A1C,()=>"父鸟证书"),
+                new("母鸟  G9 · 背包 1-02","苍白灰",0xADAAA4,()=>"母鸟证书"),"56.25%","50%","50%","登记与羽色概率");
+            int costRows=0;
+            StableAction stableAction=StableAction.None;
+            int stableModes=0,stableColours=0,stableTraining=0,stableLimits=0,stableForms=0;
+            var mature=passport with {
+                Bird=new("橡果棕","G9   Lv.50","300羽力级","已满级","可训练 0 次",1,0x925A1C),
+                Rank=50,Rating=300,Skills="超级冲刺  ·  体力消耗降低III",
+                Stats=[..passport.Stats.Select((row,i)=>row with {Value=(new[]{500,340,500,450,390})[i]})]
+            };
+            float pageScroll=0;
             float uiScale=1;
             Vector2 windowAt=Vector2.Zero;
             string? folder=args.Length!=0?args[0]:null;
@@ -102,12 +114,16 @@ public unsafe partial class PluginUI
                 if (quietCorner) PushQuietCorner(uiScale);
                 ImGui.Begin(nav.Minimized?"金碟夜航###StarRibbon":"金碟夜航  ·  GildedWake  ·  离线测试###Star",ImGuiWindowFlags.NoSavedSettings|GuideWindowFlags|
                     (nav.Minimized?ImGuiWindowFlags.NoTitleBar|ImGuiWindowFlags.NoScrollbar|ImGuiWindowFlags.NoResize:0));
+                using (Render.UseSize(16))
+                {
                 if(nav.Minimized)adjusted=view.Ribbon(strip);
                 else
                 {
 
                 view.Header(maxRank?557677:330786,1260,current==NavItem.Home&&!nav.Library,active,palette);
-                ImGui.BeginChild(nav.Library?"###Library":"###Body"+current,view.PageSpace(current),false);
+                ImGui.BeginChild(nav.Library?"###Library":"###Body"+current,view.PageSpace(current),false,
+                    view.PageFlags(current));
+                pageScroll=ImGui.GetScrollY();
                 if(nav.Library)view.Directory(debug,Enabled,pins);
                 else if(current==NavItem.Home)
                 {
@@ -137,6 +153,23 @@ public unsafe partial class PluginUI
                             view.Experience("Lv.26 → Lv.27    经验 429 / 2,700",429f/2700);
                             for(int index=0;index<5;index++) view.Attribute(index,demoLabels[index],width<430 && index==1?"★★★☆":width<430 && index==4?"★★☆☆":"★★★★",demoValues[index],500);
                             if(width>=355)Check(ImGui.GetContentRegionAvail().Y>=0,"cropped stat rows at "+width);
+                        }
+                    }
+                    else if(current==NavItem.ChocoboBreeding && stable!=null)
+                    {
+                        var action=view.StableDesk(stable,
+                            ()=>{ stableModes++;foreach (var m in Enum.GetValues<RaisingMode>())ImGui.Selectable(ModeLabel(m));},
+                            ()=>{ stableColours++;ImGui.Selectable("不限羽色");ImGui.Selectable("苍白灰");},
+                            ()=>{ stableTraining++;ImGui.TextUnformatted("最高速度 · 体力 · 持久力");},
+                            ()=>{ stableLimits++;ImGui.TextUnformatted("配种次数    4");});
+                        if(action!=StableAction.None)stableAction=action;
+                        void Forms(){ stableForms++; ImGui.TextUnformatted("背包证书"); }
+                        if(!stable.Keep && stable.Mode==RaisingMode.Breed)
+                            view.PairForecast(pairPreview,8,Forms,()=>{costRows++;ImGui.TextUnformatted("预计配种费    6,525 金币");});
+                        else
+                        {
+                            view.Passport(maxRank?mature:passport);
+                            view.Certificates(8,Forms);
                         }
                     }
                     else if(current==NavItem.ChocoboRacing && raceDesk)
@@ -217,6 +250,7 @@ public unsafe partial class PluginUI
                     }
                 }
                 ImGui.EndChild();
+                }
                 }
                 measured=ImGui.GetWindowSize();
                 windowAt=ImGui.GetWindowPos();
@@ -617,6 +651,111 @@ public unsafe partial class PluginUI
                 if(selection==20) Save("native-home-forest");
             }
             view.Race=default;
+            Check(GuideMetrics.Scale(2,0)==1.75f && GuideMetrics.Scale(2,1)==2 && GuideMetrics.Scale(1,0)==1,"local guide scaling");
+            Check(GuideMetrics.Scale(1.5f,0)==1.5f && GuideMetrics.Scale(2,2)==1 && GuideMetrics.Scale(1,6)==2,"size overrides");
+            width=2048;height=1309;Render.Density=uiScale=GuideMetrics.Scale(2,0);
+            maxRank=true;
+            Settle(); CheckChrome(); Save("native-hall-175");
+            nav.ShowLibrary();Settle();Save("native-menu-175");
+            Check(Math.Abs(clicks["EntryHome"].At.Y-clicks["EntryAbout"].At.Y)<1,"four columns at 2048");
+            Check(clicks["EntryBattlehallCup"].At.Y+clicks["EntryBattlehallCup"].Size.Y<height-30,"last entry clipped at 175%");
+            Click("FoldMenu");
+            current=NavItem.ChocoboBreeding;
+            var fullPlan=new StablePlan(RaisingMode.Breed,"不限羽色",null,false,true,false,true,"","",
+                "最多 4 胎  ·  只用背包证书","已练到 50 级，保留当前参赛鸟。",null,"开始练级",true,false);
+            stable=fullPlan;
+            io.AddMousePosEvent(-999,-999);Settle();
+            Save("native-stable-175");
+            Check(clicks.ContainsKey("StableRace")&&!clicks.ContainsKey("StartStable"),"finished racer must not queue");
+            Check(clicks["StableRace"].At.Y<height&&clicks["StableMode"].At.Y<clicks["GoalColour"].At.Y,"stable geometry");
+            // Bounding rectangles from #evening at 1170x748 CSS pixels and 175% desktop DPI.
+            void PreviewRect(string id,float x,float y,float w,float h)
+            {
+                var (pos,size)=clicks[id];
+                Check(Vector2.Distance(pos,new Vector2(x,y)*1.75f)<4 && Vector2.Distance(size,new Vector2(w,h)*1.75f)<4,
+                    $"evening mismatch {id} at {pos} size {size}");
+            }
+            PreviewRect("StableMode",462,200,663,42);
+            PreviewRect("GoalColour",386,284,364,41);
+            PreviewRect("StableRace",386,443,739,46);
+            Click("StableRace"); Check(stableAction==StableAction.Race,"finished link must navigate only");
+            width=1170;height=748;Render.Density=uiScale=1;io.AddMousePosEvent(-999,-999);Settle();Save("native-stable");
+            void StableClick(string id,StableAction expected)
+            {
+                stableAction=StableAction.None;Click(id);
+                Check(stableAction==expected && !nav.ToggleTour && !nav.Stop && !nav.PinsChanged,"stable action "+id);
+            }
+            StableClick("PerfectBird",StableAction.Perfect);StableClick("AutoTrain",StableAction.Train);
+            StableClick("StableMode",StableAction.None);Settle();Check(stableModes>0,"stable mode popup");
+            io.AddKeyEvent(ImGuiKey.Escape,true);Frame();io.AddKeyEvent(ImGuiKey.Escape,false);Settle();
+            StableClick("GoalColour",StableAction.None);Settle();Check(stableColours>0,"live feather popup");
+            io.AddKeyEvent(ImGuiKey.Escape,true);Frame();io.AddKeyEvent(ImGuiKey.Escape,false);Settle();
+            maxRank=false;
+            var trainPlan=fullPlan with {Mode=RaisingMode.OnlyRace, Finished=false, Train=true, Note="",
+                Training="最高速度 · 体力 · 持久力",Budget="预计还可训练 4 次  ·  饲料最多 5,380 金碟币  ·  每份上限 1,345 金碟币",Start="开始训练并练级"};
+            stable=trainPlan;io.AddMousePosEvent(-999,-999);Settle();Save("native-train");
+            StableClick("StartStable",StableAction.Start);
+            StableClick("TrainingPrefs",StableAction.None);Settle();Check(stableTraining>0,"training controls");
+            StableClick("TrainingPrefs",StableAction.None);
+            stable=trainPlan with {CanTrainOnce=true};
+            StableClick("TrainOnce",StableAction.TrainOnly);
+            stable=trainPlan with {Blocker="暂时不能训练。"};Settle();
+            Check(!clicks.ContainsKey("StartStable")&&!clicks.ContainsKey("TrainOnce"),"blocked start");
+            stable=fullPlan with {Finished=false,Note="",Keep=false,Feather="苍白灰",Colour=0xADAAA4};
+            io.AddMousePosEvent(-999,-999);Settle();Save("native-mate");
+            Check(costRows>0 && clicks["SeeForms"].At.Y<height-30,"forecast must include certificates and cost");
+            StableClick("SeeForms",StableAction.None);Settle();Check(stableForms>0,"forecast forms popup");
+            io.AddKeyEvent(ImGuiKey.Escape,true);Frame();io.AddKeyEvent(ImGuiKey.Escape,false);Settle();
+            stableForms=0;
+            StableClick("WaitAtGate",StableAction.Wait);
+            StableClick("CoverLimits",StableAction.None);Settle();Check(stableLimits>0,"purchase controls");
+            Check(!clicks.ContainsKey("StartStable")&&!clicks.ContainsKey("StableRace"),"pairing cannot start from goal");
+            StableClick("CoverLimits",StableAction.None);
+            stable=fullPlan;io.AddMousePosEvent(267,262);Settle();io.AddMouseWheelEvent(0,-8);Settle();
+            Check(pageScroll>0 && clicks["SeeForms"].At.Y<height,"passport and forms reachable");
+            StableClick("SeeForms",StableAction.None);Settle();Check(stableForms>0,"forms popup");
+            io.AddKeyEvent(ImGuiKey.Escape,true);Frame();io.AddKeyEvent(ImGuiKey.Escape,false);Settle();
+            foreach(int n in new[]{320,480,650,805,860,980,1170})
+            {
+                width=n;height=1400;
+                foreach(var example in new[]{fullPlan,trainPlan,trainPlan with {CanTrainOnce=true},
+                    fullPlan with {Keep=false,Finished=false,Note=""},trainPlan with {Mode=RaisingMode.Pedigree,Keep=false}})
+                {
+                    stable=example;Settle();
+                    Check(clicks["StableMode"].Size.X>70,"stable mode width "+n);
+                    if(example.Keep)Check(clicks.ContainsKey("StartStable")||clicks.ContainsKey("StableRace"),"no stable CTA "+n);
+                }
+            }
+            current=NavItem.Home;stable=null;maxRank=false;
+            width=925;height=495;nav.ShowLibrary();io.AddMousePosEvent(460,300);Settle();
+            var pinnedClose=clicks["FoldMenu"].At;
+            float firstRow=clicks["EntryHome"].At.Y;
+            io.AddMouseWheelEvent(0,-12);Settle(); Save("native-menu-scroll");
+            Check(pageScroll==0&&clicks["FoldMenu"].At==pinnedClose && clicks["EntryHome"].At.Y<firstRow-100,
+                "only the result list may scroll");
+            Check(clicks["EntryBattlehallCup"].At.Y+clicks["EntryBattlehallCup"].Size.Y<height-15,"library scroll reaches last row");
+            Click("EntryBattlehallCup");Check(nav.Requested==NavItem.BattlehallCup,"last row input");
+            Click("FoldMenu");Click("Menu");Settle();
+            Check(clicks["EntryHome"].At.Y==firstRow,"reopen starts at top");
+            io.AddInputCharacter('培');io.AddInputCharacter('养');Settle();
+            Check(nav.Query=="培养" && clicks.ContainsKey("EntryChocoboBreeding") && !clicks.ContainsKey("EntryHome"),
+                "search accepts Chinese input after scrolling and reopening");
+            Click("FoldMenu");
+            width=280;height=240;active=true;nav.ShowLibrary();Settle();
+            var smallClose=clicks["FoldMenu"].At;
+            float menuY=clicks["EntryHome"].At.Y;
+            Check(menuY>=smallClose.Y+34 && menuY+clicks["EntryHome"].Size.Y<=height-12,"minimum directory first row");
+            io.AddMousePosEvent(140,menuY+15);Settle();
+            for(int swipe=0;swipe<6;swipe++){io.AddMouseWheelEvent(0,-12);Settle();}
+            Save("native-menu-mini");
+            var lastMenuRow=clicks["EntryBattlehallCup"].At.Y;
+            Check(clicks["FoldMenu"].At==smallClose && lastMenuRow>=menuY-1 && lastMenuRow<height-56,
+                $"minimum active window scrolls to end, first {menuY} last {lastMenuRow}");
+            Click("EntryBattlehallCup");Check(nav.Requested==NavItem.BattlehallCup,"compact directory last row input");
+            Click("FoldMenu");Check(!nav.Library,"minimum window dismiss");
+            active=false;io.AddMousePosEvent(-999,-999);
+            Console.WriteLine("Evening scale, stable panels and fixed library header passed at 2048x1309 and compact widths.");
+            width=1186;height=746;Render.Density=uiScale=1;maxRank=false;
             nav.ShowLibrary();Settle(); Save("native-menu");
             Check(clicks["EntryBattlehallCup"].At.Y+clicks["EntryBattlehallCup"].Size.Y < height-5,"directory cropped");
             Click("FoldMenu");Check(!nav.Library && nav.Requested==null && !nav.ToggleTour && !nav.Stop,"close library");

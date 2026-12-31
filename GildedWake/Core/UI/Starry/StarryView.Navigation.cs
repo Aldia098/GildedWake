@@ -10,21 +10,30 @@ public partial class PluginUI
     {
         // Keep the dotted paper fixed behind the scrollable contents. All widths and
         // hit targets below are relative to the same child as the live controls.
+        public ImGuiWindowFlags PageFlags(NavItem key) => nav.Library
+            ? ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
+            : key == NavItem.ChocoboBreeding && Width >= 540 * Unit
+                ? ImGuiWindowFlags.AlwaysVerticalScrollbar : ImGuiWindowFlags.None;
+
         public Vector2 PageSpace(NavItem key)
         {
+            // Keep the plugin title bar usable, including minimize and emergency stop.
             if (nav.Library || key == NavItem.Home) return Vector2.Zero;
             var size = ImGui.GetContentRegionAvail();
             var at = Cursor;
             DotPaper(at, size);
             float margin = MathF.Round((size.X >= 540 * Unit ? 14 : 6) * Unit);
+            // Place the stable's scrollbar inside the right gutter. The two cards no
+            // longer jump sideways as training options open or data finishes loading.
+            float rail = PageFlags(key) == ImGuiWindowFlags.AlwaysVerticalScrollbar ? ImGui.GetStyle().ScrollbarSize : 0;
             ImGui.SetCursorScreenPos(at + new Vector2(margin, 0));
-            return new(Math.Max(1, size.X - margin * 2), 0);
+            return new(Math.Max(1, size.X - margin * 2 + rail), 0);
         }
 
         private void Caption(Vector2 at, string text, float width)
         {
             Gem(at + new Vector2(0, 2 * Unit));
-            Print(at + new Vector2(20 * Unit, 0), Ellipsis(text, (width - 20 * Unit) / 1.125f), Ink, 1.125f);
+            Print(at + new Vector2(21 * Unit, Unit), Ellipsis(text, (width - 21 * Unit) / 1.24f), Ink, 19f / 16, tracking: .04f);
         }
 
         public void Detail(NavItem key, Func<NavItem, bool> enabled, int palette)
@@ -49,9 +58,9 @@ public partial class PluginUI
             if (Hit("Back", back, new Vector2(75, 43) * u, out bool hover)) nav.Requested = NavItem.Home;
             Print(back + new Vector2(5, 13) * u, "‹ 导览图", hover ? finish.Sun : finish.Aqua);
             Solid(back + new Vector2(85, 12) * u, new(u, 20 * u), finish.Rail);
-            float scale = w < 295 * u ? 1.125f : 1.5f;
-            Print(back + new Vector2(101, (43 - 16 * scale) / 2) * u,
-                Ellipsis(label, (w - 103 * u) / scale), Ink, scale);
+            float scale = (w < 295 * u ? 19f : 22f) / 16;
+            Print(back + new Vector2(102, (44 - 16 * scale) / 2) * u,
+                Ellipsis(label, (w - 103 * u) / (scale * 1.03f)), Ink, scale, tracking: .03f);
 
             float offset = 63 * u;
             if (tabs > 0)

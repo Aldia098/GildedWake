@@ -20,6 +20,11 @@ public unsafe partial class PluginUI
         var label = Text(forecast.NextPair == null ? "StarPrediction" : "StarNext");
         ImGui.TextColored(HighlightBird, $"{label}    {StarPercent(forecast.Chance)}");
 
+        Widgets.HelpMarker(ForecastHelp(forecast, covers, goal));
+    }
+
+    private static string ForecastHelp(StarOdds.Forecast forecast, int covers, GoalPlanner.Goal goal)
+    {
         var detail = Text("StarHelp");
         if (forecast.NextPair is { } pair)
         {
@@ -33,7 +38,7 @@ public unsafe partial class PluginUI
             if (tries > 1)
                 detail += $"\n{Text("StarGroup")} ×{tries}   ·   {Text("StarAny")} {StarPercent(StarOdds.Cumulative(pair.Registered, tries))}";
         }
-        Widgets.HelpMarker(detail);
+        return detail;
     }
 
     private static void DrawRacerInfo(GoalPlanner.Adult? adult)

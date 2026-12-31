@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
+    <Import Project="Version.props" />
     <PropertyGroup>
         <Authors>Aldia098</Authors>
         <AssemblyName>GildedWake</AssemblyName>
@@ -7,7 +8,6 @@
         <PackageId>GildedWake</PackageId>
         <RepositoryUrl>https://github.com/Aldia098/GildedWake</RepositoryUrl>
         <PackageLicenseExpression>AGPL-3.0-or-later</PackageLicenseExpression>
-        <Version>0.1.0.1</Version>
     </PropertyGroup>
 
     <PropertyGroup>
@@ -42,6 +42,7 @@
         <EmbeddedResource Include="Games\Leap\Courses\*.nav;Games\Leap\Courses\fixes.json" LogicalName="Saucy.Leap.%(Filename)%(Extension)" />
         <EmbeddedResource Include="Games\Leap\NOTICE.md;Games\Leap\LICENSE-AGPL-3.0.txt" LogicalName="Saucy.Leap.%(Filename)%(Extension)" />
         <None Include="Games\Leap\NOTICE.md;Games\Leap\LICENSE-AGPL-3.0.txt" CopyToOutputDirectory="PreserveNewest" />
+        <EmbeddedResource Include="..\preview\src\guide-portrait.png" LogicalName="Starry.portrait.png" />
         <EmbeddedResource Include="Art\Pixel\*.png" LogicalName="Starry.%(Filename)%(Extension)" />
         <EmbeddedResource Include="Art\Pixel\Guide.ttf" LogicalName="Starry.Guide.ttf" />
         <EmbeddedResource Include="Art\Pixel\LICENSE-FusionPixel.txt" LogicalName="Starry.LICENSE-FusionPixel.txt" />

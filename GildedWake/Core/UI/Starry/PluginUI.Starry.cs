@@ -2,6 +2,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.ManagedFontAtlas;
 using Saucy.ChocoboRacing;
+using Saucy.Framework;
 using Dalamud.Interface.Utility.Raii;
 using Saucy.Resources.Triad;
 using Saucy.ChocoboBreeding;
@@ -24,27 +25,29 @@ public unsafe partial class PluginUI
     private RaceReading? _guideReading;
     private bool _useStarry;
     private bool _scrollTop;
-    private IFontHandle? _guideFont;
+    private IFontHandle? _guideFont, _headingFont;
 
     // The typeface and animation sheets are assembly resources. No other plugin or font installation is needed.
-    private static IFontHandle LoadGuideFont() =>
+    private static IFontHandle LoadGuideFont(bool headings = false) =>
         Svc.PluginInterface.UiBuilder.FontAtlas.NewDelegateFontHandle(atlas => atlas.OnPreBuild(toolkit =>
         {
             using var stream = typeof(PluginUI).Assembly.GetManifestResourceStream("Starry.Guide.ttf")
                 ?? throw new InvalidOperationException("Missing embedded pixel typeface.");
             var config = new SafeFontConfig
             {
-                SizePx = 16,
+                SizePx = headings ? 24 : 16,
                 PixelSnapH = true, OversampleH = 1, OversampleV = 1,
-                GlyphRanges = [.. GuideFontRanges]
+                GlyphRanges = headings ? HeadingRanges : [.. GuideFontRanges]
             };
-            toolkit.AddFontFromStream(stream, config, true, "Guide12");
+            toolkit.AddFontFromStream(stream, config, true, headings ? "GuideTitles" : "GuideBody");
         }));
 
     internal void DisposeGuideFont()
     {
         _guideFont?.Dispose();
         _guideFont = null;
+        _headingFont?.Dispose();
+        _headingFont = null;
     }
 
     private static bool StarryLanguage => Resources.Localization.Current.TwoLetterISOLanguageName == "zh"
@@ -58,8 +61,8 @@ public unsafe partial class PluginUI
         bool selected = UsingGuide;
         if (_useStarry == selected) return;
         EndRibbonWindow();
-        if (selected) Flags |= ImGuiWindowFlags.NoCollapse;
-        else if (_useStarry) Flags &= ~ImGuiWindowFlags.NoCollapse;
+        if (selected) Flags |= GuideWindowFlags;
+        else if (_useStarry) Flags &= ~GuideWindowFlags;
         ResetStarryNavigation();
         _useStarry = selected;
         ShowCloseButton = !selected; // Pixel headers provide their own close button, including the ribbon.
@@ -149,16 +152,22 @@ public unsafe partial class PluginUI
     {
         RaceChocobo.RequestIfMissing();
         if (!RaceChocobo.IsLoaded) return new("等待读取赛鸟资料", "", "", "", "", 0);
-        var bird = RaceChocobo.ReadAdult();
+        return DescribeBird(RaceChocobo.ReadAdult());
+    }
+
+    private static GuideBird DescribeBird(GoalPlanner.Adult? bird)
+    {
         var manager = RaceChocoboManager.Instance();
         if (manager == null || bird == null) return new("尚未登记赛鸟", "", "", "", "", 0);
         var exp = manager->ExperienceCurrent;
         var max = manager->ExperienceMax;
         bool finished = bird.Rank >= ChocoboBreedingPlan.MaxRank;
         var division = RaceClassName(manager->GetRating(), out _) ?? "级别待确认";
+        var stain = RaceChocobo.FeatherColours.FirstOrDefault(row => row.RowId == bird.Stock.Colour);
         return new(ColourLabel(bird.Stock.Colour), $"G{bird.Stock.Pedigree}   Lv.{bird.Rank}", division,
             finished ? "已满级" : max > 0 ? $"{exp:N0} / {max:N0}" : "读取中",
-            $"可训练 {RaceChocobo.Sessions} 次", finished ? 1f : max > 0 ? (float)exp / max : 0f);
+            $"可训练 {RaceChocobo.Sessions} 次", finished ? 1f : max > 0 ? (float)exp / max : 0f,
+            stain.RowId > 0 ? stain.Color & 0xffffffu : null);
     }
 
     private static GuideNote DescribeArea(string area)
@@ -187,17 +196,18 @@ public unsafe partial class PluginUI
     {
         if (item == NavItem.Debug && !C.ShowDebugUi) return;
         ResetStarryNavigation();
-        _selectedNav = StarNavigation.Parent(item);
-        int area = StarNavigation.AreaOf(item);
-        if (area >= 0) _stars.Area = area;
-        SaucyWidgets.TabToOpen = TabFor(item, RaceTab, BreedingTab, TriadPlayTab, DeckTab);
+        _selectedNav = _stars.Select(item);
+        if (!_useStarry) SaucyWidgets.TabToOpen = TabFor(item, RaceTab, BreedingTab, TriadPlayTab, DeckTab);
     }
 
     private void DrawStarry()
     {
         _guideFont ??= LoadGuideFont();
+        _headingFont ??= LoadGuideFont(true);
         using var font = _guideFont.Push();
         var view = _view ??= new StarryView(_stars, PaintStarry);
+        // Opening About in the classic layout can construct this view before the guide fonts exist.
+        view.UseHeading ??= () => _headingFont is { Available: true } ? _headingFont.Push() : null;
         view.Calm = C.GuideReduceMotion;
         var current = _guideReading = ChocoboRacingSession.ReadRace();
         var course = ChocoboRacingSession.IsEnabled ? ChocoboRacingSession.Track : RaceCfg.Roulette;
@@ -218,13 +228,16 @@ public unsafe partial class PluginUI
         bool wasMenu = _stars.Library;
         bool active = ParkQuest.IsRunning || RetainerBellTrip.IsActive || _banner.ModuleStatus != ModuleDisplayNames.Idle || BreedingTile.Switch!.IsOn()
             || Pages.Any(ActualRun);
-        view.Header(_banner.Mgp, _banner.SessionDelta, !_stars.Library && _selectedNav == NavItem.Home, active);
+        view.Header(_banner.Mgp, _banner.SessionDelta, !_stars.Library && _selectedNav == NavItem.Home, active, palette,
+            active ? FormatStatus(_banner) : null);
         if (_stars.CloseWindow) { IsOpen = false; return; }
         if (_stars.Minimized) CaptureRibbonAnchor();
         DrawMapProgress();
         if (ParkQuest.IsRunning) ImGui.TextWrapped($"任务引导　{ParkQuest.Status}");
         if (AutoRetainerPause.WaitingForPlayer) ImGui.TextWrapped("请手动处理雇员窗口，退出传唤铃后继续。");
-        using (var body = ImRaii.Child(_stars.Library ? "###StarLibrary" : $"###StarBody{_selectedNav}", Vector2.Zero, false))
+        var selected = _stars.Selected(_selectedNav);
+        var space = view.PageSpace(selected);
+        using (var body = ImRaii.Child(_stars.Library ? "###StarLibrary" : $"###StarBody{selected}", space, false))
         {
             if (body)
             {
@@ -239,22 +252,23 @@ public unsafe partial class PluginUI
                 }
                 else if (_selectedNav == NavItem.Home)
                 {
-                    var gate = CurrentGate();
-                    var name = gate.Name;
-                    int sep = name.IndexOf('•');
-                    if (sep > 0) name = name[..sep].TrimEnd();
-                    view.Guide(pins, StarEnabled, palette, C.PanoramicGuide, ReadGuideBird, DescribeArea);
-                    view.GuideFooter(gate.Heading, name, gate.Countdown, gate.Done, StarEnabled(NavItem.GateRunner));
-                    if (ImGui.CollapsingHeader("近期活动###StarPlan"))
+                    var now = GoldSaucerGateTimeline.Now;
+                    var next = GoldSaucerGateTimeline.Current(now);
+                    string phase = next.State switch
                     {
-                        DrawScheduleHeader();
-                        DrawSchedule();
-                    }
+                        TimelineState.Entry => "报名中",
+                        TimelineState.InProgress => "进行中",
+                        _ => "下一场"
+                    };
+                    long remaining = Math.Max(0, next.EndsAt - now);
+                    view.Guide(pins, StarEnabled, palette, C.PanoramicGuide, ReadGuideBird, DescribeArea);
+                    view.GuideFooter(phase, next.Gate.Name.Localized, $"{remaining / 60:00}:{remaining % 60:00}",
+                        StarEnabled(NavItem.GateRunner));
                 }
                 else
                 {
                     var page = Pages.First(p => p.Item == _selectedNav);
-                    view.Detail(_selectedNav, StarEnabled, palette);
+                    view.Detail(selected, StarEnabled, palette);
                     DrawGuidePage(page);
                 }
             }
@@ -280,7 +294,7 @@ public unsafe partial class PluginUI
             bool started = !listener && !ArrivalSession.Playing(key) && page.Switch?.IsOn() == true;
             if (!started)
             {
-                if (_view!.ArrivalSwitch(key, armed, armed && ArrivalSession.Playing(key)))
+                if (_view!.ArrivalSwitch(key, armed, armed && ArrivalSession.Playing(key), StarNavigation.Find(page.Item).Label))
                     ArrivalSession.Set(key, !armed);
                 if (listener || armed) return;
             }
@@ -288,12 +302,12 @@ public unsafe partial class PluginUI
         if (page.HeaderSwitch is not { } run) return;
         bool on = run.IsOn();
         string label = on ? "停止" : "主动开始";
-        if (SaucyWidgets.RunButton($"{label} · {StarNavigation.Find(page.Item).Label}###StarRun{page.Item}", on))
+        if (_view!.MainButton("Run" + page.Item, $"{label} · {StarNavigation.Find(page.Item).Label}", on))
         {
             if (!on) run.CommitDraft?.Invoke();
             run.Set(!on);
         }
-        if (run.Help != null) Widgets.HelpMarker(Loc.T(run.Help));
+        if (run.Help != null) SaucyTheme.TextDisabledWrapped(Loc.T(run.Help));
         if (on && RunProgress(page.Item) is { } progress)
         {
             ImGui.TextUnformatted(progress.Text);
@@ -341,26 +355,26 @@ public unsafe partial class PluginUI
     {
         if (page.Item == NavItem.ChocoboRacing)
         {
-            SaucyWidgets.Tabs("###Chocobo",
-                (RaceTab, () =>
+            if (_stars.Selected(page.Item) == NavItem.ChocoboBreeding)
+            {
+                if (_view!.Race.InRace)
                 {
-                    if (!ChocoboRacingSession.IsEnabled)
-                    {
-                        BesideScene(NavItem.ChocoboRacing, DrawChocoboRacingPanel);
-                        return;
-                    }
-                    _view!.RaceScene();
-                    DrawChocoboRacingPanel();
-                }),
-                (BreedingTab, () =>
-                {
-                    if (_view!.Race.InRace)
-                    {
-                        _view.RaceScene();
-                        if (_guideReading is { } race) _view.LiveMeters(race.Place, _view.Race.Percent, race.Stamina);
-                    }
-                    BesideScene(NavItem.ChocoboBreeding, DrawChocoboBreedingPanel);
-                }));
+                    _view.RaceScene();
+                    if (_guideReading is { } race) _view.LiveMeters(race.Place, _view.Race.Percent, race.Stamina);
+                }
+                BesideScene(NavItem.ChocoboBreeding, DrawChocoboBreedingPanel);
+                return;
+            }
+            if (!ChocoboRacingSession.IsEnabled)
+            {
+                if (BreedingRun.IsRunning || StableErrand.IsRunning || PermissionDiscard.IsRunning ||
+                    GoldSaucerGateRunner.Owns(ModuleNames.ChocoboRacing))
+                    BesideScene(NavItem.ChocoboRacing, DrawChocoboRacingPanel);
+                else DrawStarryRaceSetup();
+                return;
+            }
+            _view!.RaceScene();
+            DrawChocoboRacingPanel();
             return;
         }
         if (page.Item == NavItem.TripleTriad || page.Item == NavItem.Debug)
@@ -368,7 +382,18 @@ public unsafe partial class PluginUI
             DrawPanel();
             return;
         }
-        if (page.Item == NavItem.GateRunner) _view!.TourBill = PrintTourBill();
+        if (ArrivalKey(page.Item) is { } site && ArrivalRules.Machine(site)
+            && Enum.TryParse<BetweenGatesActivity>(page.Item.ToString(), out var activity)
+            && BetweenGatesList.GetMachine(activity) is { } machine)
+        {
+            DrawStarryArcade(page, site, activity, machine);
+            return;
+        }
+        if (page.Item == NavItem.GateRunner)
+        {
+            DrawStarryTour();
+            return;
+        }
         BesideScene(page.Item, () =>
         {
             if (page.Item == NavItem.Settings)
@@ -385,15 +410,20 @@ public unsafe partial class PluginUI
 
     private void DrawStarryTriad()
     {
-        SaucyWidgets.Tabs("###StarTriad",
-            (TriadPlayTab, () => BesideScene(NavItem.TripleTriad, () =>
+        var key = _stars.Selected(NavItem.TripleTriad);
+        BesideScene(key, () =>
+        {
+            switch (key)
             {
-                DrawStarControls(Pages.First(static p => p.Item == NavItem.TripleTriad));
-                TriadSettingsUi.DrawMatchesOnly();
-            })),
-            (DeckTab, () => BesideScene(NavItem.Deck, TriadSettingsUi.DrawDeck)),
-            (TourTab, () => BesideScene(NavItem.CardTour, TriadSettingsUi.DrawCardTourBody)),
-            (OpenTab, () => BesideScene(NavItem.OpenTournament, TriadSettingsUi.DrawTournamentBody)),
-            (CupTab, () => BesideScene(NavItem.BattlehallCup, TriadSettingsUi.DrawBattlehallCupBody)));
+                case NavItem.Deck: TriadSettingsUi.DrawDeck(); break;
+                case NavItem.CardTour: TriadSettingsUi.DrawCardTourBody(); break;
+                case NavItem.OpenTournament: TriadSettingsUi.DrawTournamentBody(); break;
+                case NavItem.BattlehallCup: TriadSettingsUi.DrawBattlehallCupBody(); break;
+                default:
+                    DrawStarControls(Pages.First(static p => p.Item == NavItem.TripleTriad));
+                    TriadSettingsUi.DrawMatchesOnly();
+                    break;
+            }
+        });
     }
 }

@@ -26,12 +26,16 @@ public unsafe partial class LimbManager
 
     public void DrawSettings()
     {
-        var save = false;
-
         GoldSaucerRunSettingsUi.Draw(
             GoldSaucerArcadeMachine.Limb,
             GamesStrings.RunsAutomaticallyWhenEnabledAtTheOutOnALimbMachine);
 
+        DrawAdjustments();
+    }
+
+    internal void DrawAdjustments()
+    {
+        var save = false;
         SaucyTheme.DrawSection(GamesStrings.Options, null, () =>
         {
             Widgets.CheckRow(GamesStrings.StopAtNextDoubleDown, ref Exit);

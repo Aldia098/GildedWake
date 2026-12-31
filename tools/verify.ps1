@@ -44,9 +44,19 @@ try {
         $metadata.DalamudApiLevel -ne 15 -or $assembly.GetName().Name -cne 'GildedWake') {
         throw 'Unexpected plugin identity or version.'
     }
+    # The visual test harness uses the same native view classes as the plugin.
+    $testAssembly = [System.Reflection.AssemblyName]::GetAssemblyName((Resolve-Path 'tests/Starry/bin/Release/net10.0-windows/Starry.dll').Path)
+    if ($testAssembly.Version -ne $assembly.GetName().Version) { throw 'Native UI tests are on a different build.' }
+    $font = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path 'preview/src/Guide.woff').Path))
+    foreach ($layout in '像素导览','全景横幅') {
+        $html = Get-Content "preview/金碟夜航-$layout.html" -Raw -Encoding UTF8
+        if (-not $html.Contains("version:'$($metadata.AssemblyVersion)'") -or -not $html.Contains("font/woff;base64,$font")) {
+            throw "Refresh the $layout preview with the matching version and pixel font."
+        }
+    }
     $resources = $assembly.GetManifestResourceNames()
     foreach ($expectation in @(
-        @('Starry.*.png',131), @('Saucy.Leap.*.nav',27), @('Saucy.Rescue.*.nav',4),
+        @('Starry.*.png',132), @('Saucy.Leap.*.nav',27), @('Saucy.Rescue.*.nav',4),
         @('Saucy.Resources.*.resources',7), @('Starry.Guide.ttf',1)
     )) {
         if (@($resources -like $expectation[0]).Count -ne $expectation[1]) {

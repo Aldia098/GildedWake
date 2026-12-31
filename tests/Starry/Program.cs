@@ -56,6 +56,7 @@ public unsafe partial class PluginUI
                 if(nav.Minimized) stripInk.Add((art,min,max,uvMin,uvMax));
                 Render.Image(art,min,max,color,uvMin,uvMax);
             });
+            view.UseHeading=Render.UseHeading;
             float stamina=38;
             int[] demoValues=[320,150,310,320,190];
             string[] demoLabels=["最高速度","加速力","体力","持久力","适应力"];
@@ -64,9 +65,23 @@ public unsafe partial class PluginUI
             int width=1000,height=1520,palette=0;
             NavItem current=NavItem.Home;
             bool debug=false, active=false, wide=false;
+            bool maxRank=false, pinned=false, dragging=false, raceDesk=false, blocked=false;
+            int starts=0, tracksOpened=0, goalsOpened=0;
+            bool tourDesk=false, tourWait=true, onTour=false;
+            int adding=0, editing=-1;
+            bool arcadeDesk=false, arcadeArmed=false,arcadeFixed=true,arcadePlan=false,arcadeOn=false;
+            int arcadeCount=3;
+            GameButton gameButton=GameButton.None;
+            var choices=new HashSet<NavItem>{NavItem.AirForceOne,NavItem.SliceIsRight,NavItem.AnyWayTheWindBlows};
+            FillerRow[] samples=[new(NavItem.OutOnALimb,"孤树无援","不限次数"),new(NavItem.TripleTriad,"九宫幻卡","金碟游乐场  ·  不限次数")];
+            (int Index,FillerAction Action) fillerCommand=default;
+            var passport = new RacePassport(new GuideBird("橡果棕","G9   Lv.26","180羽力级","429 / 2,700","可训练 0 次",429f/2700,0x925A1C),
+                9,26,180,"超级冲刺  ·  陆行鸟康复",
+                [..demoLabels.Select((name,i)=>new BirdAttribute(name,"★★★★",demoValues[i],500))]);
+            float uiScale=1;
+            Vector2 windowAt=Vector2.Zero;
             string? folder=args.Length!=0?args[0]:null;
             if (folder!=null) Directory.CreateDirectory(folder);
-            if(folder!=null)Directory.CreateDirectory(folder);
             int count=0, frames=0, interactions=0;
             void Check(bool condition,string msg)
             {
@@ -80,22 +95,25 @@ public unsafe partial class PluginUI
                 clicks.Clear(); ink.Clear();stripInk.Clear();sceneArt.Clear();
                 nav.BeginFrame();
                 ImGui.NewFrame();
-                ImGui.SetNextWindowPos(Vector2.Zero);
+                if(!dragging)ImGui.SetNextWindowPos(Vector2.Zero);
+                view.MoveWindow(pinned);
                 if(!resizing) ImGui.SetNextWindowSize(new(width,height));
                 bool quietCorner=!nav.Minimized;
-                if (quietCorner) PushQuietCorner();
-                ImGui.Begin(nav.Minimized?"金碟夜航###StarRibbon":"金碟夜航  ·  GildedWake  ·  离线测试###Star",ImGuiWindowFlags.NoSavedSettings|ImGuiWindowFlags.NoCollapse|
+                if (quietCorner) PushQuietCorner(uiScale);
+                ImGui.Begin(nav.Minimized?"金碟夜航###StarRibbon":"金碟夜航  ·  GildedWake  ·  离线测试###Star",ImGuiWindowFlags.NoSavedSettings|GuideWindowFlags|
                     (nav.Minimized?ImGuiWindowFlags.NoTitleBar|ImGuiWindowFlags.NoScrollbar|ImGuiWindowFlags.NoResize:0));
                 if(nav.Minimized)adjusted=view.Ribbon(strip);
                 else
                 {
 
-                view.Header(330786,1260,current==NavItem.Home&&!nav.Library,active);
-                ImGui.BeginChild(nav.Library?"###Library":"###Body",Vector2.Zero,false);
+                view.Header(maxRank?557677:330786,1260,current==NavItem.Home&&!nav.Library,active,palette);
+                ImGui.BeginChild(nav.Library?"###Library":"###Body"+current,view.PageSpace(current),false);
                 if(nav.Library)view.Directory(debug,Enabled,pins);
                 else if(current==NavItem.Home)
                 {
-                    view.Guide(pins,Enabled,palette,wide,static ()=>new("橡果棕","G9   Lv.26","180羽力级","429 / 2,700","可训练 0 次",429f/2700),
+                    view.Guide(pins,Enabled,palette,wide,()=>maxRank
+                        ? new("橡果棕","G9   Lv.50","300羽力级","已满级","可训练 0 次",1,0x925A1C)
+                        : new("橡果棕","G9   Lv.26","180羽力级","429 / 2,700","可训练 0 次",429f/2700,0x925A1C),
                         static id=>id switch
                         {
                             "arcade"=>new("游乐机","6 台","已加入巡回","1 / 6"),
@@ -104,12 +122,11 @@ public unsafe partial class PluginUI
                             "mahjong"=>new("当前牌桌","东风战4人亲友桌（不带食断）","停止条件","3 次第一名"),
                             _=>new("项目","","状态","")
                         });
-                    view.GuideFooter("下一场","快刀斩魔","还有 8:08 开始",.58f,active);
-                    ImGui.CollapsingHeader("近期活动");
+                    view.GuideFooter("下一场",maxRank?"空军装甲驾驶员":"快刀斩魔",maxRank?"12:58":"08:08",active);
                 }
                 else
                 {
-                    view.Detail(StarNavigation.Parent(current),Enabled,palette);
+                    view.Detail(current,Enabled,palette);
                     if(current == NavItem.ChocoboRacing && view.Race.InRace)
                     {
                         view.RaceScene();
@@ -122,6 +139,34 @@ public unsafe partial class PluginUI
                             if(width>=355)Check(ImGui.GetContentRegionAvail().Y>=0,"cropped stat rows at "+width);
                         }
                     }
+                    else if(current==NavItem.ChocoboRacing && raceDesk)
+                    {
+                        view.BesideScene(current, () =>
+                        {
+                            if(view.RaceDesk(view.Race.Title,"跑够 5 场",blocked?"请先到「培养」登记参赛鸟。":null,null,
+                                ()=>{tracksOpened++;ImGui.TextUnformatted("太阳海岸");},
+                                ()=>{goalsOpened++;ImGui.TextUnformatted("练到 40 级");})) starts++;
+                        },328);
+                        if(view.ShowRaceSettings) view.Section("Driving",268,()=>ImGui.TextUnformatted("选路、体力与技能"));
+                        view.Passport(passport);
+                    }
+                    else if(current==NavItem.GateRunner && tourDesk)
+                    {
+                        view.Tour(onTour,tourWait,choices.Contains,(item,on)=>{
+                            if (on) choices.Add(item); else choices.Remove(item);
+                        },wait=>tourWait=wait,()=>ImGui.TextUnformatted("参加公开赛"),onTour?"巡回中":null);
+                        fillerCommand=view.Fillers(samples.Length,i=>samples[i],
+                            ()=>{adding++;ImGui.TextUnformatted("添加项目");},
+                            i=>{editing=i;ImGui.TextUnformatted(samples[i].Label);});
+                    }
+                    else if(arcadeDesk)
+                    {
+                        var cabinet=new ArcadeCard(current,arcadeArmed,false,arcadeOn,arcadePlan,arcadeFixed,arcadeCount,99999,
+                            "本次还没有记录。完成游戏后可在这里查看结果。",null);
+                        gameButton=view.Arcade(cabinet,(limit,amount)=>{arcadeFixed=limit;arcadeCount=amount;},
+                            ()=>ImGui.TextUnformatted("余额上限"),
+                            current is NavItem.OutOnALimb or NavItem.FinerMiner ? ()=>ImGui.TextUnformatted("参数") : null);
+                    }
                     else if(current != NavItem.Debug)
                     {
                         var before = ImGui.GetCursorScreenPos();
@@ -130,7 +175,8 @@ public unsafe partial class PluginUI
                         view.BesideScene(current, () =>
                         {
                             var after = ImGui.GetCursorScreenPos();
-                            Check(compact ? after.Y >= before.Y+60 : after.X >= before.X + Math.Min(area.X*.28f,320)-1,
+                            var image = sceneArt.Last(a => a.Art.StartsWith("stage-"));
+                            Check(compact ? after.Y >= image.End.Y : after.X >= image.End.X + 12,
                                $"scene overlaps controls: {current} {width} {after} vs {before}");
                             Check(ImGui.GetContentRegionAvail().X >= Math.Min(100,area.X-20),"no room for controls");
                             if (current == NavItem.About)
@@ -140,7 +186,7 @@ public unsafe partial class PluginUI
                             }
                             else if (arrivalMode && ArrivalKey(current) is { } arrival)
                             {
-                                if(view.ArrivalSwitch(arrival,armedHere,false))armedHere=!armedHere;
+                                if(view.ArrivalSwitch(arrival,armedHere,false,StarNavigation.Find(current).Label))armedHere=!armedHere;
                             }
                             else if (nameMode)
                             {
@@ -173,19 +219,42 @@ public unsafe partial class PluginUI
                 ImGui.EndChild();
                 }
                 measured=ImGui.GetWindowSize();
+                windowAt=ImGui.GetWindowPos();
                 ImGui.End();
                 if (quietCorner) PopQuietCorner();
                 ImGui.Render();
                 foreach(var (id,rect)in clicks)
                 {
-                    Check(rect.At.X>=0&&rect.At.X+rect.Size.X<=width+.01f&&rect.Size.X>1&&rect.Size.Y>1,
+                    Check(rect.At.X>=windowAt.X-.01f&&rect.At.X+rect.Size.X<=windowAt.X+width+.01f&&rect.Size.X>1&&rect.Size.Y>1,
                         $"out of bounds {width} {id} {rect}");
                 }
             }
             void Settle(){Frame();Frame();Frame();}
             void Save(string name)
             {
-                if(folder!=null)Render.Capture(Path.Combine(folder,name+".png"),width,height);
+                if(folder==null)return;
+                string path=Path.Combine(folder,name+".png");
+                Render.Capture(path,width,height);
+                if(name is not ("native-hall" or "native-hall-2x"))return;
+
+                // Compare stable, flat areas with the approved two-column guide. Click tests
+                // alone can pass when an entire visible layer has disappeared. Avoid text,
+                // moving sprites and clock data. Negative offsets measure from the far edge.
+                using var image=new System.Drawing.Bitmap(path);
+                int step=name=="native-hall"?1:2;
+                void Sample(int x,int y,int rgb,string area)
+                {
+                    var pixel=image.GetPixel((x<0?width:0)+step*x,(y<0?height:0)+step*y);
+                    Check((pixel.ToArgb()&0xFFFFFF)==rgb,$"{name} {area} at {x},{y} has color {pixel}");
+                }
+                foreach(int x in new[]{11,-12})
+                    foreach(int y in new[]{11,-12})
+                        Sample(x,y,0xFFD77C,"gold corner");
+                Sample(600,22,0x2C254A,"single title bar");
+                Sample(-100,396,0x19152F,"race link background");
+                Sample(-140,485,0x19152F,"breeding link background");
+                Sample(520,-37,0x2C254A,"event bar");
+                Sample(-53,-58,0xFFD77C,"tour button");
             }
             void Click(string id)
             {
@@ -275,8 +344,19 @@ public unsafe partial class PluginUI
             nav.Close();
             foreach(var item in StarIndex)
             {
-                current=StarNavigation.Parent(item.Key);
+                current=nav.Selected(nav.Select(item.Key));
+                Check(current==item.Key,"lost leaf "+item.Key);
                 Settle();
+                if (current != NavItem.Home)
+                {
+                    Click("Back");
+                    Check(nav.Requested==NavItem.Home&&!nav.Stop&&!nav.ToggleTour,"back "+item.Key);
+                }
+                if (item.Group=="机遇任务")
+                {
+                    Click("SingleEvents");
+                    Check(nav.Requested==nav.LastEvent&&!nav.Stop&&!nav.ToggleTour,"event shortcut");
+                }
                 foreach(var sibling in StarNavigation.Nearby(current))
                 {
                     Click("Near"+sibling.Key);
@@ -367,9 +447,71 @@ public unsafe partial class PluginUI
             width=1080;height=745;view.Calm=true;Settle();
             Check(sceneArt.Single(a=>a.Art=="promenade").Uv==Vector2.Zero,"calm mode");
             Save("native-poster");
+            tourDesk=true;width=1186;height=746;
+            io.AddMousePosEvent(-999,-999);Settle();Save("native-tour");
+            Check(clicks["FillerDrop1"].At.Y+clicks["FillerDrop1"].Size.Y<=height-6,"tour clipping");
+            foreach(var item in StarNavigation.Events)
+            {
+                bool initial=choices.Contains(item.Key);
+                Click("Choose"+item.Key);Check(choices.Contains(item.Key)!=initial && !nav.ToggleTour && !nav.Requested.HasValue,"tour toggle "+item.Key);
+                Click("Choose"+item.Key);Check(choices.Contains(item.Key)==initial,"tour restore "+item.Key);
+            }
+            Click("TourSchedule");Check(nav.Requested==NavItem.Timeline,"tour timeline link");
+            Click("WaitingTour");Check(!tourWait && !nav.ToggleTour,"waiting setting leaks");
+            Click("ExtraTour");Settle();Click("ExtraTour");Settle();
+            Click("LaunchTour");Check(nav.ToggleTour&&!nav.Requested.HasValue,"start tour");
+            onTour=true;Click("LaunchTour");Check(nav.ToggleTour&&!nav.Requested.HasValue,"stop tour");
+            onTour=false;Settle();
+            Check(!clicks.ContainsKey("FillerUp0")&&!clicks.ContainsKey("FillerDown1"),"filler limits");
+            Click("FillerDown0");Check(fillerCommand==(0,FillerAction.Down),"filler move down");
+            Click("FillerUp1");Check(fillerCommand==(1,FillerAction.Up),"filler move up");
+            Click("FillerDrop1");Check(fillerCommand==(1,FillerAction.Remove),"filler removal");
+            Click("FillerEdit1");Settle();Check(editing==1 && adding==0,"edit filler");Dismiss();
+            Click("AddFiller");Settle();Check(adding>0, "add filler");Dismiss();
+            height=1520;
+            foreach(int n in new[]{320,515,577,821,905,1000,1040,1300})
+            {
+                width=n;Settle();
+                Check(clicks["LaunchTour"].At.Y<clicks["FillerEdit0"].At.Y,"overlapping tour groups");
+                Check(clicks["FillerDrop1"].At.Y+clicks["FillerDrop1"].Size.Y<height,"narrow tour");
+            }
+            tourDesk=false;width=1080;height=745;
             view.TourBill=default;Settle();
             Check(!sceneArt.Any(a=>a.Art=="slice"),"empty plan kept old event icon");
             view.Calm=false;
+            current=NavItem.CrystalTowerStriker;width=1186;height=746;arcadeDesk=true;
+            io.AddMousePosEvent(-999,-999);Settle();Save("native-arcade-desk");
+            Check(gameButton==GameButton.None && arcadeCount==3,"opening game wrote a setting");
+            height=1260;
+            Click("RoundsMore");Check(arcadeCount==4 && gameButton==GameButton.None,"step forward");
+            Click("RoundsLess");Check(arcadeCount==3,"step back");
+            Click("LimitGames");Settle();Check(!arcadeFixed&&!clicks.ContainsKey("RoundsLess"),"unlimited setting");
+            Click("LimitGames");Check(arcadeFixed && arcadeCount==3,"lost previous count");
+            Click("Enroll");Check(gameButton==GameButton.Enroll&&!nav.ToggleTour&&!nav.Requested.HasValue,"add game to filler list");
+            arcadePlan=true;Click("Enroll");Check(gameButton==GameButton.None&&nav.Requested==NavItem.GateRunner,"duplicate filler");
+            Click("AllRecords");Check(nav.Requested==NavItem.Stats,"records");
+            foreach(var item in StarNavigation.Nearby(current))
+            {
+                current=item.Key;Settle();
+                Click("Arrival"+ArrivalKey(current));Check(gameButton==GameButton.Arrival&&!nav.ToggleTour,"arrival dispatch "+current);
+                arcadeArmed=true;Settle();Check(!clicks.ContainsKey("PlayArcade"),"manual and run controls overlap "+current);
+                arcadeArmed=false;
+                Click("PlayArcade");Check(gameButton==GameButton.StartStop&&!nav.Requested.HasValue,"start "+current);
+                arcadeOn=true;Settle();Check(!clicks.ContainsKey("Arrival"+ArrivalKey(current)),"active manual takeover "+current);
+                Click("PlayArcade");Check(gameButton==GameButton.StartStop,"stop "+current);
+                arcadeOn=false;
+                Click("ArcadeLimits");Settle();Click("ArcadeLimits");
+                if(current is NavItem.OutOnALimb or NavItem.FinerMiner)
+                {
+                    Click("ArcadeTuning");Settle();Click("ArcadeTuning");
+                }
+            }
+            foreach (int tiny in new[]{320,420,554,710,861,1024})
+            {
+                width=tiny;height=1340;Settle();
+                Check(clicks["PlayArcade"].At.Y<clicks["AllRecords"].At.Y && arcadeCount==3,"arcade geometry "+tiny);
+            }
+            arcadeDesk=false;current=NavItem.Home;
             Console.WriteLine("Posters: 24 panel sizes, uncut art, forecast, empty plan, reduced motion and native skyline passed.");
             current=NavItem.Home;
             height=3200;
@@ -413,6 +555,48 @@ public unsafe partial class PluginUI
             io.AddMousePosEvent(-999,-999);
             Settle();Save("native-hall");
             Check(clicks["Tour"].At.Y+clicks["Tour"].Size.Y<height,"footer clipped");
+            // Compare the confirmed 1186 x 746 layout with a high-DPI window like a game client.
+            void CheckChrome()
+            {
+                Check(GuideWindowFlags.HasFlag(ImGuiWindowFlags.NoTitleBar),"duplicate host title");
+                string[] controls=["Home","Menu","Stats","Settings","Minimize","CloseWindow"];
+                float right=0;
+                foreach(string id in controls)
+                {
+                    var target=clicks[id];
+                    Check(target.At.X>=right && target.At.Y>=9*uiScale &&
+                          target.At.Y+target.Size.Y<=70*uiScale+2, "header collision "+id);
+                    right=target.At.X+target.Size.X;
+                }
+                Check(clicks["Menu"].At.X>width*.6f,"menu displaced to left of balance");
+                Check(clicks["Tour"].At.Y+clicks["Tour"].Size.Y<height,"activity strip clipped");
+                Check(clicks["PlaceChocoboBreeding"].At.Y<clicks["Tour"].At.Y,"race links cropped");
+                Check(clicks["Zonerace"].At.X+clicks["Zonerace"].Size.X<clicks["PlaceChocoboRacing"].At.X,"map covers card");
+            }
+            CheckChrome();
+            maxRank=true;view.Race=default(GuideRace).Read(0,21,false,false,false,null,false);
+            foreach(float scale in new[]{1.25f,1.5f,1.75f,2f})
+            {
+                io.FontGlobalScale=uiScale=scale;
+                width=(int)(1169*scale);height=(int)(727*scale);
+                style.ItemSpacing=new Vector2(7,5)*scale;
+                Settle();CheckChrome();
+                if(scale==2) Save("native-hall-2x");
+            }
+            maxRank=false;view.Race=default;io.FontGlobalScale=uiScale=1;style.ItemSpacing=new(7,5);
+            width=1186;height=746;Settle();
+            io.ConfigWindowsMoveFromTitleBarOnly=true;
+            dragging=true;
+            foreach(bool locked in new[]{true,false})
+            {
+                pinned=locked;
+                io.AddMousePosEvent(380,38);Settle();io.AddMouseButtonEvent(0,true);Frame();
+                io.AddMousePosEvent(430,68);Settle();io.AddMouseButtonEvent(0,false);Settle();
+                Check(Vector2.Distance(windowAt,locked?Vector2.Zero:new Vector2(50,30))<2 && !nav.Stop && !nav.ToggleTour,
+                       $"title dragging, pinned={locked} at {windowAt}");
+            }
+            dragging=false;io.ConfigWindowsMoveFromTitleBarOnly=false;io.AddMousePosEvent(-999,-999);
+            Console.WriteLine("One title bar, drag lock, account strip, map and footer passed at 100-200% scale.");
             nav.Area=2;Settle();Save("native-arcade");
             palette=1;nav.Area=1;Settle();Save("native-card");
             palette=2;nav.Area=3;Settle();Save("native-gate");
@@ -434,6 +618,12 @@ public unsafe partial class PluginUI
             }
             view.Race=default;
             nav.ShowLibrary();Settle(); Save("native-menu");
+            Check(clicks["EntryBattlehallCup"].At.Y+clicks["EntryBattlehallCup"].Size.Y < height-5,"directory cropped");
+            Click("FoldMenu");Check(!nav.Library && nav.Requested==null && !nav.ToggleTour && !nav.Stop,"close library");
+            foreach (var dest in new[]{NavItem.Home,NavItem.Stats,NavItem.Settings})
+            {
+                Click(dest.ToString());Check(nav.Requested==dest && !nav.ToggleTour && !nav.Stop, "header route "+dest);
+            }
             nav.Close();width=510;height=1050;Settle();Save("native-tall");
             foreach (var test in new[]{ (389u,1,"太阳海岸"), (390u,0,"荒野大道"),(391u,2,"恬静小路") })
             {
@@ -537,6 +727,36 @@ public unsafe partial class PluginUI
             nameMode=false;io.DisplaySize=initialViewport;
             Console.WriteLine("Name picker: 679 Chinese non-contiguous IDs, 17 pages, pinyin ranges, forward/back, selection, search, empty and both slots passed.");
             current=NavItem.ChocoboRacing;
+            width=1186;height=746;raceDesk=true;
+            view.Race=default(GuideRace).Read(0,18,false,false,false,null,false);
+            io.AddMousePosEvent(-90,-90);Settle(); Save("native-race-desk");
+            Check(clicks["StartRaces"].At.Y<clicks["BirdDetails"].At.Y && starts==0,"race layout or implicit start");
+            height=910;Settle();Save("native-race-full");
+            Click("RaceSettings");Check(view.ShowRaceSettings && starts==0,"advanced race settings");
+            Click("RaceSettings");Check(!view.ShowRaceSettings && starts==0,"close race settings");
+            Click("Track");Settle();Check(tracksOpened>0 && goalsOpened==0 && starts==0,"course menu");
+            void Dismiss()
+            {
+                io.AddMousePosEvent(30,150);Frame();
+                io.AddMouseButtonEvent(0,true);Frame();io.AddMouseButtonEvent(0,false);Settle();
+            }
+            int opened=tracksOpened;
+            io.AddKeyEvent(ImGuiKey.Escape,true);Frame();io.AddKeyEvent(ImGuiKey.Escape,false);Settle();
+            int closed=tracksOpened;
+            Click("RaceGoal");Settle();
+            Check(goalsOpened>0 && starts==0 && tracksOpened==closed,$"target menu tracks={opened}/{closed}/{tracksOpened} goals={goalsOpened} starts={starts}");
+            Dismiss();Click("BirdDetails");Settle();Dismiss();
+            Click("StartRaces");Check(starts==1,"race start button");
+            blocked=true;Settle();Check(!clicks.ContainsKey("StartRaces"),"still able to start without a bird");
+            Click("OpenRaising");Check(nav.Requested==NavItem.ChocoboBreeding&&starts==1,"raising shortcut");
+            blocked=false;
+            foreach(int small in new[]{320,540,710,866,930,1186})
+            {
+                width=small;height=1750;Settle();
+                Check(clicks["Track"].At.Y<clicks["RaceGoal"].At.Y &&
+                    clicks["StartRaces"].At.Y<clicks["BirdDetails"].At.Y && starts==1,"race responsive "+width);
+            }
+            raceDesk=false;
             width=1186;height=420;
             for(int roulette=18;roulette<=25;roulette++)
             {
@@ -601,7 +821,7 @@ public unsafe partial class PluginUI
             current=NavItem.Cliffhanger;view.Calm=false;width=1104;height=610;
             view.RescuePose=7;view.RescueEast=false;Settle();Save("native-rescue");
             view.RescuePose=15;view.RescueEast=true;Settle();Save("native-colossus");view.RescueEast=false;view.RescuePose=-1;
-            Check(Render.Drawn==87,"missing a sheet, icon, map, promenade or course: "+Render.Drawn);
+            Check(Render.Drawn==88,"missing a sheet, icon, map, promenade or course: "+Render.Drawn);
             current=NavItem.LeapOfFaith;view.Calm=false;width=1104;height=610;
             Settle();Save("native-leap");
             current=NavItem.Settings;nav.ShowLibrary();nav.Query="投篮";width=1060;height=690;active=true;
@@ -698,7 +918,7 @@ public unsafe partial class PluginUI
             strip=RibbonStatus.RaceStrip(view.Race,null,null,"排队中");
             Frame();
             Check(strip.Fraction==0&&stripInk.Single(a=>a.Art=="runner").A.X<oldX&&!view.Race.InRace,"queue did not return to start");
-            Check(Render.Drawn==131,"missing miniature imagery "+Render.Drawn);
+            Check(Render.Drawn==132,"missing miniature imagery "+Render.Drawn);
             Click("CloseWindow");Check(nav.CloseWindow && !nav.Minimized && nav.Library && !nav.Stop,"ribbon X");
             nav.Minimized=true;
             Click("Restore");

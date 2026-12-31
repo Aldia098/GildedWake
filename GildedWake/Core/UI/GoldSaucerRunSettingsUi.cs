@@ -41,6 +41,25 @@ internal static class GoldSaucerRunSettingsUi
         return "##" + label;
     }
 
+    public static void ChangeGuideCount(GoldSaucerArcadeMachine machine, bool limited, int count)
+    {
+        var settings = GoldSaucerArcadeRunSession.GetSettings(machine);
+        settings.PlayXTimes = limited;
+        int value = DraftMatchCounts[(int)machine] = Math.Clamp(count, 1, MaxCount);
+        ApplyMatchCount(machine, settings, value);
+    }
+
+    public static void DrawGuideLimits(GoldSaucerArcadeMachine machine)
+    {
+        var settings = GoldSaucerArcadeRunSession.GetSettings(machine);
+        DrawMgpStop(settings.MgpStop, $"GoldSaucer{(int)machine}");
+        DrawFakeBreakSettings(machine, settings);
+        DrawAutoRetainerIntegration(machine);
+        if (!settings.PlayXTimes && !settings.MgpStop.Enabled)
+            SaucyTheme.TextDisabledWrapped(TriadStrings.NoStopConditionRunsUntilAutomationIsDisabled);
+        SaucyTheme.TextDisabledWrapped(DependenciesStrings.StopsQueuingNewGamesWhileDutyFinderIsReady);
+    }
+
     private static void DrawRunMode(GoldSaucerArcadeMachine machine, string moduleBlurb)
     {
         ImGui.TextWrapped(moduleBlurb);

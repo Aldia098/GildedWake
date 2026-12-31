@@ -84,12 +84,12 @@ public partial class PluginUI
             uint color = over ? 0xFF9588u : Ink;
             Fill(at, size, over ? 0x522838u : Night);
             Inlay(at, size, over ? color : Line, false);
-            float dot = Math.Max(1, MathF.Floor(side / 12));
+            float dot = Math.Max(1, MathF.Round(side / 16));
             var middle = Vector2.Round(at + size * .5f);
             for (int i = -3; i <= 3; i++)
             {
-                Fill(middle + new Vector2(i - 1, i - 1) * dot, new Vector2(2 * dot), color);
-                if (i != 0) Fill(middle + new Vector2(i - 1, -i - 1) * dot, new Vector2(2 * dot), color);
+                Fill(middle + new Vector2(i - .5f, i - .5f) * dot, new Vector2(dot), color);
+                if (i != 0) Fill(middle + new Vector2(i - .5f, -i - .5f) * dot, new Vector2(dot), color);
             }
             if (over) ImGui.SetTooltip("关闭窗口，任务继续运行");
         }

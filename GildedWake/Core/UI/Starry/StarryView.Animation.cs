@@ -98,10 +98,10 @@ public partial class PluginUI
         {
             if (!ImGui.IsRectVisible(origin, origin + size)) return;
             // Bound the number of quads even at very high UI resolutions.
-            float step = MathF.Ceiling(Math.Max(Em * .94f, Math.Max(size.X / 84, size.Y / 48)));
-            for (float y = 6; y < size.Y - 3; y += step)
-                for (float x = 6; x < size.X - 3; x += step)
-                    Fill(origin + new Vector2(x, y), new(2), 0xA68EDB, 26);
+            float step = MathF.Ceiling(Math.Max(14 * Unit, Math.Max(size.X / 86, size.Y / 50)));
+            for (float y = 6 * Unit; y < size.Y - 3; y += step)
+                for (float x = 6 * Unit; x < size.X - 3; x += step)
+                    Fill(origin + new Vector2(x, y), new(MathF.Round(2 * Unit)), 0xA68EDB, 26);
         }
 
         internal bool RescueEast;
@@ -127,21 +127,28 @@ public partial class PluginUI
 
         public GuideBill TourBill;
 
-        public void BesideScene(NavItem key, Action body)
+        public void BesideScene(NavItem key, Action body, float height = 0)
         {
             var available = ImGui.GetContentRegionAvail();
-            float e = ImGui.GetFontSize();
-            bool compact = available.X < e * 52 || available.Y < e * 13;
-            float width = compact ? available.X : MathF.Floor(Math.Min(20f * e + 4, available.X * .28f));
-            Poster(key, width, compact, available.Y);
+            var origin = Cursor;
+            float u = Unit;
+            bool compact = available.X < Em * 52 || available.Y < Em * 13 && height == 0;
+            float width = compact ? available.X : MathF.Round(Math.Min((key == NavItem.GateRunner ? 232 : 330) * u, available.X * .29f));
+            float room = height > 0 ? height * u : Math.Max(available.Y - 6 * u, 200 * u);
+            Poster(key, width, compact, room);
             if (compact)
             {
-                body();
-                return;
+                float used = Cursor.Y - origin.Y + 8 * u;
+                float stack = height > 0 ? room : Math.Max(228 * u, room - used);
+                PanelBody(key.ToString(), origin + new Vector2(0, used), new(available.X, stack), body);
+                room = used + stack;
             }
-            ImGui.SameLine(0, e * .95f);
-            using var controls = ImRaii.Child($"###GuideOptions{key}", Vector2.Zero, false);
-            if (controls) body();
+            else
+            {
+                float left = width + 16 * u;
+                PanelBody(key.ToString(), origin + new Vector2(left, 0), new(available.X - left, room), body);
+            }
+            JoinBelow(origin, room + (height > 0 ? 16 * u : 0));
         }
 
         // Keep the main picture at 10:7. On short windows, the decorative layers go first.
@@ -149,7 +156,8 @@ public partial class PluginUI
         {
             var pos = Cursor;
             float e = Em;
-            string label = key == NavItem.ChocoboRacing ? Race.Title : StarNavigation.Find(key).Label;
+            string label = StarNavigation.Find(key).Label;
+            string sub = key == NavItem.ChocoboRacing ? Race.Title : TagLine(key);
             if (compact)
             {
                 float h = Math.Min(6.25f * e, width * .52f);
@@ -157,21 +165,21 @@ public partial class PluginUI
                 Painting(key, pos, picture);
                 var right = pos + new Vector2(picture.X, 0);
                 var bounds = new Vector2(width - picture.X, h);
-                Fill(right, bounds, Panel);
-                Center(right, bounds, label, Gold);
-                Inlay(right, bounds, Line, false);
+                PanelFrame(right, bounds, true);
+                bool subtitle = sub.Length > 0 && bounds.X > Measure(sub) + e;
+                Center(right, bounds - new Vector2(0, subtitle ? 1.5f * e : 0), label, finish.Sun);
+                if (subtitle) Center(right + new Vector2(0, 1.5f * e), bounds - new Vector2(0, 1.5f * e), sub, finish.Sub);
                 Advance(pos, h);
                 return;
             }
 
             float height = MathF.Floor(room);
-            float inset = MathF.Ceiling(e * .65f);
+            float inset = MathF.Round(11 * Unit);
             float imageWidth = MathF.Floor(Math.Min(width - 2 * inset, (height - 2 * inset - 2.5f * e) / .7f));
             float imageHeight = MathF.Round((imageWidth - 4) * .7f) + 4;
             var pictureAt = pos + new Vector2(MathF.Floor((width - imageWidth) / 2), inset);
             var size = new Vector2(width, height);
-            Fill(pos, size, Panel);
-            DotPaper(pos, size);
+            PanelFrame(pos, size, true);
             Painting(key, pictureAt, new(imageWidth, imageHeight));
 
             var caption = pos + new Vector2(inset, inset + imageHeight);
@@ -179,25 +187,34 @@ public partial class PluginUI
             float inner = width - 2 * inset;
             bool ticket = key == NavItem.GateRunner && rest >= e * 6.35f;
             float ticketHeight = ticket ? e * 3.85f : 0;
-            float textHeight = MathF.Min(rest - ticketHeight, e * 3.45f);
-            Center(caption, new(inner, textHeight), label, Gold);
-            float free = (inner - Measure(label)) * .5f;
+            float textHeight = MathF.Min(rest - ticketHeight, e * 5f);
+            float textScale = MathF.Min(1.25f, (inner - 16 * Unit) / Measure(label));
+            bool twoLines = sub.Length != 0 && textHeight >= 3.4f * e;
+            float free = (inner - Measure(label) * textScale) * .5f;
+            float mid = (textHeight - (twoLines ? 1.5f * e : 0)) / 2 + 3 * Unit;
+            Print(caption + new Vector2(free, mid - e * textScale / 2), label, finish.Sun, textScale);
+            if (twoLines)
+            {
+                var subLabel = Ellipsis(sub, inner - 8 * Unit);
+                Print(caption + new Vector2((inner - Measure(subLabel)) / 2, mid + 17 * Unit), subLabel, finish.Sub, 1, false);
+            }
             if (free > e * 1.6f)
                 for (int side = -1; side <= 1; side += 2)
                 {
                     float x = MathF.Round(inner * .5f + side * (inner * .5f - free + e * .85f));
-                    var a = caption + new Vector2(x, MathF.Round(textHeight * .5f));
-                    Fill(a - new Vector2(1, 4), new(2, 8), Gold);
-                    Fill(a - new Vector2(3, 1), new(6, 2), Gold);
+                    var a = caption + new Vector2(x, MathF.Round(mid));
+                    Solid(a - new Vector2(side == 1 ? 0 : 17, 1) * Unit, new Vector2(17, 2) * Unit, finish.Trim);
+                    Solid(a - new Vector2(1, 5) * Unit, new Vector2(2, 10) * Unit, finish.Sun);
+                    Solid(a - new Vector2(3, 1) * Unit, new Vector2(6, 2) * Unit, finish.Sun);
                 }
             if (ticket) DrawTourBill(caption + new Vector2(0, textHeight), inner, ticketHeight);
             float space = rest - textHeight - ticketHeight;
             if (space > 2.3f * e)
             {
                 // Only the night skyline can be clipped, never the primary scene or caption.
-                float skyWidth = width - 8;
+                float skyWidth = width - 12 * Unit;
                 float skyHeight = skyWidth * 2;
-                var bottom = pos + new Vector2(4, height - 5);
+                var bottom = pos + new Vector2(6 * Unit, height - 7 * Unit);
                 var top = bottom - new Vector2(0, MathF.Floor(Math.Min(skyHeight, space)));
                 var drawList = ImGui.GetWindowDrawList();
                 drawList.PushClipRect(top, bottom + new Vector2(skyWidth, 0), true);
@@ -206,11 +223,10 @@ public partial class PluginUI
                 // Fade the upper edge as the panel moves across balloons and lights.
                 float step = MathF.Max(1, MathF.Floor(Math.Min(2.4f * e, space * .27f) / 10));
                 for (int band = 0; band < 10; ++band)
-                    Fill(top + new Vector2(0, band * step), new(skyWidth, step), Panel, (byte)(255 - 25 * band));
+                    Fill(top + new Vector2(0, band * step), new(skyWidth, step), finish.Card, (byte)(255 - 25 * band));
                 drawList.PopClipRect();
             }
-            Inlay(pos, size, Line);
-            // SameLine places the controls after the entire left column.
+            // Register the full left column for clipping and wheel scrolling.
             ImGui.SetCursorScreenPos(pos);
             ImGui.Dummy(size);
         }

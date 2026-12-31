@@ -36,7 +36,12 @@ public unsafe partial class PluginUI
         DrawRescueChoice("巡回时参加小雏鸟的营救者");
 
         DrawBetweenGatesList();
+        DrawTourExtras();
+        ImGui.TextDisabled(GoldSaucerGateRunner.Status);
+    }
 
+    private static void DrawTourExtras()
+    {
         var bellTrips = C.GoldSaucerGates.RetainerBellTrips;
         if (Widgets.SwitchRow(GamesStrings.VisitASummoningBellBetweenGATEsWhenRetainersAreReady, ref bellTrips, GamesStrings.BellTripHelp))
         {
@@ -73,8 +78,113 @@ public unsafe partial class PluginUI
                 GoldSaucerGateRunner.StopAfterCurrent = stopAfter;
             }
         }
+    }
 
-        ImGui.TextDisabled(GoldSaucerGateRunner.Status);
+    private void DrawStarryTour()
+    {
+        var plan = C.GoldSaucerGates;
+        var entries = plan.BetweenGatesGames;
+        var guide = _view!;
+        guide.TourBill = PrintTourBill();
+        bool running = StarEnabled(NavItem.GateRunner);
+        bool IsOn(NavItem item) => item switch
+        {
+            NavItem.LeapOfFaith => plan.LeapOnTour,
+            NavItem.Cliffhanger => plan.RescueOnTour,
+            _ => ArrivalKey(item) is { } gate && GoldSaucerGateRunner.OnItinerary(gate)
+        };
+        void Set(NavItem item, bool value)
+        {
+            if (item == NavItem.LeapOfFaith) plan.LeapOnTour = value;
+            else if (item == NavItem.Cliffhanger) plan.RescueOnTour = value;
+            else if (ArrivalKey(item) is { } gate) GoldSaucerGateRunner.SetItinerary(gate, value);
+            C.Save();
+        }
+        guide.Tour(running, RaceCfg.GatesWhileWaiting, IsOn, Set, value =>
+        {
+            RaceCfg.GatesWhileWaiting = value;
+            C.Save();
+        }, DrawTourExtras, running ? GoldSaucerGateRunner.Status : null);
+
+        FillerRow Row(int index)
+        {
+            var entry = entries[index];
+            var key = RibbonFromFiller(entry.Game);
+            string label = key.HasValue ? StarNavigation.Find(key.Value).Label : BetweenGatesList.GetName(entry.Game);
+            string count = entry.Goal <= 0 ? "不限次数" : $"{entry.Goal} 次";
+            string note = entry.Game switch
+            {
+                BetweenGatesActivity.ChocoboBreeding => "按赛鸟培养设置执行",
+                BetweenGatesActivity.ChocoboRacing when entry.RankGoal > 0 => $"{count}  ·  到 {entry.RankGoal} 级停止",
+                BetweenGatesActivity.MiniCactpot => "每日刮奖",
+                BetweenGatesActivity.JumboCactpot => "每周选号",
+                BetweenGatesActivity.TripleTriad =>
+                    $"{GetTriadNpcName(BetweenGatesList.FindTriadNpc(entry)) ?? GamesStrings.ChooseAnOpponent}  ·  " +
+                    (entry.UntilAllCards ? "集齐卡牌" : count),
+                _ => count
+            };
+            if (GoldSaucerGateRunner.IsRunning && BetweenGatesList.Describe(entry) is { Length: > 0 } state)
+                note += "  ·  " + state;
+            return new(key, label, note);
+        }
+        void Add()
+        {
+            foreach (var game in Enum.GetValues<BetweenGatesActivity>())
+            {
+                if (game == BetweenGatesActivity.Idle) continue;
+                var key = RibbonFromFiller(game);
+                var title = key.HasValue ? StarNavigation.Find(key.Value).Label : BetweenGatesList.GetName(game);
+                if (!ImGui.Selectable($"{title}###GuideAdd{game}")) continue;
+                entries.Add(new() { Game = game });
+                C.Save();
+            }
+        }
+        var (index, action) = guide.Fillers(entries.Count, Row, Add, i => EditFiller(entries[i]));
+        switch (action)
+        {
+            case FillerAction.Remove:
+                entries.RemoveAt(index);
+                break;
+            case FillerAction.Up:
+            case FillerAction.Down:
+                int target = index + (action == FillerAction.Up ? -1 : 1);
+                (entries[index], entries[target]) = (entries[target], entries[index]);
+                break;
+            default: return;
+        }
+        C.Save();
+    }
+
+    private void EditFiller(BetweenGatesEntry entry)
+    {
+        ImGui.TextUnformatted(BetweenGatesList.GetName(entry.Game));
+        var hint = FillerHelp(entry);
+        if (hint != null) SaucyTheme.TextDisabledWrapped(hint);
+        if (!BetweenGatesList.IsCactpot(entry) && entry.Game != BetweenGatesActivity.ChocoboBreeding)
+        {
+            bool changed = entry.Game == BetweenGatesActivity.TripleTriad && DrawTriadOpponent(entry);
+            int count = entry.Goal;
+            if (Widgets.NumberRow("次数（0 不限）", ref count, 0, 9999))
+            {
+                entry.Goal = count;
+                changed = true;
+            }
+            int rank = entry.RankGoal;
+            if (entry.Game == BetweenGatesActivity.ChocoboRacing &&
+                Widgets.NumberRow("停止等级（0 关闭）", ref rank, 0, ChocoboBreeding.ChocoboBreedingPlan.MaxRank))
+            {
+                entry.RankGoal = rank;
+                changed = true;
+            }
+            if (changed) C.Save();
+        }
+        if (RibbonFromFiller(entry.Game) is { } item && ImGui.Button("打开玩法设置"))
+        {
+            OpenPage(item);
+            ImGui.CloseCurrentPopup();
+        }
+        ImGui.SameLine();
+        if (ImGui.Button("完成")) ImGui.CloseCurrentPopup();
     }
 
     private static void DrawBetweenGatesList()
@@ -119,6 +229,16 @@ public unsafe partial class PluginUI
         ImGui.Spacing();
     }
 
+    private static string? FillerHelp(BetweenGatesEntry entry) => entry.Game switch
+    {
+        BetweenGatesActivity.ChocoboRacing => GamesStrings.ChocoboRacingBetweenGATEsHelp,
+        BetweenGatesActivity.ChocoboBreeding => GamesStrings.ChocoboBreedingBetweenGATEsHelp,
+        BetweenGatesActivity.Mahjong => GamesStrings.DomanMahjongBetweenGATEsHelp,
+        BetweenGatesActivity.MiniCactpot => GamesStrings.MiniCactpotBetweenGATEsHelp,
+        BetweenGatesActivity.JumboCactpot => GamesStrings.JumboCactpotBetweenGATEsHelp,
+        _ => null
+    };
+
     private static bool DrawBetweenGatesEntry(List<BetweenGatesEntry> entries, int index)
     {
         var entry = entries[index];
@@ -151,15 +271,7 @@ public unsafe partial class PluginUI
         ImGui.SameLine();
         ImGui.AlignTextToFramePadding();
         ImGui.TextUnformatted($"{index + 1}. {BetweenGatesList.GetName(entry.Game)}");
-        var help = entry.Game switch
-        {
-            BetweenGatesActivity.ChocoboRacing => GamesStrings.ChocoboRacingBetweenGATEsHelp,
-            BetweenGatesActivity.ChocoboBreeding => GamesStrings.ChocoboBreedingBetweenGATEsHelp,
-            BetweenGatesActivity.Mahjong => GamesStrings.DomanMahjongBetweenGATEsHelp,
-            BetweenGatesActivity.MiniCactpot => GamesStrings.MiniCactpotBetweenGATEsHelp,
-            BetweenGatesActivity.JumboCactpot => GamesStrings.JumboCactpotBetweenGATEsHelp,
-            _ => null
-        };
+        var help = FillerHelp(entry);
         if (help != null)
         {
             Widgets.HelpMarker(help);

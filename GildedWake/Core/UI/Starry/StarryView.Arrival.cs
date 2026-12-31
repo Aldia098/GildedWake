@@ -37,24 +37,25 @@ public partial class PluginUI
     private sealed partial class StarryView
     {
         // Use the same pixel steps and high contrast track as the guide, including at small scales.
-        public bool ArrivalSwitch(string key, bool enabled, bool playing)
+        public bool ArrivalSwitch(string key, bool enabled, bool playing, string heading)
         {
             var at = Cursor;
             float w = Width, e = Em, p = MathF.Max(1, MathF.Round(e / 8));
-            var size = new Vector2(w, 2.2f * e);
-            bool clicked = Hit("Arrival" + key, at, size, out bool hover);
+            float u=Unit, tw=20*p, th=10*p;
             var (waiting, note) = ArrivalText(key);
             string status = playing ? "正在执行" : waiting;
-            var ink = enabled ? Mint : Muted;
-            float tw = 20*p, th = 10*p;
-            var origin = at + new Vector2(w - tw - .55f*e, (size.Y-th)*.5f);
-            Fill(at, size, hover ? Ocean : Panel);
-            Fill(at + new Vector2(0, size.Y-1), new(w, 1), hover ? Mint : Line);
             const string title = "到场自动执行";
-            Label(at + new Vector2(.55f, .6f)*e, Ellipsis(title, w - tw - 1.6f*e), hover ? Ink : ink);
-            bool inline = w > Measure(title) + Measure(status) + tw + 3.5f*e;
-            if (enabled && inline)
-                Label(origin - new Vector2(Measure(status)+.8f*e, (e-th)*.5f), status, Mint);
+            float switchWidth=Measure(title)+tw+16*u;
+            float titleWidth=Measure(heading)*1.125f+28*u;
+            bool wrap=w<titleWidth+switchWidth+12*u;
+            var row=at+new Vector2(w-switchWidth,(wrap?34:0)*u);
+            var size=new Vector2(switchWidth,34*u);
+            bool clicked=Hit("Arrival"+key,row,size,out bool hover);
+            Caption(at+new Vector2(0,7*u),heading,w);
+            var origin=row+new Vector2(switchWidth-tw,(size.Y-th)*.5f);
+            Print(row+new Vector2(0,9*u),title,hover?Ink:enabled?finish.Aqua:finish.Sub,1,false);
+            bool inline=!wrap && w>titleWidth+switchWidth+Measure(status)+32*u;
+            if (enabled && inline) Print(row+new Vector2(-Measure(status)-22*u,9*u),status,finish.Aqua);
             Fill(origin + new Vector2(2*p, 0), new(tw-4*p, th), enabled ? Mint : Line);
             Fill(origin + new Vector2(p, p), new(tw-2*p, th-2*p), enabled ? Mint : Line);
             Fill(origin + new Vector2(0, 2*p), new(tw, th-4*p), enabled ? Mint : Line);
@@ -62,10 +63,11 @@ public partial class PluginUI
             var knob = origin + new Vector2(enabled ? 12*p : 2*p, 2*p);
             Fill(knob, new(6*p, 6*p), enabled ? Night : Ink);
             Fill(knob + new Vector2(0, 6*p), new(6*p, p), enabled ? 0x68C9C3u : Ocean);
-            Advance(at, size.Y);
+            JoinBelow(at, (wrap ? 80 : 46) * u);
             if (enabled && !inline) ImGui.TextColored(new Vector4(.50f,.93f,.85f,1), status);
+            ImGui.PushStyleColor(ImGuiCol.Text, Shade(finish.Sub));
             ImGui.TextWrapped(enabled ? note : "开启后，" + note);
-            ImGui.Spacing();
+            ImGui.PopStyleColor();
             return clicked;
         }
     }

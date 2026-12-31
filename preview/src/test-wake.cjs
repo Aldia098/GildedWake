@@ -10,6 +10,7 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
   p.on('pageerror',e=>{errors.push(String(e));console.log(String(e).slice(0,170))});
   p.on('request',r=>{if(!/^file:|^data:/.test(r.url()))errors.push(r.url())});
   await p.goto(openURL(layout)+hash);await p.evaluate(()=>document.fonts.ready);
+  assert.equal(await p.evaluate(async()=> (await document.fonts.load('16px Guide12','金碟夜航')).some(face=>face.status==='loaded')),true,'missing embedded pixel font');
   p.setDefaultTimeout(3000);return p
  };
 

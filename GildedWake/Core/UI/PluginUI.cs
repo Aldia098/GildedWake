@@ -183,7 +183,11 @@ public unsafe partial class PluginUI : ThemedWindow
             ? $"金碟夜航  ·  {FormatStatus(info)}###GildedWakeStarryWindow"
             : $"金碟夜航  \u2022  {FormatStatus(info)}  \u2022  MGP {info.Mgp:N0}{delta}###GildedWakeWindow";
         _quietCorner = _useStarry && !_miniActive;
-        if (_quietCorner) PushQuietCorner();
+        if (_quietCorner)
+        {
+            PushQuietCorner(Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale);
+            _view?.MoveWindow(IsPinned);
+        }
     }
 
     public override void PostDraw()
@@ -198,7 +202,6 @@ public unsafe partial class PluginUI : ThemedWindow
         if (_useStarry)
         {
             DrawStarry();
-            if (!_miniActive) DrawTitleBarVersion(TitleBarButtons.Count, AllowPinning || AllowClickthrough);
             return;
         }
         DrawMenu();

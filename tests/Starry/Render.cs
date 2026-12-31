@@ -16,22 +16,39 @@ internal static unsafe class Render
     private static readonly Dictionary<ulong, Pixels> Textures = [];
     private static readonly Dictionary<string, ulong> Art = [];
     public static int Drawn => Art.Count;
+    private static ImFontPtr heading;
+    private sealed class RestoreFont : IDisposable
+    {
+        public void Dispose() => ImGui.PopFont();
+    }
+    public static IDisposable UseHeading()
+    {
+        ImGui.PushFont(heading);
+        return new RestoreFont();
+    }
     public static void Init(ImGuiIOPtr io)
     {
+        fixed(ushort* titles=PluginUI.HeadingRanges)
         fixed(ushort* ranges=PluginUI.GuideFontRanges)
         {
             var font=io.Fonts.AddFontFromFileTTF(System.IO.Path.Combine(AppContext.BaseDirectory,"Guide.ttf"),16f,default,ranges);
+            heading=io.Fonts.AddFontFromFileTTF(System.IO.Path.Combine(AppContext.BaseDirectory,"Guide.ttf"),24f,default,titles);
             if (!io.Fonts.Build()) throw new Exception("Font could not be built");
             foreach(char symbol in "★☆→·%赛程体力最高速度加速持久适应经验级")
                 if(font.FindGlyphNoFallback(symbol)==null) throw new Exception("Missing meter glyph "+symbol);
         }
-        byte* p;
-        int w,h;
-        io.Fonts.GetTexDataAsAlpha8(0, &p, &w, &h);
-        uint[] data = new uint[w*h];
-        for(int i=0;i<data.Length;i++) data[i]=0xffffffu | ((uint)p[i]<<24);
-        Textures[1] = new(w,h,data);
-        io.Fonts.SetTexID(0, 1UL);
+        // Full Chinese glyph coverage can spill onto additional atlas pages.
+        for (int page = 0; page < io.Fonts.Textures.Size; page++)
+        {
+            byte* p;
+            int w,h;
+            io.Fonts.GetTexDataAsAlpha8(page, &p, &w, &h);
+            uint[] data = new uint[w*h];
+            for(int i=0;i<data.Length;i++) data[i]=0xffffffu | ((uint)p[i]<<24);
+            ulong textureId = 1UL + (ulong)page;
+            Textures[textureId] = new(w,h,data);
+            io.Fonts.SetTexID(page, textureId);
+        }
     }
     private static ulong Load(string art)
     {
@@ -69,7 +86,8 @@ internal static unsafe class Render
             {
                 var cmd=list->CmdBuffer[n];
                 if(cmd.ElemCount==0) continue;
-                var texture = Textures[cmd.TextureId.Handle];
+                if (!Textures.TryGetValue(cmd.TextureId.Handle, out var texture))
+                    throw new Exception($"Missing texture {cmd.TextureId.Handle} at {path} list {l} cmd {n} size {cmd.ElemCount} clip {cmd.ClipRect} vtx {list->VtxBuffer.Size} atlas {ImGui.GetIO().Fonts.Textures.Size}");
                 var clip = cmd.ClipRect;
                 for(int idx=(int)cmd.IdxOffset;idx<cmd.IdxOffset+cmd.ElemCount;idx+=3)
                 {

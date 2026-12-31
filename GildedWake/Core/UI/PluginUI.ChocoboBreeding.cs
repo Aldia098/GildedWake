@@ -25,7 +25,10 @@ public unsafe partial class PluginUI
         RaceChocobo.RequestIfMissing();
         if (ChocoboRacingSession.IsEnabled && !BreedingRun.IsRunning &&
             ImGui.Button($"{RaceText("ViewRace")}###ViewRace"))
-            SaucyWidgets.TabToOpen = RaceTab;
+        {
+            if (_useStarry) OpenPage(NavItem.ChocoboRacing);
+            else SaucyWidgets.TabToOpen = RaceTab;
+        }
         SaucyTheme.DrawSection(GoalRun.Text("Title"), null, DrawGoalBreeding);
         if (!RaceChocobo.IsLoaded) return;
         if (RaceChocobo.Progress.Rank > 0)
@@ -235,16 +238,17 @@ public unsafe partial class PluginUI
         ImGui.TextWrapped($"{Loc.Format(GamesStrings.PedigreeXRatingYClassZ, manager->GetPedigreeLevel(), rating, RaceClassName(rating, out _) ?? "-")}   ·   " +
             $"{RaceChocobo.AbilityName(manager->AbilityHereditary)} / {RaceChocobo.AbilityName(manager->AbilityLearned)}");
 
+        if (ActiveGuide is { } guide)
+        {
+            var stats = ReadStarryAttributes(manager);
+            for (int i = 0; i < stats.Length; i++)
+                guide.Attribute(i, stats[i].Name, stats[i].Stars, stats[i].Value, stats[i].Max);
+            return;
+        }
         RaceChocoboAttributeValues current, maximum, stars;
         manager->GetAttributesCurrent(&current);
         manager->GetAttributesMaximum(&maximum);
         manager->GetAttributesStars(&stars);
-        if (ActiveGuide is { } guide)
-        {
-            for (int i = 0; i < 5; i++)
-                guide.Attribute(i, StatName(i), StarText((int)stars.Values[i] + 1), (int)current.Values[i], (int)maximum.Values[i]);
-            return;
-        }
 
         using var table = ImRaii.Table("###SaucyChocoboStats", 3, ImGuiTableFlags.SizingStretchProp);
         if (!table)

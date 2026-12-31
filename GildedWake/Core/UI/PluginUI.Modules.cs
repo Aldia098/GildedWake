@@ -12,6 +12,64 @@ namespace Saucy;
 
 public unsafe partial class PluginUI
 {
+    private void DrawStarryArcade(Page page, string key, BetweenGatesActivity activity, GoldSaucerArcadeMachine machine)
+    {
+        var run = page.Switch!;
+        bool playing = ArrivalSession.Playing(key);
+        bool started = !playing && run.IsOn();
+        bool armed = ArrivalSession.Armed(key);
+        var settings = GoldSaucerArcadeRunSession.GetSettings(machine);
+        var queue = C.GoldSaucerGates.BetweenGatesGames;
+        var log = C.SessionStats;
+        var (games, mgp) = machine switch
+        {
+            GoldSaucerArcadeMachine.Cuff => (log.CuffGamesPlayed, log.CuffMGP),
+            GoldSaucerArcadeMachine.Miner => (log.MinerGamesPlayed, log.MinerMGP),
+            GoldSaucerArcadeMachine.Limb => (log.LimbGamesPlayed, log.LimbMGP),
+            GoldSaucerArcadeMachine.Striker => (log.StrikerGamesPlayed, log.StrikerMGP),
+            GoldSaucerArcadeMachine.Toss => (log.TossGamesPlayed, log.TossMGP),
+            _ => (log.PawGamesPlayed, log.PawMGP)
+        };
+        var record = games == 0 ? "本次还没有记录。完成游戏后可在这里查看结果。" : $"本次已玩 {games:N0} 局    获得 {mgp:N0} 金碟币";
+        int count = Math.Clamp(settings.MatchCount, 1, GoldSaucerRunSettingsUi.MaxCount);
+        Action? adjustments = machine switch
+        {
+            GoldSaucerArcadeMachine.Limb => P.LimbManager.DrawAdjustments,
+            GoldSaucerArcadeMachine.Miner => P.MinerManager.DrawAdjustments,
+            _ => null
+        };
+        var card = new ArcadeCard(page.Item, armed, playing, started, queue.Exists(e => e.Game == activity),
+            settings.PlayXTimes, count, GoldSaucerRunSettingsUi.MaxCount, record, started ? RunProgress(page.Item)?.Text : null);
+        var result = _view!.Arcade(card,
+            (limited, amount) => GoldSaucerRunSettingsUi.ChangeGuideCount(machine, limited, amount),
+            () => GoldSaucerRunSettingsUi.DrawGuideLimits(machine), adjustments);
+        // Debug tools are additive. Enabling them must not switch the cabinet back to the old layout.
+        if (C.ShowDebugUi && ImGui.CollapsingHeader($"{CoreStrings.Debug}###CabinetDebug{machine}"))
+        {
+            _view.Section("CabinetDebug", 285, () =>
+            {
+                if (machine == GoldSaucerArcadeMachine.Limb) P.LimbManager.DrawDebug();
+                else if (machine == GoldSaucerArcadeMachine.Miner) P.MinerManager.DrawDebug();
+                else ArcadePlayer.Find(machine)?.DrawDebug();
+            });
+        }
+        switch (result)
+        {
+            case GameButton.Arrival:
+                ArrivalSession.Set(key, !armed);
+                break;
+            case GameButton.StartStop:
+                // The stepper updates both the durable count and the legacy draft. Never
+                // replace a loaded value with a draft that has not been edited this session.
+                if (started || !armed) run.Set(!started);
+                break;
+            case GameButton.Enroll:
+                queue.Add(new() { Game = activity, Goal = settings.PlayXTimes ? count : 0 });
+                C.Save();
+                break;
+        }
+    }
+
     private static void DrawArcadePanel(GoldSaucerArcadeMachine machine)
     {
         var player = ArcadePlayer.Find(machine)!;

@@ -1,0 +1,240 @@
+using Dalamud.Bindings.ImGui;
+using System;
+using System.Numerics;
+
+namespace Saucy;
+
+public partial class PluginUI
+{
+    private sealed partial class StarryView
+    {
+        // These are the three sets of paint in preview/src/marquee.css. The map, frame
+        // and controls switch together. One logical unit is one pixel at a 16 px font.
+        private readonly record struct Finish(uint Base, uint Low, uint Card, uint Inner, uint High, uint Thin,
+            uint Rail, uint Rim, uint Dark, uint Trim, uint Edge, uint Sun, uint Aqua, uint Sub, uint Spark);
+        private static readonly Finish[] Finishes =
+        [
+            new(0x19152F, Night, Panel, 0x2C254A, 0x38305A, 0x494063, Line, 0xA591C8, Shadow,
+                0x59476F, 0xB77951, Gold, Mint, Muted, 0xF7A875),
+            new(0x10262B, 0x081C20, 0x193338, 0x1F3F42, 0x245051, 0x335754, 0x638C80, 0x86BE9F, 0x07151D,
+                0x436661, 0xA87542, 0xFFD689, 0x95F0BE, 0xBFD7C8, 0xF7A875),
+            new(0x1F153C, 0x130C2B, 0x302052, 0x3A265E, 0x49356E, 0x544070, 0x966AC4, 0xBC96F0, Shadow,
+                0x70509D, 0xAD6990, 0xFFE3AB, 0xFFA4D6, 0xD6BFEB, 0xEE91CF)
+        ];
+        private Finish finish = Finishes[0];
+        private static readonly string BuildLabel = "v" + typeof(PluginUI).Assembly.GetName().Version;
+        private static float Unit => Em / 16f;
+
+        private static void Solid(Vector2 at, Vector2 size, uint color)
+        {
+            Vector2 a = Vector2.Round(at), b = Vector2.Round(at + size);
+            if (b.X > a.X && b.Y > a.Y) Fill(a, b - a, color);
+        }
+
+        private static void Border(Vector2 at, Vector2 size, float thickness, uint color)
+        {
+            float t = MathF.Max(1, MathF.Round(thickness));
+            Solid(at, new(size.X, t), color);
+            Solid(at, new(t, size.Y), color);
+            Solid(at + new Vector2(0, size.Y - t), new(size.X, t), color);
+            Solid(at + new Vector2(size.X - t, 0), new(t, size.Y), color);
+        }
+
+        private void Corners(Vector2 at, Vector2 size, float length, float stroke, bool top = true, bool bottom = true)
+        {
+            foreach (int y in Boundary)
+            {
+                if (y == 0 ? !top : !bottom) continue;
+                foreach (int x in Boundary)
+                {
+                    var corner = at + new Vector2(x * size.X, y * size.Y);
+                    Solid(corner - new Vector2(x * length, y * stroke), new(length, stroke), finish.Sun);
+                    Solid(corner - new Vector2(x * stroke, y * length), new(stroke, length), finish.Sun);
+                }
+            }
+        }
+
+        private void WindowFrame()
+        {
+            var origin = ImGui.GetWindowPos();
+            var size = ImGui.GetWindowSize();
+            float u = MathF.Max(1, (Cursor.X - origin.X) / 10f);
+            var dl = ImGui.GetWindowDrawList();
+            dl.PushClipRect(origin, origin + size, false);
+            void Ring(float indent, float t, uint color)
+            {
+                var offset = new Vector2(MathF.Round(indent * u));
+                Border(origin + offset, size - 2 * offset, t * u, color);
+            }
+            Solid(origin, size, finish.Dark);
+            Ring(2, 2, finish.Trim);
+            Ring(4, 3, finish.Inner);
+            Ring(7, 2, finish.Rim);
+            var inner = Vector2.Round(Cursor - origin);
+            var dims = size - 2 * inner;
+            Solid(origin + inner, dims, finish.Base);
+            Corners(origin + inner, dims, 14 * u, 3 * u);
+            dl.PopClipRect();
+        }
+
+        // The browser uses zero gap at the joins between title, guide and footer.
+        private static void JoinBelow(Vector2 at, float height)
+        {
+            Advance(at, height);
+            ImGui.SetCursorScreenPos(at + new Vector2(0, height));
+        }
+
+        public Func<IDisposable?>? UseHeading;
+        private void Print(Vector2 at, string text, uint color, float scale = 1, bool relief = true)
+        {
+            if (text.Length == 0) return;
+            float shadow = 2 * Unit;
+            using var heading = scale == 1.5f ? UseHeading?.Invoke() : null;
+            if (heading != null) scale = 1;
+            if (relief) Label(at + new Vector2(0, shadow), text, finish.Dark, scale);
+            Label(at, text, color, scale);
+        }
+
+        private void Gem(Vector2 at)
+        {
+            float u = Unit;
+            Solid(at + new Vector2(0, 5) * u, new Vector2(12, 6) * u, finish.Sun);
+            Solid(at + new Vector2(2, 3) * u, new Vector2(8, 10) * u, finish.Sun);
+            Solid(at + new Vector2(4, 0) * u, new Vector2(4, 16) * u, finish.Sun);
+            Solid(at + new Vector2(3, 3) * u, new Vector2(3, 10) * u, 0xFFF5C4);
+            Solid(at + new Vector2(4, 0) * u, new Vector2(2, 16) * u, 0xFFF5C4);
+            Solid(at + new Vector2(9, 5) * u, new Vector2(3, 6) * u, finish.Spark);
+        }
+
+        // Reserve the blank part of the title strip for moving, even with
+        // ConfigWindowsMoveFromTitleBarOnly. Never move a pinned window.
+        private Vector2? moveTo;
+        private Vector2 grabOffset;
+        public void MoveWindow(bool pinned)
+        {
+            if (moveTo is not { } next) return;
+            moveTo = null;
+            if (!pinned) ImGui.SetNextWindowPos(next, ImGuiCond.Always);
+        }
+
+        private void Handle(Vector2 at, Vector2 size)
+        {
+            if (size.X < 4 * Unit) return;
+            ImGui.SetCursorScreenPos(at);
+            ImGui.InvisibleButton("###MoveGuide", size);
+            if (ImGui.IsItemActivated()) grabOffset = ImGui.GetMousePos() - ImGui.GetWindowPos();
+            if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+                moveTo = Vector2.Round(ImGui.GetMousePos() - grabOffset);
+        }
+
+        public void Header(int mgp, long extra, bool home, bool active, int palette, string? status = null)
+        {
+            finish = Finishes[Math.Clamp(palette, 0, Finishes.Length - 1)];
+            WindowFrame();
+            float u = Unit, w = Width;
+            var at = Cursor;
+            bool icons = w < u * 735, small = w < u * 520;
+            float h = (small ? 48 : icons ? 54 : 60) * u;
+            float margin = (small ? 8 : 16) * u, gap = (small ? 5 : icons ? 9 : 16) * u;
+            var row = new Vector2(w, h);
+            Solid(at, row, finish.Inner);
+            Solid(at, new(w, 3 * u), finish.High);
+            Solid(at + new Vector2(0, h - 4 * u), new(w, 2 * u), finish.Trim);
+            var rail = at + new Vector2(0, h - 2 * u);
+            Solid(rail, new(w, 2 * u), finish.Rail);
+            foreach (int side in Boundary)
+            {
+                Solid(rail + new Vector2(side * .75f * w, 0), new(.25f * w, 2 * u), finish.Edge);
+                Solid(rail + new Vector2(side * .88f * w, 0), new(.12f * w, 2 * u), finish.Sun);
+            }
+            Corners(at, row, 14 * u, 3 * u, bottom:false);
+            float key = (small ? 28 : 32) * u;
+            float right = w - margin - key;
+            Vector2 Point(float x, float height) => at + new Vector2(x, (h - height) * .5f);
+            CloseKey(Point(right, key), key);
+            right -= key + (small ? 5 : 10) * u;
+            if (WindowKey(Point(right, key), key, false))
+            {
+                nav.Minimized = true;
+                EnterRibbon();
+            }
+
+            bool NavKey(string id, string text, string? art, float logicalWidth)
+            {
+                float width = (icons ? small ? 28 : 34 : logicalWidth) * u;
+                right -= gap + width;
+                var start = Point(right, 34 * u);
+                bool clicked = Hit(id, start, new(width, 34 * u), out bool over);
+                uint color = over ? finish.Sun : Ink;
+                float iconSize = (art == null ? 16 : 24) * u;
+                var sprite = Point(right + (icons ? (width - iconSize) / 2 : 5 * u), iconSize);
+                if (art == null)
+                {
+                    for (int i = -1; i <= 1; i++)
+                        Solid(sprite + new Vector2(0, (7 + 5 * i) * u), new(iconSize, 2 * u), over ? finish.Sun : finish.Sub);
+                }
+                else Art(art, sprite, new(iconSize));
+                if (icons)
+                {
+                    if (over) ImGui.SetTooltip(text);
+                }
+                else Print(Point(right + 12 * u + iconSize, Em), text, color);
+                return clicked;
+            }
+            if (NavKey("Settings", "设置", "gear", 74)) nav.Requested = NavItem.Settings;
+            if (NavKey("Stats", "统计", "ledger", 74)) nav.Requested = NavItem.Stats;
+            if (NavKey("Menu", "全部功能", null, 100))
+            {
+                if (nav.Library) nav.Close();
+                else nav.ShowLibrary();
+            }
+
+            float logo = (small ? 30 : 38) * u;
+            float brand = (small ? 30 : 149) * u;
+            var homeSize = new Vector2(brand, logo);
+            if (Hit("Home", Point(margin, logo), homeSize, out bool homeOver)) nav.Requested = NavItem.Home;
+            Art("seal", Point(margin, logo), new(logo));
+            if (!small) Print(Point(margin + 49 * u, 24 * u), "金碟夜航", homeOver ? finish.Aqua : Ink, 1.5f);
+            if (homeOver && !home) ImGui.SetTooltip("返回导览图");
+            float left = margin + brand;
+            string balance = $"{mgp:N0}";
+            float digits = Measure(balance) * 1.25f;
+            float label = w >= u * 830 ? 48 * u : 0;
+            float divider = right - gap;
+            float coin = divider - digits - label - (small ? 36 : 51) * u;
+            if (coin >= left + 16 * u)
+            {
+                Solid(Point(divider, 27 * u), new(MathF.Max(1, u), 27 * u), finish.Rail);
+                Art("mgp", Point(coin, 25 * u), new(25 * u));
+                Print(Point(coin + 31 * u, 20 * u), balance, finish.Sun, 1.25f);
+                if (label > 0) Print(Point(coin + 37 * u + digits, 14 * u), "金碟币", finish.Sub, .875f, false);
+                if (ImGui.IsMouseHoveringRect(Point(coin, h), at + new Vector2(divider, h)))
+                    ImGui.SetTooltip($"金碟币 {balance}    本次 {extra:+#,0;-#,0;0}");
+                right = coin;
+            }
+            else if (homeOver && small) ImGui.SetTooltip($"{balance} 金碟币");
+            var tag = new Vector2(Measure(BuildLabel) * .75f + 12 * u, 24 * u);
+            if (!small && right - left >= tag.X + 65 * u)
+            {
+                var loc = Point(left + 16 * u, tag.Y);
+                Solid(loc, tag, finish.Base);
+                Border(loc, tag, u, finish.Aqua);
+                Label(loc + new Vector2(6, 6) * u, BuildLabel, finish.Aqua, .75f);
+            }
+            Handle(at + new Vector2(left, 0), new(right - left, h - 4 * u));
+            if (active)
+            {
+                var p = at + new Vector2(0, h);
+                Solid(p, new(w, 36 * u), finish.High);
+                Solid(p + new Vector2(16, 14) * u, new(8 * u), finish.Aqua);
+                Print(p + new Vector2(33, 10) * u, Ellipsis(string.IsNullOrWhiteSpace(status) || status == "空闲" ? "任务进行中" : status,
+                    w - 132 * u), Ink);
+                var stop = p + new Vector2(w - 98 * u, 1 * u);
+                if (Hit("StopAll", stop, new(90 * u, 34 * u), out bool hover)) nav.Stop = true;
+                Center(stop, new(90 * u, 34 * u), "全部停止", hover ? Ink : 0xFF9E91);
+                h += 36 * u;
+            }
+            JoinBelow(at, h);
+        }
+    }
+}

@@ -43,7 +43,7 @@ public partial class PluginUI
             Art("seal", origin, new(icon));
             Label(origin + new Vector2(x, .14f * e), "金碟夜航", Gold, 1.35f);
             if (!slim)
-                Label(origin + new Vector2(x + 6.3f * e, .42f * e), "GildedWake  ·  v0.1.0.1", Mint, 1.06f);
+                Label(origin + new Vector2(x + 6.3f * e, .42f * e), $"GildedWake  ·  {BuildLabel}", Mint, 1.06f);
             Label(origin + new Vector2(x, 2.04f * e),
                 Ellipsis(slim ? "GildedWake  ·  Aldia098" : "FF14 金碟游乐场助手  ·  Aldia098 维护", room), Muted);
             Advance(origin, icon + .48f * e);

@@ -58,6 +58,7 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
     internal int Retries { get; private set; }
     internal bool Entered { get; private set; }
     internal bool SpokeToChick { get; set; }
+    internal bool Confirmed { get; private set; }
     internal bool Manual { get; private set; }
     // Directional input gives the player this climb. The explicit button gives
     // them the whole session, including what happens after a fall.
@@ -122,7 +123,13 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
         }
         if (e.End > 0 && e.End != End || e.Site != null && e.Site != Site) return RescueStep.Interrupted;
         if (e.Site == Site && e.End == End && e.Finished)
-            return Entered && SpokeToChick ? RescueStep.Succeeded : RescueStep.Unconfirmed;
+        {
+            if (!Entered || !SpokeToChick) return RescueStep.Unconfirmed;
+            Confirmed = true;
+        }
+        // The director may signal success before the last line of the chick's
+        // dialogue. Keep just that conversation alive, even if the flag clears.
+        if (Confirmed) return ownDialogue ? RescueStep.Hold : RescueStep.Succeeded;
         if (now >= End) return RescueStep.Expired;
         if (e.Site == null || e.End == 0)
         {
@@ -171,23 +178,32 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
         npc != 0 && npc == target && occupied && elapsedMs is >= 0 and < 18000;
 }
 
-internal readonly record struct RescueBlast(Vector3 Center, float Radius)
+internal readonly record struct RescueBomb(uint Id, Vector3 Pos, uint Name, uint Hp, uint MaxHp, bool Dead)
 {
-    internal bool Covers(Vector3 p)
+    internal const uint BaseId = 3782;
+    internal const uint NameId = 1385;
+    internal const uint Explosion = 3706;
+    internal const float Radius = 2f; // Action.EffectRange, not the size of the smoke.
+    private const float Clearance = .45f;
+    internal bool Live => Name == NameId && !Dead && (Hp != 0 || MaxHp == 0);
+
+    internal bool Covers(Vector3 p, float extra = 0)
     {
-        var d = p - Center;
-        return MathF.Abs(d.Y) < 1.75f && d.X * d.X + d.Z * d.Z <= Radius * Radius;
+        var d = p - Pos;
+        return MathF.Abs(d.Y) < 1.75f && d.X * d.X + d.Z * d.Z <= (Radius + extra) * (Radius + extra);
     }
 
-    // Also check a short walk segment. Never brake an airborne jump or hold a player inside a blast.
-    internal bool Blocks(Vector3 feet, Vector3 target, bool jump, bool inFlight)
+    // Check the full crossing before committing a jump. Both ends can be safe
+    // while the middle passes through a bomb on the same platform.
+    internal bool Blocks(Vector3 feet, Vector3 target, bool jump)
     {
-        if (inFlight || Covers(feet)) return false;
-        if (jump) return Covers(target);
+        const float ahead = 1.5f;
+        // Leave room for landing error and the first step after touching down.
+        if (jump && Covers(target, 1f)) return true;
         var step = target - feet;
         var length = step.Length();
         if (length < .01f) return false;
-        var t = Math.Clamp(Vector3.Dot(Center - feet, step) / (length * length), 0, Math.Min(1, 3f / length));
-        return Covers(feet + step * t);
+        var t = Math.Clamp(Vector3.Dot(Pos - feet, step) / (length * length), 0, jump ? 1 : Math.Min(1, ahead / length));
+        return t > 0 && Covers(feet + step * t, Clearance);
     }
 }

@@ -169,6 +169,14 @@ foreach (bool tour in new[]{false,true})
     Check(Act(f,joined,1116) == Climb && Act(f,won,1117) == Succeeded, "confirmed");
     Check(Act(f,joined,1118,manual:true) == Cancel && Act(f,joined,1118,player:82) == Cancel && Act(f,joined,1118,zone:388) == Cancel, "takeover");
     Check(Act(f,joined with {Site=RescueSite.Colossus}) == Interrupted && Act(f,posted with {End=2800}) == Interrupted, "drift");
+    f = New(tour);
+    Check(Act(f,joined) == Climb, "enter before early final flag");
+    f.SpokeToChick = true;
+    Check(Act(f,won,1117,talk:true) == Hold && Act(f,default,1118,talk:true) == Hold &&
+          Act(f,default,1119) == Succeeded, "finish the chick dialogue even if the confirmation is brief");
+    f = New(tour);
+    Check(Act(f,joined) == Climb, "enter before missing final flag");
+    f.SpokeToChick = true;
     Check(Act(f,posted,1120) == Hold && Act(f,posted,1124) == Unconfirmed,"never rejoin after final");
     f = New(tour);
     Check(Act(f,joined)==Climb,"resume current");
@@ -220,9 +228,5 @@ for(int i=1; i<=3; i++)
 }
 consent.TakeOver();
 Check(Act(consent,posted,1250)==Cancel,"no rejoin on manual fall");
-var blast = new RescueBlast(new(5,0,0), 3.45f);
-Check(blast.Blocks(Vector3.Zero,new(5,0,0),true,false), "unsafe landing");
-Check(blast.Blocks(Vector3.Zero,new(8,0,0),false,false), "unsafe walk");
-Check(!blast.Blocks(Vector3.Zero,new(5,0,0),true,true) && !blast.Blocks(new(3,0,0),new(4,0,0),true,false), "do not freeze on blast or in air");
-Check(!blast.Blocks(Vector3.Zero,new(5,3,0),true,false) && !blast.Blocks(Vector3.Zero,new(5,0,5),true,false),"other platform");
-Console.WriteLine($"Passed {checks} rescue checks. {plans} route plans on 4 graphs. Two sites, deadlines, handover, failed landings, dialogue, confirmed finish and warning geometry.");
+BombChecks.Run(Check);
+Console.WriteLine($"Passed {checks} rescue checks. {plans} route plans on 4 graphs. Two sites, deadlines, handover, failed landings, dialogue, confirmed finish, overlapping blasts and automatic resumption.");

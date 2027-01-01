@@ -105,11 +105,9 @@ public sealed class Runner(Movement movement)
     /// <summary>正在执行的一段；失败后保留失败的那段。</summary>
     public Leg? Current => current;
 
-    // Read-only rescue preview. Check a rolling jump before the previous walk can launch it.
+    // Rescue stops at each takeoff, so the approach and crossing are checked separately.
     internal Vector3? WalkTarget => current is Leg.Walk w && point < w.Points.Count ? w.Points[point] : null;
-    internal Vector3? JumpTarget => current is Leg.Jump j ? j.Leap.Landing :
-        current is Leg.Walk w && point == w.Points.Count - 1 && legs.TryPeek(out var next) && next is Leg.Jump n
-            ? n.Leap.Landing : null;
+    internal Vector3? JumpTarget => current is Leg.Jump j ? j.Leap.Landing : null;
     internal bool CommittedJump => current is Leg.Jump && (pressedAt >= 0 || pushStarted >= 0 || rolling || airborne);
 
     public int Remaining => legs.Count + (State == RunState.Running ? 1 : 0);

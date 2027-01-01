@@ -96,12 +96,20 @@ internal sealed unsafe class RescueContact
         nextReply = tick + 750;
     }
 
+    internal static bool ReachedChick(RescueSite site, Vector3 feet)
+    {
+        // The last jump can land inside the summit area but beyond interaction
+        // range. Keep walking the last route segment until the client agrees.
+        return site.OnSummit(feet) && (Vector3.DistanceSquared(feet, site.Summit) <= 1.5f * 1.5f ||
+            RescueWorld.Find(site, true) is { } chick && ObjectHelper.IsInInteractRange(chick));
+    }
+
     internal string Approach(RescueFlow flow, Vector3 feet, bool chick, long tick)
     {
         if (!chick && acceptedAt > 0) return "等待抵达起跳平台";
         var site = flow.Site!;
         var target = RescueWorld.Find(site, chick);
-        if (target != null && Vector3.Distance(feet, target.Position) < 3.45f)
+        if (target != null && ObjectHelper.IsInInteractRange(target))
         {
             ReleasePath();
             if (tick >= nextClick && !SelectYesnoHelper.IsVisible() && !TalkHelper.IsVisible() &&
@@ -115,9 +123,9 @@ internal sealed unsafe class RescueContact
             }
             return chick ? "与迷路的雏鸟互动" : "向报名员申请参加";
         }
-        if (chick) return "已到顶，正在寻找雏鸟";
+        if (chick) return target == null ? "已到顶，正在寻找雏鸟" : "已到顶，等待雏鸟可交互";
         var goal = target?.Position ?? site.Desk;
-        if (Vector3.Distance(feet, goal) <= 2.3f)
+        if (Vector3.Distance(feet, goal) <= (target == null ? 2.3f : 1.5f))
         {
             ReleasePath();
             if (atDesk == 0) atDesk = tick;

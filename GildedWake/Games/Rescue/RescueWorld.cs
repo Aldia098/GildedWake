@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-using System;
 using System.Collections.Generic;
-using System.Numerics;
 using Dalamud.Game.ClientState.Objects.Enums;
 using Dalamud.Game.ClientState.Objects.Types;
-using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using Saucy.Framework;
-using SirenBox.LeapOfFaith;
 using Flags = FFXIVClientStructs.FFXIV.Client.Game.GoldSaucer.GFateDirectorFlag;
-using SheetAction = Lumina.Excel.Sheets.Action;
 
 namespace Saucy;
 
@@ -32,62 +27,16 @@ internal static unsafe class RescueWorld
                 return obj;
         return null;
     }
-}
 
-internal sealed unsafe class RescueHazards
-{
-    private long nextScan;
-    private readonly List<RescueBlast> blasts = [];
-
-    internal bool Wait(RescueSite site, Runner runner, Vector3 pos, bool jumping, long tick)
+    // Only the single-use bomb NPC belongs to this event. Its ground action
+    // is instant, and the client can keep displaying the spent actor for seconds.
+    internal static void ReadBombs(RescueSite site, List<RescueBomb> samples)
     {
-        if (jumping || runner.CommittedJump) return false;
-        if (tick >= nextScan)
-        {
-            nextScan = tick + 90;
-            Scan(site);
-        }
-
-        foreach (var b in blasts)
-            if (b.Covers(pos)) return false;
-        foreach (var b in blasts)
-        {
-            if (runner.WalkTarget is { } walk && b.Blocks(pos, walk, false, false)) return true;
-            if (runner.JumpTarget is { } jump && b.Blocks(pos, jump, true, false)) return true;
-        }
-        return false;
-    }
-
-    private void Scan(RescueSite site)
-    {
-        blasts.Clear();
         foreach (var obj in Svc.Objects)
         {
-            if (obj.ObjectKind is not (ObjectKind.BattleNpc or ObjectKind.EventObj or ObjectKind.EventNpc)) continue;
-            var pos = obj.Position;
-            if (Vector3.DistanceSquared(pos, site.Summit) > 38 * 38) continue;
-            // Use the cast's reported point when available. Some area effects are instead
-            // short lived objects whose names describe the charge, with no cast bar.
-            if (obj is IBattleChara { IsCasting: true } caster && obj.ObjectKind == ObjectKind.BattleNpc)
-            {
-                var cast = ((BattleChara*)obj.Address)->GetCastInfo();
-                if (cast != null && cast->IsCasting &&
-                    Svc.Data.GetExcelSheet<SheetAction>().GetRowOrDefault(cast->ActionId) is { } action &&
-                    (caster.NameId == 3099 || Explosive(action.Name.ToString())))
-                {
-                    var p = cast->TargetLocation;
-                    Vector3 target = new(p.X, p.Y, p.Z);
-                    if (!site.NearCourse(target) && action.CastType == 2) target = pos;
-                    if (site.NearCourse(target))
-                        blasts.Add(new(target, (action.EffectRange is > 0 and < 10 ? action.EffectRange : 3) + .45f));
-                    continue;
-                }
-            }
-            if (site.NearCourse(pos) && Explosive(obj.Name.TextValue)) blasts.Add(new(pos, 3.45f));
+            if (obj.ObjectKind != ObjectKind.BattleNpc || obj.BaseId != RescueBomb.BaseId ||
+                obj is not IBattleChara bomb || !site.NearCourse(bomb.Position)) continue;
+            samples.Add(new(bomb.EntityId, bomb.Position, bomb.NameId, bomb.CurrentHp, bomb.MaxHp, bomb.IsDead));
         }
     }
-
-    internal static bool Explosive(string text) =>
-        text.Contains("炸弹") || text.Contains("爆弹") || text.Contains("爆弾") ||
-        text.Contains("炸彈") || text.Contains("爆彈") || text.Contains("bomb", StringComparison.OrdinalIgnoreCase);
 }

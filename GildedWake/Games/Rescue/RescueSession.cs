@@ -21,7 +21,7 @@ internal static class RescueSession
     internal static bool Working => flow?.Site != null;
     internal static bool OnTour => flow?.OnTour == true;
     internal static string Message { get; private set; } = "";
-    internal static int Picture => flow == null ? -1 : Manual ? heldPose : summitSince != 0 ? 22 :
+    internal static int Picture => flow == null ? -1 : Manual ? heldPose : flow.Confirmed ? 22 : summitSince != 0 ? 21 :
         climb?.WaitingForBlast == true ? 7 : Jumps <= 0 ? 0 :
         Landed * 2 < Jumps ? Landed * 11 / Jumps : Math.Clamp(Landed * 20 / Jumps + 1, 11, 21);
     internal static bool East => flow?.Site == RescueSite.Colossus;
@@ -131,7 +131,8 @@ internal static class RescueSession
                 climb?.Release();
                 if (loadingSince == 0) loadingSince = tick;
                 if (tick - loadingSince > 20000) Stop("等待场地超时，已交还控制。");
-                else if (!session.Manual && !loading && Contact.Reply(session, now, tick, stopAfter)) Message = "等待营救结果";
+                else if (!session.Manual && !loading && Contact.Reply(session, now, tick, stopAfter))
+                    Message = session.Confirmed ? "已救下小雏鸟，正在结束对话" : "等待营救结果";
                 else Message = "等待场地确认";
                 return;
             case RescueStep.Retry:
@@ -187,9 +188,10 @@ internal static class RescueSession
             return;
         }
         onPlatform = true;
-        if (!air && session.Site!.OnSummit(pos))
+        var course = session.Site!;
+        if (!air && (summitSince != 0 ? course.OnSummit(pos) : RescueContact.ReachedChick(course, pos)))
         {
-            climb?.Release();
+            climb?.Release(landedAtSummit: true);
             if (summitSince == 0) summitSince = tick;
             if (tick - summitSince >= 23000)
             {
@@ -205,7 +207,7 @@ internal static class RescueSession
             Stop("雏鸟互动后位置发生变化，请确认结果。");
             return;
         }
-        climb ??= new RescueClimb(session.Site!);
+        climb ??= new RescueClimb(course);
         var error = climb.Tick(pos, tick, session.End - now, air, player!.StatusList.Any(static s => s.StatusId == 4209));
         if (error != null) Stop(error);
         else Message = climb.Message;

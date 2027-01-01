@@ -16,6 +16,12 @@ if (!verify && args.Length != 2)
     throw new ArgumentException("RescueMaps <game/sqpack> <route directory> [--verify]");
 using var game = new GameData(args[0], new LuminaOptions
     { DefaultExcelLanguage = Language.ChineseSimplified, LoadMultithreaded = false });
+var actor = game.GetExcelSheet<BNpcBase>()!.GetRow(RescueBomb.BaseId);
+var nameRow = game.GetExcelSheet<BNpcName>()!.GetRow(RescueBomb.NameId);
+var blast = game.GetExcelSheet<Lumina.Excel.Sheets.Action>()!.GetRow(RescueBomb.Explosion);
+if (blast.CastType != 2 || blast.Cast100ms != 0 || blast.EffectRange != RescueBomb.Radius)
+    throw new InvalidDataException("Check the rescue bomb's shape, casting time and range");
+Console.WriteLine($"{nameRow.Singular} ({actor.RowId}/{nameRow.RowId}) · {blast.Name} ({blast.RowId}) · radius {blast.EffectRange}");
 var zone = game.GetExcelSheet<TerritoryType>()!.GetRow(144);
 var root = "bg/" + zone.Bg.ToString().Split("/level")[0] + "/";
 var layers = game.GetFile<LgbFile>(root + "level/bg.lgb")!.Layers;

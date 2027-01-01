@@ -18,7 +18,7 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
     private RoutePlanner? planner;
     private Route? route;
     private Task<Plan>? planning;
-    private long restUntil, waitSince;
+    private long restUntil, waitSince = -1, shownSeconds;
     private Vector3? unmatched;
     private bool jog;
     private Vector3 origin;
@@ -29,7 +29,7 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
     internal int Jumps => previousJumps + (route?.Jumps ?? 0);
     internal int Landed => previousJumps + (runner is { State: RunState.Running } r ?
         route?.LandedJumps(r.Remaining) ?? 0 : 0);
-    internal bool WaitingForBlast => waitSince != 0;
+    internal bool WaitingForBlast => waitSince >= 0;
     internal bool Manual => movement?.UserInput == true;
 
     private static Plan Compute(RescueSite site, Vector3 pos, bool jog, long remaining, PackedCourse? cached, RoutePlanner? earlier)
@@ -44,15 +44,19 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
         catch (Exception ex) { return new(null, null, null, ex); }
     }
 
-    internal void Release()
+    internal void Release(bool landedAtSummit = false)
     {
         // A plan is pure and has no actuator. A discarded plan must never start its own run.
         if (planning != null) { planning = null; planner = null; }
-        previousJumps = Landed;
+        // The session checks interaction range before Runner sees the first
+        // grounded frame. Count that last crossing once, even with no walk off.
+        previousJumps = Landed + (landedAtSummit && runner is { State: RunState.Running, CommittedJump: true } ? 1 : 0);
         route = null;
         runner?.Cancel();
         movement?.Release();
-        waitSince = 0;
+        hazards.Reset();
+        waitSince = -1;
+        shownSeconds = 0;
     }
 
     internal string? Tick(Vector3 feet, long tick, long remaining, bool air, bool fast)
@@ -69,13 +73,26 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
             }
             if (hazards.Wait(site, runner, feet, air, tick))
             {
-                if (waitSince == 0) waitSince = tick;
-                if (tick - waitSince > 9500) return "前方危险持续过久，已交还控制。";
                 runner.Hold();
-                Message = "等待前方爆弹消失";
+                if (!WaitingForBlast)
+                {
+                    waitSince = tick;
+                    Message = "等待前方炸弹爆炸";
+                }
+                long seconds = (tick - waitSince) / 1000;
+                if (seconds >= 2 && seconds != shownSeconds)
+                {
+                    if (shownSeconds == 0)
+                        Svc.Log.Information($"[小雏鸟] {site.Key} 等待落弹间隙，已跳 {Landed}/{Jumps}，脚下 {feet:F2}，炸弹 {hazards.BlockedAt:F2}");
+                    shownSeconds = seconds;
+                    Message = $"前方落弹 · 已等 {seconds} 秒，安全后自动继续";
+                }
                 return null;
             }
-            waitSince = 0;
+            if (shownSeconds > 0)
+                Svc.Log.Information($"[小雏鸟] {site.Key} 继续攀登，等待 {(tick - waitSince) / 1000f:F1} 秒");
+            waitSince = -1;
+            shownSeconds = 0;
             runner.Update();
             if (runner.State == RunState.Running)
             {

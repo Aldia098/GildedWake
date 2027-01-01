@@ -187,6 +187,8 @@ internal readonly record struct RescueBomb(uint Id, Vector3 Pos, uint Name, uint
     private const float Clearance = .45f;
     internal bool Live => Name == NameId && !Dead && (Hp != 0 || MaxHp == 0);
 
+    internal bool Overlaps(RescueBomb other) => Covers(other.Pos, Radius + 2 * Clearance);
+
     internal bool Covers(Vector3 p, float extra = 0)
     {
         var d = p - Pos;

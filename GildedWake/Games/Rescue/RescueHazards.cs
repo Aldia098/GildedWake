@@ -60,6 +60,16 @@ internal sealed class RescueHazards
         }
     }
 
+    // A fresh landing can become a trap when an older blast blocks the next
+    // step. Wait outside overlapping zones until the earlier bomb is spent.
+    private bool NearOlderBlast(Fuse fuse, long tick)
+    {
+        foreach (var other in current)
+            if (other.First < fuse.First && tick - other.First < MaxFuseMs && other.Bomb.Overlaps(fuse.Bomb))
+                return true;
+        return false;
+    }
+
     internal bool Wait(RescueSite site, Runner runner, Vector3 feet, bool air, long tick)
     {
         // Keep observing through a jump without interrupting the approach or flight.
@@ -67,13 +77,13 @@ internal sealed class RescueHazards
         if (air || runner.CommittedJump) return false;
         // Rescue always comes to rest at the takeoff. The next leg has its own
         // landing check before any movement. Don't block a long approach for it.
-        var walk = runner.WalkTarget;
+        var walk = runner.WalkTarget(feet);
         if ((walk ?? runner.JumpTarget) is not { } target) return false;
         bool wait = false;
         foreach (var fuse in current)
         {
             long age = tick - fuse.First;
-            if (age >= MaxFuseMs || fuse.Fresh && age < ApproachMs) continue;
+            if (age >= MaxFuseMs) continue;
             // A newly spawned bomb behind us must not push us into an older
             // one. Leave the spot before the nearer fuse can actually go off.
             if (fuse.Bomb.Covers(feet))
@@ -82,6 +92,7 @@ internal sealed class RescueHazards
                 continue;
             }
             if (wait || !fuse.Bomb.Blocks(feet, target, walk == null)) continue;
+            if (fuse.Fresh && age < ApproachMs && !NearOlderBlast(fuse, tick)) continue;
             BlockedAt = fuse.Bomb.Pos;
             wait = true;
         }

@@ -31,6 +31,10 @@ public static class JumpPhysics
     /// <summary>一起步就按跳跃时的离地速度，再低就控制不了。</summary>
     public const float MinSpeed = Acceleration * LiftDelay;
 
+    // A jump within this range of either limit can use a standing start or
+    // a full run-up without timing an intermediate speed to a single frame.
+    internal const float SpeedTolerance = .2f;
+
     public const float PeakHeight = LiftSpeed * LiftSpeed / (2 * Gravity);
 
     /// <summary>离地 <paramref name="time"/> 秒后的高度差。</summary>

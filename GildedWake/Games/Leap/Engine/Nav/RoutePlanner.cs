@@ -262,9 +262,20 @@ public sealed class RoutePlanner
     {
         // 贴着边走容易掉，能走中间就走中间。
         MoveKind.Walk => edge.Seconds * (1 + (FullMargin - graph.MarginOf(edge.Target)) * 2) + trouble[edge.Target],
-        MoveKind.Jump => edge.Seconds + (1 - edge.Leap!.Reliability) * FallSeconds + failures.GetValueOrDefault((node, edge.Target)) * FailureSeconds,
+        MoveKind.Jump => edge.Seconds + JumpRisk(edge.Leap!) + failures.GetValueOrDefault((node, edge.Target)) * FailureSeconds,
         _ => deadPads.Contains(edge.Launch!.Pad) ? float.PositiveInfinity : edge.Seconds,
     };
+
+    private float JumpRisk(Leap leap)
+    {
+        var risk = (1 - leap.Reliability) * FallSeconds;
+        // At 20 fps each frame adds 1.5 yalms/s to a standing run-up.
+        // In rescue, allow a half-second detour for a less timing-sensitive jump.
+        if (PreserveTakeoffs && leap.Speed > JumpPhysics.MinSpeed + JumpPhysics.SpeedTolerance &&
+            leap.Speed < graph.Speed - JumpPhysics.SpeedTolerance)
+            risk += .5f;
+        return risk;
+    }
 
     private (float[] Cost, (int Node, int Edge)[] Previous) Dijkstra(int source)
     {

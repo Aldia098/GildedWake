@@ -49,7 +49,7 @@ public sealed class Runner(Movement movement)
     private const double GroundedSeconds = 0.05;
 
     /// <summary>计划速度接近满速的跳跃才能跑动中直接起跳；跑动转向 75° 以内实测不掉速。</summary>
-    private const float RollMargin = 0.2f;
+    private const float RollMargin = JumpPhysics.SpeedTolerance;
     private const float RollSide = 0.2f;
     private const float SureLanding = 0.7f;
     private const float RollBefore = 0.3f;
@@ -106,7 +106,8 @@ public sealed class Runner(Movement movement)
     public Leg? Current => current;
 
     // Rescue stops at each takeoff, so the approach and crossing are checked separately.
-    internal Vector3? WalkTarget => current is Leg.Walk w && point < w.Points.Count ? w.Points[point] : null;
+    internal Vector3? WalkTarget(Vector3 position) =>
+        current is Leg.Walk w && point < w.Points.Count ? w.Points[ApproachIndex(w, position)] : null;
     internal Vector3? JumpTarget => current is Leg.Jump j ? j.Leap.Landing : null;
     internal bool CommittedJump => current is Leg.Jump && (pressedAt >= 0 || pushStarted >= 0 || rolling || airborne);
 
@@ -178,7 +179,7 @@ public sealed class Runner(Movement movement)
         switch (current)
         {
             case Leg.Walk walk:
-                UpdateWalk(walk, position, now);
+                UpdateWalk(walk, position, now, frame);
                 break;
             case Leg.Jump jump:
                 UpdateJump(jump.Leap, position, now, frame);
@@ -216,7 +217,17 @@ public sealed class Runner(Movement movement)
 
     private static bool Jumping => Svc.Condition[ConditionFlag.Jumping] || Svc.Condition[ConditionFlag.Jumping61];
 
-    private void UpdateWalk(Leg.Walk walk, Vector3 position, double now)
+    // A rescue platform can turn sharply within a single step. The bomb check
+    // and the runner must use the same direction on the frame we turn.
+    private int ApproachIndex(Leg.Walk walk, Vector3 position)
+    {
+        var i = point;
+        while (PreserveTakeoffs && i < walk.Points.Count - 1 && Flat(walk.Points[i], position) <= PassTolerance)
+            i++;
+        return i;
+    }
+
+    private void UpdateWalk(Leg.Walk walk, Vector3 position, double now, float frame = 0)
     {
         if (legs.TryPeek(out var next) && next is Leg.Ride ride)
         {
@@ -246,6 +257,14 @@ public sealed class Runner(Movement movement)
             return;
         }
 
+        var index = ApproachIndex(walk, position);
+        if (point != index)
+        {
+            point = index;
+            legStarted = now;
+            segmentStart = position.Y;
+        }
+
         // 后面还是走路（比如路过奖牌）就不用停。
         var target = walk.Points[point];
         var last = point == walk.Points.Count - 1 && next is not Leg.Walk;
@@ -271,6 +290,15 @@ public sealed class Runner(Movement movement)
             if (Speed < StillSpeed && !Jumping)
                 Next();
 
+            return;
+        }
+
+        // At low frame rates one step can cross the entire takeoff area. Stop
+        // and take a shorter step from rest instead of running past the lip.
+        if (PreserveTakeoffs && last && Speed > maxSpeed * .75f && Speed * frame > 2 * StopTolerance &&
+            offset.Length() < Speed * Math.Min(frame, .06f))
+        {
+            movement.Drive(null);
             return;
         }
 
@@ -342,7 +370,11 @@ public sealed class Runner(Movement movement)
             var actual = new Vector2(leap.Landing.X - position.X, leap.Landing.Z - position.Z);
             var planned = new Vector2(leap.Landing.X - leap.Stand.X, leap.Landing.Z - leap.Stand.Z).Length();
             heading = actual.Length() > 0.3f ? Vector2.Normalize(actual) : leap.Direction;
-            var speed = Math.Clamp(leap.Speed + (actual.Length() - planned) / leap.Seconds, JumpPhysics.MinSpeed, maxSpeed);
+            // A standing hop has no charging frame. A few centimetres of
+            // takeoff error must not turn it into a run-up on a narrow ledge.
+            var speed = PreserveTakeoffs && leap.Speed <= JumpPhysics.MinSpeed + JumpPhysics.SpeedTolerance
+                ? JumpPhysics.MinSpeed
+                : Math.Clamp(leap.Speed + (actual.Length() - planned) / leap.Seconds, JumpPhysics.MinSpeed, maxSpeed);
             pressDelay = JumpPhysics.PressDelay(speed);
             plannedSpeed = speed;
             pushStarted = now;
@@ -357,7 +389,10 @@ public sealed class Runner(Movement movement)
             var elapsed = now - pushStarted;
             var liftSpeed = (Speed > 0.05f ? Speed + JumpPhysics.Acceleration * frame / 2 : 0) + JumpPhysics.Acceleration * JumpPhysics.LiftDelay;
             // 全速跳要等加满速，所以不减那半帧；按时间硬等会多冲 0.3 米，落点跟着偏。
-            var full = plannedSpeed >= maxSpeed - 0.15f;
+            // A small correction of the standing position should not make a
+            // full-speed crossing launch a whole frame early.
+            var full = plannedSpeed >= maxSpeed - 0.15f ||
+                PreserveTakeoffs && leap.Speed >= maxSpeed - JumpPhysics.SpeedTolerance;
             var enough = MathF.Min(plannedSpeed, maxSpeed) - (full ? 0 : JumpPhysics.Acceleration * frame / 2);
             // 脚前顶着小棱时人不动，但内部速度照样在涨，只能按时间算。
             var blocked = Speed < StillSpeed && elapsed >= frame * 2.5f && elapsed >= pressDelay;

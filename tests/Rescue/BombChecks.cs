@@ -79,5 +79,46 @@ internal static class BombChecks
         check(Wait(9100) && !Wait(9150, true), "check crossing before the jump, not in flight");
         runner.Cancel();
         actors.Clear();
+
+        // First bomb lies beyond this jump. It still matters if a new one
+        // appears on the landing and there is no space to wait between them.
+        runner.Start([jump], 6, "rescue-overlap");
+        hazards.Reset();
+        var far = front with { Id = 54, Pos = feet + ahead * 8.35f };
+        actors.Add(far);
+        for (int t = 0; t < 600; t += 100) check(!Wait(t), "clear approach beside a distant blast");
+        actors.Add(front);
+        check(Wait(600), "do not enter a fresh overlapping blast while the exit is blocked");
+        actors.Reverse();
+        check(Wait(700), "overlap does not depend on scan order");
+        actors[1] = far with { Hp = 0 };
+        check(!Wait(800), "fresh landing opens as soon as the earlier blast clears");
+        check(!front.Overlaps(far with { Pos = far.Pos + Vector3.UnitY * 3 }), "different elevations stay independent");
+        actors.Clear();
+        runner.Cancel();
+
+        // At 20 fps a full-speed step is longer than the stop area. Exercise
+        // the turn and bomb look-ahead before the old heading can persist.
+        var corner = feet + Vector3.UnitX * .2f;
+        runner.Start([new Leg.Walk([corner, corner + ahead * .1f, goal])], 6, "rescue-turn");
+        hazards.Reset();
+        actors.Add(front);
+        check(Wait(9200), "look through short waypoints to the hazard after a bend");
+        actors.Clear();
+        check(!Wait(9300), "bend opens");
+        runner.Update();
+        check(movement.Direction is { Y: < 0, X: 0 }, "turn immediately at the bend");
+        runner.Cancel();
+
+        runner.Start([new Leg.Walk([feet + ahead * .55f]), jump], 6, "rescue-brake");
+        runner.Update();
+        Svc.Objects.LocalPlayer.Position = feet + ahead * .30f;
+        MotionRecorder.Time = .05;
+        runner.Update();
+        check(movement.Direction == null && runner.Current is Leg.Walk, "brake before crossing the takeoff");
+        MotionRecorder.Time = .10;
+        runner.Update();
+        check(movement.Direction is { Y: < 0 }, "finish the approach from rest");
+        runner.Cancel();
     }
 }

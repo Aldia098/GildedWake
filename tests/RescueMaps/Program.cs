@@ -6,6 +6,7 @@ using Lumina;
 using Lumina.Data;
 using Lumina.Data.Files;
 using Lumina.Excel.Sheets;
+using SirenBox.LeapOfFaith;
 using SirenBox.LeapOfFaith.Nav;
 using Saucy;
 using System.Numerics;
@@ -118,9 +119,8 @@ foreach (var (site, name, entry, target, layer, x, z) in new[] {
     }
 }
 
-// Check nominal and four offset takeoffs, rounding the charge to the nearest
-// simulated frame. A runner near full speed waits until its speed is reached.
-// This verifies the model against the map, not latency or server-side events.
+// Try the actual runner at the planned takeoff and four nearby positions.
+// The movement input and clock are local. The flight uses the map surfaces.
 static int TestJumps(Route route, NavGraph graph, Terrain terrain, float maxSpeed)
 {
     var attempts = 0;
@@ -131,20 +131,15 @@ static int TestJumps(Route route, NavGraph graph, Terrain terrain, float maxSpee
         var planned = new Vector2(delta.X, delta.Z);
         var v = Vector2.Normalize(planned);
         var side = new Vector2(-v.Y, v.X);
-        foreach (var fps in new[] { 30, 60, 90, 120, 144 })
+        foreach (var fps in new[] { 20, 24, 30, 60, 90, 120, 144, 240 })
         foreach (var error in new[] { Vector2.Zero, v, -v, side, -side })
         {
             Vector3 stand = leap.Stand + new Vector3(error.X, 0, error.Y) * .105f;
             var y = terrain.GroundBelow(stand.X, stand.Z, stand.Y + .35f, stand.Y - .35f);
             if (y == null) throw new InvalidDataException($"Unstable takeoff {stand}");
             stand.Y = y.Value;
-            var actual = new Vector2(leap.Landing.X - stand.X, leap.Landing.Z - stand.Z);
-            var speed = Math.Clamp(leap.Speed + (actual.Length() - planned.Length()) / leap.Seconds,
-                JumpPhysics.MinSpeed, maxSpeed);
-            var frames = JumpPhysics.PressDelay(speed) * fps;
-            var charged = speed >= maxSpeed - .15f ? MathF.Ceiling(frames) : MathF.Round(frames);
-            var velocity = Math.Min(maxSpeed, (charged / fps + JumpPhysics.LiftDelay) * JumpPhysics.Acceleration);
-            var flight = graph.Fly(stand, Vector2.Normalize(actual), velocity);
+            var (heading, speed) = Launch(leg, stand, maxSpeed, fps);
+            var flight = graph.Fly(stand, heading, speed);
             if (flight == null || MathF.Abs(flight.Value.Point.Y - leap.Landing.Y) > .7f ||
                 new Vector2(flight.Value.Point.X - leap.Landing.X, flight.Value.Point.Z - leap.Landing.Z).Length() > 1.3f)
                 throw new InvalidDataException($"Trajectory at {fps} fps: {stand} to {leap.Landing}, got {flight?.Point}");
@@ -152,6 +147,31 @@ static int TestJumps(Route route, NavGraph graph, Terrain terrain, float maxSpee
         }
     }
     return attempts;
+}
+
+static (Vector2, float) Launch(Leg.Jump leg, Vector3 start, float maxSpeed, int fps)
+{
+    using var movement = new Movement();
+    var runner = new Runner(movement) { PreserveTakeoffs = true };
+    var player = Svc.Objects.LocalPlayer!;
+    player.Position = start;
+    runner.Start([leg], maxSpeed, "rescue-map");
+    var speed = 0f;
+    for (int i = 0; i < fps; i++)
+    {
+        MotionRecorder.Time = (double)i / fps;
+        runner.Update();
+        if (movement.Direction is not { } dir || dir.LengthSquared() < .000001f)
+            throw new InvalidDataException($"Missing launch direction at {start}");
+        dir = Vector2.Normalize(dir);
+        if (movement.JumpRequests > 0)
+            return (dir, Math.Min(maxSpeed, speed + JumpPhysics.LiftDelay * JumpPhysics.Acceleration));
+        var next = Math.Min(maxSpeed, speed + JumpPhysics.Acceleration / fps);
+        var step = dir * ((speed + next) / (2 * fps));
+        player.Position += new Vector3(step.X, 0, step.Y);
+        speed = next;
+    }
+    throw new InvalidDataException($"No takeoff at {start} at {fps} fps");
 }
 
 static unsafe void ReadMesh(byte[] raw, Matrix4x4 world, ulong value, ulong mask, uint id, List<Triangle> triangles)

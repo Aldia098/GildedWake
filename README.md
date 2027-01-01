@@ -4,7 +4,7 @@
 
 一个面向 FF14 国服金碟游乐场的像素导览插件。点选地图上的七个区域，进入比赛、培养、小游戏或机遇任务。常用的子菜单可以单独收藏。
 
-**国服卫月 API 15 · v0.1.0.10**　[下载本地安装包](https://github.com/Aldia098/GildedWake/releases/latest/download/GildedWake.zip) · [版本记录](https://github.com/Aldia098/GildedWake/releases) · [离线预览](#浏览器预览) · [构建说明](#构建与检查)
+**国服卫月 API 15 · v0.1.0.11**　[下载本地安装包](https://github.com/Aldia098/GildedWake/releases/latest/download/GildedWake.zip) · [版本记录](https://github.com/Aldia098/GildedWake/releases) · [离线预览](#浏览器预览) · [构建说明](#构建与检查)
 
 ## 卫月安装
 
@@ -50,6 +50,10 @@ https://raw.githubusercontent.com/Aldia098/GildedWake/main/pluginmaster.json
 
 「设置 → 界面缩放」默认跟随卫月，也可单独选择 100%、125%、150%、175% 或 200%。此设置只影响金碟夜航。内容超出窗口时才显示滚动条。宽窗口下，时间表和巡回按钮固定在首页底部。窄窗口下，按钮跟在项目列表后面。
 
+点「统计」可在本次与累计之间切换。[按项目查看](docs/images/native-statistics-mixed.png) 的蓝条表示该项目收入占所选范围内金碟币总收入的比例。点项目可展开局数和收支。只有支出的项目直接显示花费。
+
+「收支明细」每页 5 条，每个范围只保留最近 50 条，可筛选收入或支出。累计总额和各项目局数会一直保留，直到手动重置。升级时会移除超出上限的旧明细。新增项目从升级后开始记账，旧版漏记的奖励无法补录。部分玩法按参加状态和结算前后的金碟币余额变化记账，没有识别到来源的变动不计入项目。
+
 在「陆行鸟广场 → 培养」选择按羽色和星级选育，选定配对后，「下一胎预估」会显示父母、登记全 4 星的概率、命中羽色的概率、本胎达标概率、预计配种费和预算上限。悬停可查看亲鸟证书或估算依据。配对需要先退役时，可先查看预估，允许退役仍需单独勾选。赛鸟满级且没有训练项目时，「返回比赛」只打开比赛页。
 
 [赛鸟培养](docs/images/native-stable.png) · [训练偏好](docs/images/native-train.png) · [全部功能](docs/images/native-menu.png) · [时间表](docs/images/native-timeline.png) · [设置](docs/images/native-settings.png) · [比赛设置](docs/images/native-race-full.png) · [巡回安排](docs/images/native-tour.png) · [游乐机街](docs/images/native-arcade-desk.png) · [对照浏览器预览](docs/images/guide.png)
@@ -73,7 +77,7 @@ https://raw.githubusercontent.com/Aldia098/GildedWake/main/pluginmaster.json
 
 [三条赛道的起跑和冲线动图](docs/images/course-motion.gif) · [荒野大道的广场近景与起终点对照](docs/images/course-flag.gif)　动图使用离线示例进度。
 
-下图是插件界面在本地测试程序中绘制的任务小窗。小窗和比赛横幅在相邻两次赛程读数之间逐帧移动赛鸟。读数中断时保留当前位置，冲线后立即显示终点。名次、体力和赛程百分比直接使用比赛读数。更多截图见 [比赛横幅](docs/images/native-race-forest.png)、[全景活动摘要](docs/images/native-wide-gate.png) 和 [插件关于页](docs/images/native-about.png)。
+下图是插件界面在本地测试程序中绘制的任务小窗。比赛时，小窗和横幅根据赛鸟的实际位移逐帧前进，并用赛程读数校正位置。暂时读不到位置时，动画会平滑过渡到最近收到的进度。冲线后立即显示终点。名次、体力和赛程百分比直接使用比赛读数。更多截图见 [比赛横幅](docs/images/native-race-forest.png)、[全景活动摘要](docs/images/native-wide-gate.png) 和 [插件关于页](docs/images/native-about.png)。
 
 ![恬静小路的任务小窗](docs/images/native-mini-forest.png)
 

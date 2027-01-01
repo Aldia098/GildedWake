@@ -212,7 +212,10 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
     if(phases.at(-1)!==r.phase)phases.push(r.phase);
     if(r.phase==='race'){
      const x=Number(data.bird);seen.add(Math.floor(a.p*100));poses.add(data.pose);
-     if((previous===-Infinity && x!==24)||x<previous||Math.abs(+miniBox.dataset.progress-a.p*100)>.15||Math.abs(x-(24+(miniCanvas.width-105)*a.p))>1.1)fails.push([x,a.p]);
+     // Leave room for the pointed start flag. The finish pole is unchanged.
+     const startX=28,finishX=miniCanvas.width-81;
+     if((previous===-Infinity && x!==startX)||(a.finished&&x!==finishX)||x<previous||
+        Math.abs(+miniBox.dataset.progress-a.p*100)>.15||Math.abs(x-(startX+(finishX-startX)*a.p))>1.1)fails.push([x,a.p]);
      previous=x;if(a.finished)course.push(x)
     }
     if(r.phase==='queue'&&r.done===1)return resolve({phases,poses:poses.size,positions:seen.size,finish:course.length,failures:fails.slice(0,3),done:r.done,progress:a.p,paid:s.mgp>first,ms:now-start});

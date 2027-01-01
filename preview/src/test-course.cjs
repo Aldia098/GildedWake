@@ -67,8 +67,9 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
       }
       return {height,mint}
      };
-     const base=column(start,12),tip=column(start,29),check=column(flag,29);
-     ok(base.height>tip.height&&tip.mint>=2&&base.mint>tip.mint&&check.mint===0&&check.height===14,'start or finish shape '+t+' '+f);
+     const base=column(start,12),tip=column(start,32),check=column(flag,29);
+     ok(base.height>tip.height&&tip.mint===1&&tip.height===3&&column(start,33).height===1&&
+        column(start,34).height===0&&check.mint===0&&check.height===14,'start or finish shape '+t+' '+f);
      ok(flag.width===poleWidth&&flag.height===58,'flag bounds '+t);
      ok(ribbonTile('finish-flag'+t,f).toDataURL()===flag.toDataURL()&&ribbonTile('start-flag'+t,f).toDataURL()===start.toDataURL(),'wrong miniature flag '+t);
      const alpha=(x,y)=>flag.getContext('2d').getImageData(x,y,1,1).data[3];
@@ -132,6 +133,8 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
       s.run.elapsed=q*s.run.duration/100;displayRace(road,q,833,true,false,true);
       checkLabels(road,'live');
       const x=Number(runner.dataset.x),b=runner.getBoundingClientRect(),r=road.getBoundingClientRect();
+      const flag=road.querySelector('.start-banner').getBoundingClientRect();
+      ok(b.left+b.width*.14>=flag.left+flag.width*34/poleWidth,'tail overlaps flag '+w+' '+i);
       ok(x>=last&&x>=0&&x+runner.clientWidth*74/78<=road.clientWidth+1,'runner outside '+w+' '+i+' '+q);
       ok(Math.abs(+road.dataset.progress-q)<.01&&Math.abs(ribbonInfo().p*100-q)<.01,'mismatched progress '+i+' '+q);
       ok(b.bottom<=r.bottom+.5&&b.top>=r.top,'vertical crop '+w);

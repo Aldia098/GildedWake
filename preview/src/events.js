@@ -15,6 +15,8 @@ function action(cmd){
  case 'minimize':miniToggle(true);return;
  case 'restore':miniToggle(false);return;
  case 'area':openArea(k);return;
+ case 'logPage':s.logPage=i;break;
+ case 'fullStats':dismiss();s.logScope=s.logPage=s.logTab=0;action('page:13');return;
  case 'skin':changeSkin(i);return;
  case 'wide':panoramaMode=!!i;changeSkin(skin);return;
  case 'pinItem':favoriteItem(k);return;
@@ -81,6 +83,7 @@ document.addEventListener('click',ev=>{
  if(b?.dataset.act==='resetScope'){
   if(!ev.ctrlKey){toast('按住 Ctrl 再点一次，只会重置所选预览统计');return}
   if(s.logScope)s.ledger=[];else s.results=[];
+  s.reports[s.logScope]={};s.logTab=s.logPage=0;
   draw();toast('所选预览统计已重置');return
  }
  if(b&&!b.disabled)action(b.dataset.act);
@@ -97,6 +100,7 @@ document.addEventListener('change',ev=>{
  else if(key.startsWith('gate'))s.gate[+key.slice(-1)]=value;
  else if(key.startsWith('showEvent'))s.timetable[+key.slice(-1)]=value;
  else s[key]=value;
+ if(key==='logScope'||key==='logTab')s.logPage=0;
  if(key==='triad')loadArcade();
  if(key==='lottoMode'&&!s.lottoMode)s.lottoNumbers=s.lottoNumbers.map(x=>x.padStart(4,'0'));
  draw();const fresh=document.querySelector((popup?'#modal ':'#main ')+'[data-key="'+key+'"]');fresh?.focus({preventScroll:true});

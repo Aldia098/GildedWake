@@ -104,7 +104,7 @@ function raceSky(host,now,calm,force){
 // Keep the tail clear of the start pennant and bring the breast to the finish post.
 function coursePosition(width,size,progress,pole,flagWidth){
  const end=Math.floor(Math.min(pole-.63*size,width-size*74/78-2));
- const start=Math.min(end,Math.round(Math.max(width*.018,flagWidth*31/poleWidth-size*.14)));
+ const start=Math.min(end,Math.round(Math.max(width*.018,flagWidth*35/poleWidth-size*.14)));
  return start+Math.round((end-start)*roadLimit(progress)/100)
 }
 function displayRace(host,reading,now,running,calm,force){

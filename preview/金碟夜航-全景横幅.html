@@ -363,6 +363,27 @@ dialog.library{width:min(1020px,95vw)}
 .about-sky>div:last-child{display:grid;gap:1px 14px;grid-template-columns:auto 1fr;position:relative;padding-left:5px}
 .about-sky>div img{grid-row:span 2}
 .by-room{gap:18px}
+.project summary{list-style:none;cursor:pointer;display:grid;gap:6px}
+.project summary:hover{color:var(--mint)}
+.project summary .row:before{content:'›'}
+.project[open] summary .row:before{content:'▾'}
+.project .info{margin-top:5px}
+.tags .choice:has([data-key="logTab"]){width:136px;max-width:55%}
+.tags select[data-key="logTab"]{width:100%}
+.project-share{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;color:var(--sub);font-size:14px}
+.log-pager{display:flex;justify-content:space-between;text-align:center;align-items:center;gap:6px;color:var(--sub);font-size:14px;margin-bottom:12px}
+.log-pager button{flex:none;min-width:76px}
+.log-limit:before{content:' · '}
+@media(max-width:580px){
+ .log-limit{display:block}.log-limit:before{content:none}
+ .log-pager button{min-width:0;padding:0 5px;font-size:14px}
+ .log-pager{flex-wrap:wrap}.log-pager>span{order:-1;flex-basis:100%}
+}
+@container panel (max-width:580px){
+ .log-limit{display:block}.log-limit:before{content:none}
+ .log-pager button{min-width:0;padding:0 5px;font-size:14px}
+ .log-pager{flex-wrap:wrap}.log-pager>span{order:-1;flex-basis:100%}
+}
 @media(max-width:970px){
  .nav-section{grid-template-columns:88px 1fr}.nav-links{grid-template-columns:repeat(3,minmax(0,1fr))}
  .bird-panels{grid-template-columns:minmax(0,39%) minmax(0,1fr)}.ability>div{font-size:14px;gap:6px}.ability small{font-size:13px}
@@ -1801,15 +1822,16 @@ function courseAtmosphere(course,f){
 }
 // A tapering silk pennant with a bright folded edge. The miniature on the map
 // is mirrored beside the gate, while the pennant on the track moves with the wind.
-function startSilk(b,x,y,f,width=21,dir=1){
- const scale=width/21,phase=f*Math.PI/12;
+function startSilk(b,x,y,f,width=24,dir=1){
+ const scale=Math.min(1,width/21),phase=f*Math.PI/12;
  for(let i=0;i<width;i++){
-  const u=i/scale,xx=x+dir*i;
-  const yy=y+Math.round(scale*(Math.sin(phase-u*.38)*u*.09+Math.sin(u*.35)*.8));
-  const h=Math.round(scale*(10-Math.floor(u/3)));
+  const t=i/(width-1),u=t*20,xx=x+dir*i;
+  const yy=y+Math.round(scale*(3*t+Math.sin(phase-u*.38)*u*.09+Math.sin(u*.35)*.8));
+  const h=1+Math.round((10*scale-1)*(1-t));
   b(xx,yy-1,1,h+2,'#110e29');
   b(xx,yy,1,h,'#26b9bc');
-  b(xx,yy,1,Math.round(2*scale),'#8bf5e4')
+  if(h>1)b(xx,yy,1,Math.min(h-1,Math.round(2*scale)),'#8bf5e4');
+  if(i===width-1)b(xx+dir,yy,1,1,'#110e29')
  }
 }
 // A fixed camera shows both stakes in the guide, race banner and task window.
@@ -1982,7 +2004,7 @@ function birdMedal(){
 }
 ;
 // 金碟夜航. The transparent mark uses a 48 px master. The launcher has its own 64 px night tile.
-const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.10',owner:'Aldia098'};
+const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.11',owner:'Aldia098'};
 function wakeArt(framed=false){
  const {c,g,b,l,p,o,star,path,cut}=inkGrid(framed?64:48,framed?64:48);
  const ink='#100e25',plum='#472648',umber='#924237',bronze='#d47938',amber='#ffb54c',
@@ -3629,7 +3651,7 @@ function raceSky(host,now,calm,force){
 // Keep the tail clear of the start pennant and bring the breast to the finish post.
 function coursePosition(width,size,progress,pole,flagWidth){
  const end=Math.floor(Math.min(pole-.63*size,width-size*74/78-2));
- const start=Math.min(end,Math.round(Math.max(width*.018,flagWidth*31/poleWidth-size*.14)));
+ const start=Math.min(end,Math.round(Math.max(width*.018,flagWidth*35/poleWidth-size*.14)));
  return start+Math.round((end-start)*roadLimit(progress)/100)
 }
 function displayRace(host,reading,now,running,calm,force){
@@ -4518,6 +4540,7 @@ function planImage(variant=0,wide=false){
 const $=s=>document.querySelector(s);
 const tracks=fixture.tracks;
 const gateNames=['空军装甲驾驶员','快刀斩魔','喷风中的幸存者','虚景跳跳乐大挑战','小雏鸟的营救者'];
+const ledgerLimit=50,ledgerPageSize=5;
 const gatesArt=['air','slice','wind','leap','rescue'];
 const miniNames=['孤树无援','矿脉探索','重击伽美什','强袭水晶塔','怪物投篮','莫古抓球机','九宫幻卡','多玛方城战','仙人微彩','仙人彩','陆行鸟竞赛','陆行鸟培养'];
 const miniArt=['axe','pick','punch','hammer','toss','claw','card','mahjong','scratch','lotto','bird','egg'];
@@ -4581,7 +4604,7 @@ const initial=()=>({
  playCounts:Array(14).fill(3),stops:Array(6).fill(true),winsOnly:false,mahjongStop:0,minutes:60,
  minDelay:140,maxDelay:280,nextDelay:3,stopAtCap:true,deckPage:false,matchLimit:5,playNpcs:true,
  lottoMode:0,lottoNumbers:['0731','0824','0127'],machineTour:0,cardStreet:false,logTab:0,gateMove:[false,true,true],
- run:null,results:[],ledger:[],logScope:0,selected:0,repeat:false,pins:[],site:[],editing:false,triad:0,deck:0,mahjong:0,queue:true,tip:true,ticket:"0731",tickets:1,solo:1,dodge:true,retainer:false,spares:false,tourney:false,goals:{},scratchLeft:3,raffleLeft:3,slots:0,open:'',mood:0
+ run:null,results:[],ledger:[],reports:[{},{}],logScope:0,logPage:0,selected:0,repeat:false,pins:[],site:[],editing:false,triad:0,deck:0,mahjong:0,queue:true,tip:true,ticket:"0731",tickets:1,solo:1,dodge:true,retainer:false,spares:false,tourney:false,goals:{},scratchLeft:3,raffleLeft:3,slots:0,open:'',mood:0
 });
 let s=initial(),popup='',minimized=false,closed=false,tipTimer=0,toastTimer=0,lastUpdate=performance.now();
 const number=n=>Math.round(n).toLocaleString('en-US');
@@ -4599,9 +4622,23 @@ const running=()=>s.run!=null;
 const raceActive=()=>s.run?.phase==='race';
 const barPercent=()=>s.run? Math.max(0,Math.min(100,Math.floor(100*s.run.elapsed/s.run.duration))):0;
 const taskName=()=>!s.run?'空闲':s.run.paused?'已暂停 · '+s.run.label:s.run.label;
+function logProject(what){
+ if(gateNames.includes(what))return what;
+ if(tracks.some((_,i)=>raceName(i)===what))return '陆行鸟竞赛';
+ if(['自动补证','模拟配种','领取雏鸟','饲料训练','陆行鸟培养'].includes(what))return '赛鸟培养';
+ if(what==='九宫幻卡'&&s.run?.page===6&&s.run.triad>=2)return triadModes[s.run.triad];
+ const name=what.split(' · ')[0];
+ return miniNames.includes(name)||name==='魔光键影'?name:'其他';
+}
 const addLog=(what,detail,amount=0,gil=0)=>{
  const event={what,detail,amount,gil,page:s.run?.page??s.page};
- s.results.unshift(event);s.ledger.unshift(event)
+ const name=logProject(what);
+ for(const [scope,rows] of [s.results,s.ledger].entries()){
+  const r=s.reports[scope][name]??={name,count:0,gain:0,cost:0,gil:0};
+  r.count++;r.gain+=Math.max(0,amount);r.cost+=Math.max(0,-amount);r.gil+=Math.max(0,-gil);
+  rows.unshift(event);
+  if(rows.length>ledgerLimit)rows.length=ledgerLimit;
+ }
 };
 const gateList=()=>upcoming().filter(i=>s.gate[i]).map(i=>gateNames[i]);
 const updateExp=(points)=>{
@@ -5176,7 +5213,7 @@ function draw(){
  $('#main').innerHTML=watching()?liveSite()+live():([hall,race,breed,tour,play,settings,play,play,play,play,play,play][s.page]||galleryView)();
  if(s.run&&!watching()&&s.page!==5){
   for(const e of document.querySelectorAll('main select,main input,main [data-act]')){
-   if(/^(page:|area:|skin:|wide:|go:|dialog:(schedule|stats|log|library)|pinItem:|task|moreEvents)/.test(e.dataset.act||'')||['logTab','logScope'].includes(e.dataset.key)||s.page===12)continue;
+   if(/^(page:|area:|skin:|wide:|go:|dialog:(schedule|stats|log|library)|pinItem:|task|moreEvents|logPage:)/.test(e.dataset.act||'')||['logTab','logScope'].includes(e.dataset.key)||s.page===12)continue;
    e.disabled=true;e.title='请先停止当前任务';
   }
  }
@@ -5215,7 +5252,7 @@ function dialogContent(){
   html='<span class="sub">每点一次就加一项。相同玩法可以分别设置次数和对手。</span><div class="items fill">'+miniNames.map((n,i)=>btn(img(miniArt[i],38)+n+' '+(slotCount(i)?'×'+slotCount(i):''),'fill:'+i,slotCount(i)?'on':'')).join('')+'</div>'+actions(btn('完成','dismiss','gold'))
  }
  if(popup==='log'){
-  name='本次统计';html=grid([info('金碟币净变化',cash(totals().gain-totals().cost)),info('记录',s.results.length+' 条')])+log(5)+actions(btn('完整统计与明细','page:13','gold'))
+  name='本次统计';html=grid([info('金碟币净变化',cash(totals().gain-totals().cost)),info('保留明细',s.results.length+' / '+ledgerLimit+' 条')])+log(ledgerPageSize)+actions(btn('完整统计与明细','fullStats','gold'))
  }
  if(popup==='help'){
   name='使用说明';html='<p>从导览图选择玩法，点星星收藏。正在执行任务时，点顶部任务名就能回到进度。</p><p>自己进场可开启「到场自动执行」。想连续参加机遇任务，请到「巡回安排」选择活动和空档玩法。</p>'+actions(btn('关于金碟夜航','page:14','gold'))
@@ -5251,20 +5288,46 @@ function libraryTask(){
  if(!s.run)return '';
  return '<div class="current menu-run">'+btn('<i class="lamp"></i>'+taskName()+navArrow(),'task','plain')+'</div>'
 }
-function totals(rows=s.results){
- return {gain:rows.reduce((z,x)=>z+Math.max(x.amount,0),0),cost:rows.reduce((z,x)=>z+Math.max(-x.amount,0),0),gil:rows.reduce((z,x)=>z-(x.gil||0),0)};
+function totals(scope=0){
+ const out={gain:0,cost:0,gil:0};
+ for(const x of Object.values(s.reports[scope])){
+  out.gain+=x.gain;out.cost+=x.cost;out.gil+=x.gil;
+ }
+ return out;
+}
+function projectReport(item,total){
+ const {name,count,gain,cost,gil}=item;
+ const value=gain?'+'+number(gain)+' 金碟币':cost?'−'+number(cost)+' 金碟币':gil?'−'+number(gil)+' 金币':'暂无收入';
+ const unit=['仙人微彩','仙人彩'].includes(name)?'张':name==='赛鸟培养'?'条':'局';
+ const heading='<div class="row">'+name+' · '+number(count)+' '+unit+sp+'<span class="'+(gain?'mint':'yellow')+'">'+value+'</span></div>';
+ const percent=total?100*gain/total:0;
+ const label='占总收入 '+(percent<.05?'&lt;0.1':+percent.toFixed(1))+'%';
+ const share=gain?'<div class="project-share">'+instrument('income',name+'金碟币收入占比',label,percent)+'<span>'+label+'</span></div>':'';
+ return '<details class="project"><summary>'+heading+share+'</summary>'+
+  info(unit==='张'?'购券张数':unit==='条'?'记录':'局数',number(count))+
+  (gain?info('金碟币收入',number(gain)):'')+(cost?info('金碟币支出',number(cost)):'')+
+  (cost&&gain?info('金碟币净变化',number(gain-cost)):'')+(gil?info('金币支出',number(gil)):'')+'</details>';
+}
+function ledgerView(){
+ const rows=s.logScope?s.ledger:s.results;
+ const detail=rows.filter(r=>!s.logTab||(s.logTab===1?r.amount>0:r.amount<0||r.gil<0));
+ const pages=Math.max(1,Math.ceil(detail.length/ledgerPageSize));
+ const page=s.logPage=Math.max(0,Math.min(s.logPage,pages-1));
+ const summary=detail.length===ledgerLimit?'仅保留最近 '+ledgerLimit+' 条':'共 '+detail.length+' 条 · 最多保留 '+ledgerLimit+' 条';
+ const controls=pages>1?'<div class="log-pager">'+
+  btn('上一页','logPage:'+(page-1),'',page?'':'disabled')+
+  '<span>第 '+(page+1)+' / '+pages+' 页 <span class="log-limit">'+summary+'</span></span>'+
+  btn('下一页','logPage:'+(page+1),'',page+1<pages?'':'disabled')+'</div>':'<div class="sub tiny">'+summary+'</div>';
+ return sec(heading('收支明细',pick('logTab',['全部记录','收入','支出'])),controls+
+  (!detail.length&&s.logTab?'<div class="note">当前筛选下没有记录。</div>':log(ledgerPageSize,detail.slice(page*ledgerPageSize))));
 }
 function statsView(){
- const rows=s.logScope?s.ledger:s.results;
- const {gain,cost,gil}=totals(rows);
- const detail=rows.filter(r=>!s.logTab||(s.logTab===1?r.amount>0:r.amount<0||r.gil<0));
+ const {gain,cost,gil}=totals(s.logScope);
  const tiles=grid([stat('获得金碟币',number(gain)),stat('花费金碟币',number(cost)),stat('金碟币净变化',(gain>=cost?'+':'')+number(gain-cost)),stat('花费金币',number(gil))],'four');
- const groups=[...new Set(rows.map(x=>x.what))].map(t=>[t,rows.filter(x=>x.what===t)]).map(([name,r])=>[name,r.length,r.reduce((n,v)=>n+v.amount,0)]).sort((a,b)=>b[2]-a[2]);
- const m=Math.max(1,...groups.map(a=>Math.abs(a[2])));
+ const groups=Object.values(s.reports[s.logScope]).sort((a,b)=>b.gain-a.gain);
  return sheet('ledger','统计','收支与游玩记录',sec(heading(s.logScope?'累计统计':'本次统计',cash(s.mgp)),field('统计范围',pick('logScope',['本次','预览累计']))+tiles+
-  '<div class="row"><span class="sub tiny">仅含网页示例，刷新后清空。按住 Ctrl 可重置所选统计。</span>'+sp+btn('重置'+(s.logScope?'累计':'本次'),'resetScope','plain',rows.length?'':'disabled')+'</div>'))+
- (groups.length?sec(heading('按项目查看'),'<div class="gr by-room">'+groups.map(([name,n,amount])=>meter(name+' · '+n+' 条',(amount>0?'+':'')+number(amount),Math.abs(amount)*100/m,amount<0?'expense':'income')).join('')+'</div>'):'')+
- sec(heading('收支明细',pick('logTab',['全部记录','收入','支出'])),log(100,detail));
+  '<div class="row"><span class="sub tiny" title="预览数据在刷新网页后清空">旧明细移除后仍计入总额。按住 Ctrl 重置所选统计。</span>'+sp+btn('重置'+(s.logScope?'累计':'本次'),'resetScope','plain',groups.length?'':'disabled')+'</div>'))+
+  (groups.length?sec(heading('按项目查看'),grid(groups.map(item=>projectReport(item,gain)),'by-room')):'')+ledgerView();
 }
 function aboutView(){
  const entries=[
@@ -5356,7 +5419,7 @@ function areaBody(z){
  let note='';
  if(z.id==='race')note=`<div class="brief"><div class="row">${feather(s.coat)}${sp}G9　Lv.${s.level}</div>${meter('等级经验',number(s.exp)+' / '+number(s.threshold),xp()*100,'xp')}<div class="row"><span>${division()}</span>${sp}<span>可训练 ${s.sessions} 次</span></div></div>`;
  if(isWide()&&z.id==='gate')note='<div class="brief">'+info('参加活动',s.gate.filter(Boolean).length+' 项')+info('空档项目',s.fill.length+' 项')+'</div>';
- if(isWide()&&z.id==='arcade')note='<div class="brief">'+info('已加入巡回',new Set(s.fill.filter(a=>a.game<6).map(a=>a.game)).size+' / 6')+info('本次游玩',s.results.filter(r=>r.page===4).length+' 局')+'</div>';
+ if(isWide()&&z.id==='arcade')note='<div class="brief">'+info('已加入巡回',new Set(s.fill.filter(a=>a.game<6).map(a=>a.game)).size+' / 6')+info('本次游玩',miniNames.slice(0,6).reduce((n,name)=>n+(s.reports[0][name]?.count||0),0)+' 局')+'</div>';
  if(isWide()&&z.id==='triad')note='<div class="brief">'+info('对战卡组',['自动选牌','当前卡组','卡组 1','卡组 2'][s.deck])+info('已加入巡回',slotCount(6)?'是':'否')+'</div>';
  if(z.id==='lotto')note=`<div class="brief">${info('今日微彩剩余',s.scratchLeft+' 张')+info('本周仙人彩剩余',s.raffleLeft+' 张')}</div>`;
  if(z.id==='mahjong')note='<div class="brief">'+info('当前牌桌',tourModes[s.mahjong])+info('停止条件',s.mahjongStop===2?s.minutes+' 分钟':s.rounds+(s.mahjongStop?' 次第一名':' 局'))+'</div>';
@@ -6461,6 +6524,8 @@ function action(cmd){
  case 'minimize':miniToggle(true);return;
  case 'restore':miniToggle(false);return;
  case 'area':openArea(k);return;
+ case 'logPage':s.logPage=i;break;
+ case 'fullStats':dismiss();s.logScope=s.logPage=s.logTab=0;action('page:13');return;
  case 'skin':changeSkin(i);return;
  case 'wide':panoramaMode=!!i;changeSkin(skin);return;
  case 'pinItem':favoriteItem(k);return;
@@ -6527,6 +6592,7 @@ document.addEventListener('click',ev=>{
  if(b?.dataset.act==='resetScope'){
   if(!ev.ctrlKey){toast('按住 Ctrl 再点一次，只会重置所选预览统计');return}
   if(s.logScope)s.ledger=[];else s.results=[];
+  s.reports[s.logScope]={};s.logTab=s.logPage=0;
   draw();toast('所选预览统计已重置');return
  }
  if(b&&!b.disabled)action(b.dataset.act);
@@ -6543,6 +6609,7 @@ document.addEventListener('change',ev=>{
  else if(key.startsWith('gate'))s.gate[+key.slice(-1)]=value;
  else if(key.startsWith('showEvent'))s.timetable[+key.slice(-1)]=value;
  else s[key]=value;
+ if(key==='logScope'||key==='logTab')s.logPage=0;
  if(key==='triad')loadArcade();
  if(key==='lottoMode'&&!s.lottoMode)s.lottoNumbers=s.lottoNumbers.map(x=>x.padStart(4,'0'));
  draw();const fresh=document.querySelector((popup?'#modal ':'#main ')+'[data-key="'+key+'"]');fresh?.focus({preventScroll:true});

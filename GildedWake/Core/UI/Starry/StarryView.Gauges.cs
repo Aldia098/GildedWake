@@ -142,7 +142,8 @@ public partial class PluginUI
                 Label(at + new Vector2(26, 2) * u, Ellipsis(label, right - 32 * u),
                     kind == EnergyMeter && value <= 30 ? tone : Ink);
                 Label(at + new Vector2(right, 2 * u), pct, tone);
-                Gauge(at + new Vector2(0, 24 * u), new(size.X, 24 * u), kind, value);
+                float fill = kind == RouteMeter ? RaceDistance(value / 100) * 100 : value;
+                Gauge(at + new Vector2(0, 24 * u), new(size.X, 24 * u), kind, fill);
             });
 
             Row(RouteMeter, $"赛程   ·   第 {place} 名", position);

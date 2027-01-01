@@ -193,6 +193,7 @@ public unsafe partial class PluginUI
         view.Race = view.Race.Read(Svc.ClientState.TerritoryType, (int)course,
             ChocoboRacingSession.IsEnabled, ChocoboRacingSession.Status == "Racing",
             ChocoboRacingSession.Settling, current?.Progress, current?.Finished == true);
+        view.RacePosition = view.Race.Running ? ChocoboRaceDriver.CoursePosition : null;
         _stars.BeginFrame();
         if (_miniActive)
         {

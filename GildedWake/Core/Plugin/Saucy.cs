@@ -88,6 +88,7 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         _ecommonsReady = true;
         EzConfig.Migrate<Configuration>();
         C = EzConfig.Init<Configuration>();
+        C.Stats.TrimLedger();
         C.MigrateToBackgroundCpuCores();
         C.MigrateToLanguageCode();
         C.MigrateToBellTrips();

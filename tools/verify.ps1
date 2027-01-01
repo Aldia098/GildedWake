@@ -117,8 +117,9 @@ try {
         }
         Invoke-DotNetStep run --project "tests/$name/$name.csproj" -c Release --no-build -- @parameters
         if ($name -eq 'Starry') {
-            foreach ($mode in '--audit','--travel','--gauge-layout') {
-                $checks = $parameters + @($mode, '--no-images')
+            foreach ($mode in '--audit','--travel','--gauge-layout','--statistics') {
+                $checks = $parameters + @($mode)
+                if ($mode -ne '--statistics') { $checks += '--no-images' }
                 Invoke-DotNetStep run --project "tests/$name/$name.csproj" -c Release --no-build -- @checks
             }
         }

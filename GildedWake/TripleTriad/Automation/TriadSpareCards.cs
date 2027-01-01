@@ -57,6 +57,8 @@ internal static unsafe class TriadSpareCards
     private static DateTime closeSentUtc;
 
     public static bool IsRunning { get; private set; }
+    internal static bool SaleWindowVisible =>
+        TryGetReady("TripleTriadCoinExchange", out _) || TryGetReady("ShopCardDialog", out _);
 
     public static bool ShouldVisitTrader
     {

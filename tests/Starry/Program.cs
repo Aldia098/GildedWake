@@ -224,7 +224,8 @@ public unsafe partial class PluginUI
                 Check(clicks.ContainsKey(id), "No item " + id);
                 var (a, s) = clicks[id]; var center = a + s / 2;
                 bool chrome = id is "Menu" or "Home" or "Stats" or "Settings" or "Balance" or "Minimize" or "CloseWindow" or "StopAll";
-                if (!chrome && !nav.Library && current != NavItem.Home && !nav.Minimized && (center.Y > height - 18 || center.Y < 80))
+                if (!chrome && !nav.Library && current != NavItem.Home && !nav.Minimized &&
+                    (a.Y + s.Y > height - 27 * uiScale || a.Y < 80 * uiScale))
                 {
                     targetScroll = MathF.Max(0, pageScroll + center.Y - height / 2); Settle();
                     center = clicks[id].At + clicks[id].Size / 2;
@@ -267,6 +268,80 @@ public unsafe partial class PluginUI
                     nav.Select(item);
                     io.AddMousePosEvent(-999, -999);
                     Settle();
+                }
+                if (args.Contains("--statistics"))
+                {
+                    CheckAccounting(Check);
+                    width = 1170; height = 1320;
+                    Render.Density = uiScale = 1;
+                    bool Has(string label) => typeRuns.Any(t => t.Text.Contains(label));
+                    var account = examples.Money;
+                    for (int i = 0; i < 13; i++)
+                        account.Apply(s => { s.AirForceMGP += 4000; s.AirForceGamesPlayed++; });
+                    for (int i = 0; i < 42; i++)
+                        account.Apply(s => { s.ChocoboRaceMGP += i < 5 ? 686 : 1009; s.ChocoboRacesRun++; });
+                    Check(account.Income == 92763, "fixture total");
+                    Page(NavItem.Stats);
+                    Check(Has("占总收入 56.1%") && Has("占总收入 43.9%") && Has("全部记录") &&
+                        Has("第 1 / 10 页"), "income labels and complete filter");
+                    Save("native-statistics-income");
+                    account.Apply(s => { s.AirForceMGP += 3800; s.AirForceGamesPlayed++; });
+                    account.Apply(s => { s.ChocoboRaceMGP += 1009; s.ChocoboRacesRun++; });
+                    account.Activity(Stats.Source.Leap, 3100, 1);
+                    account.Activity(Stats.Source.Slice, 4000, 1);
+                    account.Activity(Stats.Source.Rescue, 3000, 1);
+                    account.Activity(Stats.Source.Wind, 2500, 1);
+                    account.Activity(Stats.Source.Mini, -10, 1);
+                    account.Activity(Stats.Source.Mini, 180);
+                    account.Activity(Stats.Source.Jumbo, -450, 3);
+                    // Give the sample statement reproducible local play times.
+                    var times = new[] { 0, 54, 68, 240, 1440, 2640, 3840, 4160 };
+                    var startTime = DateTime.Today.AddHours(21).AddMinutes(24).AddSeconds(12);
+                    for (int i = 0; i < account.Ledger.Count; ++i)
+                    {
+                        int offset = i < times.Length ? times[i] : times[^1] + 180 * (i - times.Length + 1);
+                        account.Ledger[i] = account.Ledger[i] with { Time = startTime.AddSeconds(-offset).ToUniversalTime() };
+                    }
+                    Settle();
+                    Check(Has("营救者") && Has("仙人微彩") && Has("跳跳乐") && Has("仙人彩") && Has("3 张"), "missing activity");
+                    Save("native-statistics-mixed");
+                    for (int i = 1; i <= 9; i++) { Click("NextMoney"); Settle(); Check(Has($"第 {i + 1} / 10 页"), "page " + i); }
+                    Click("NextMoney"); Settle(); Check(Has("第 10 / 10 页"), "end of records");
+                    Click("PrevMoney"); Settle(); Check(Has("第 9 / 10 页"), "previous page");
+                    Click("MoneyTab"); Click("MoneyTabOption2"); Settle();
+                    Check(!clicks.ContainsKey("NextMoney") && Has("共 2 条") && Has("-10 金碟币"), "debit filter");
+                    Save("native-statistics-cost");
+                    Click("MoneyTab"); Click("MoneyTabOption1"); Settle();
+                    Check(Has("第 1 / 10 页") && Has("共 48 条"), "filter must reset page");
+                    Click("NextMoney"); Click("Scope"); Click("ScopeOption1"); Settle();
+                    Check(Has("累计统计") && !clicks.ContainsKey("NextMoney"), "scope change");
+                    Click("Scope"); Click("ScopeOption0"); Settle();
+                    Check(Has("第 1 / 10 页"), "scope must reset page");
+                    Click("NextMoney"); Click("ResetStats"); Settle();
+                    Check(account.Income > 0 && Has("第 2 / 10 页"), "unguarded reset");
+                    io.AddKeyEvent(ImGuiKey.ModCtrl, true); Settle(); Click("ResetStats");
+                    io.AddKeyEvent(ImGuiKey.ModCtrl, false); Settle();
+                    Check(examples.Money.Income == 0 && examples.Life.Income == 340 && !clicks.ContainsKey("NextMoney") &&
+                        Has("全部记录"), "reset state");
+                    examples.Money = account;
+                    foreach (int w in new[] { 490, 720, 1280 })
+                    foreach (float density in new[] { 1, 1.75f })
+                    {
+                        width = (int)(w * density); height = (int)(1010 * density);
+                        Render.Density = uiScale = density;
+                        Page(NavItem.Stats);
+                        Click("NextMoney"); Settle();
+                        if (!Has("第 2 / 10 页") || !Has("全部记录"))
+                        {
+                            Save("ledger-bounds");
+                            Console.WriteLine($"Next at {clicks["NextMoney"]}, scroll {pageScroll}, labels {string.Join(" ", typeRuns.Where(t => t.Text.Contains("页") || t.Text.Contains("记录")).Select(t => t.Text))}");
+                        }
+                        Check(Has("第 2 / 10 页") && Has("全部记录"), $"ledger layout {w} {density}");
+                        Click("PrevMoney"); Settle();
+                        if (density == 1) Save($"native-statistics-{w}");
+                    }
+                    Console.WriteLine("Statistics UI: all 10 pages, both filters, scope, guarded reset and 6 layouts passed.");
+                    return;
                 }
                 if (args.Contains("--audit"))
                 {
@@ -443,7 +518,7 @@ public unsafe partial class PluginUI
                 for (int i = 0; i < 103; i++) examples.Money.Apply(s => s.ChocoboRaceMGP += 13);
                 examples.Money.Apply(s => s.Record("训练", -250));
                 examples.Money.Record("报名", 0, -50);
-                Check(examples.Money.Ledger.Count == 100 && examples.Money.Ledger[0].Gil == -50 &&
+                Check(examples.Money.Ledger.Count == 50 && examples.Money.Ledger[0].Gil == -50 &&
                     examples.Money.SpentMgp == 250 && examples.Money.SpentGil == 50 && examples.Money.Income == 1339, "actual income and capped records");
                 Page(NavItem.Stats); Click("ReportChocoboRacing"); Capture("Stats-breakdown");
                 Click("ResetStats"); Check(examples.Money.Income == 1339, "unguarded reset");
@@ -720,7 +795,7 @@ public unsafe partial class PluginUI
                 Console.WriteLine("Captured framed surfaces and panel states" + (motion ? " with 24 animation poses." : "."));
                 return;
             }
-            if (args.Contains("--pages") || args.Contains("--audit")) { CheckGuide(); return; }
+            if (args.Contains("--pages") || args.Contains("--audit") || args.Contains("--statistics")) { CheckGuide(); return; }
             Check(StarIndex.Select(x => x.Key).Order().SequenceEqual(Enum.GetValues<NavItem>().Order()), "mismatch between nav and UI");
             Check(StarIndex.Count(x => StarNavigation.Match(x, "", false)) == 28, "28 visible routes");
             Check(StarIndex.Count(x => StarNavigation.Match(x, "矿脉掘金", false)) == 1, "legacy alias");
@@ -1181,6 +1256,7 @@ public unsafe partial class PluginUI
                 for (int k = 0; k <= 100; k++)
                 {
                     float x = GuideRace.Left(w, bird, k, pole, flagWidth);
+                    Check(x + bird * .14f >= flagWidth * 34 / GuideRace.FlagPixels, "tail covers the tip");
                     Check(x >= far && x + bird * 74 / 78 <= w && x >= 0, "bird clipped or reversed");
                     far = x;
                 }

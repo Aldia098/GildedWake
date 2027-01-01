@@ -113,6 +113,22 @@ dialog.library{width:min(1020px,95vw)}
 .about-sky>div:last-child{display:grid;gap:1px 14px;grid-template-columns:auto 1fr;position:relative;padding-left:5px}
 .about-sky>div img{grid-row:span 2}
 .by-room{gap:18px}
+.project summary{list-style:none;cursor:pointer;display:grid;gap:6px}
+.project summary:hover{color:var(--mint)}
+.project summary .row:before{content:'›'}
+.project[open] summary .row:before{content:'▾'}
+.project .info{margin-top:5px}
+.tags .choice:has([data-key="logTab"]){width:136px;max-width:55%}
+.tags select[data-key="logTab"]{width:100%}
+.project-share{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;color:var(--sub);font-size:14px}
+.log-pager{display:flex;justify-content:space-between;text-align:center;align-items:center;gap:6px;color:var(--sub);font-size:14px;margin-bottom:12px}
+.log-pager button{flex:none;min-width:76px}
+.log-limit:before{content:' · '}
+@media(max-width:580px){
+ .log-limit{display:block}.log-limit:before{content:none}
+ .log-pager button{min-width:0;padding:0 5px;font-size:14px}
+ .log-pager{flex-wrap:wrap}.log-pager>span{order:-1;flex-basis:100%}
+}
 @media(max-width:970px){
  .nav-section{grid-template-columns:88px 1fr}.nav-links{grid-template-columns:repeat(3,minmax(0,1fr))}
  .bird-panels{grid-template-columns:minmax(0,39%) minmax(0,1fr)}.ability>div{font-size:14px;gap:6px}.ability small{font-size:13px}

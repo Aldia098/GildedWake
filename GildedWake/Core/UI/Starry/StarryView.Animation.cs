@@ -6,7 +6,7 @@ namespace Saucy;
 
 public partial class PluginUI
 {
-    // The only source of horizontal motion is the local racer's progress in percent.
+    // Official progress belongs to the local racer. The animated position is separate.
     // A missing reading while racing keeps the last known position. A queue always resets it.
     private readonly record struct GuideRace(int Track, bool Random, float Percent, bool InRace, bool Running, bool Ended)
     {
@@ -48,7 +48,8 @@ public partial class PluginUI
         public static float Left(float width, float size, float progress, float pole, float flagWidth)
         {
             float end = MathF.Floor(Math.Min(pole - size * .63f, width - size * 74 / 78 - 2));
-            float start = MathF.Min(end, MathF.Round(MathF.Max(width * .018f, flagWidth * 31 / FlagPixels - size * .14f)));
+            // The dark tip occupies column 33. Leave one clear column before the tail.
+            float start = MathF.Min(end, MathF.Round(MathF.Max(width * .018f, flagWidth * 35 / FlagPixels - size * .14f)));
             return start + (end - start) * Math.Clamp(float.IsFinite(progress) ? progress : 0f, 0, 100) / 100;
         }
     }
@@ -63,44 +64,10 @@ public partial class PluginUI
     {
         public GuideRace Race { get; set; }
 
-        // Delay the drawing by at most one short telemetry interval. Interpolate only
-        // between observed positions; never predict the next packet or a finish.
-        // Numeric readouts and the race controller always use the raw measurements.
-        private int paintedCourse = -1;
-        private double sampleAt, slideDuration, drawAt;
-        private float slideFrom, slideTo, paintedDistance;
-        private float RaceDistance(float fraction, bool held = false)
-        {
-            double now = ImGui.GetTime();
-            bool reset = Calm || !Race.InRace || Race.Ended || paintedCourse != Race.Scene ||
-                now - drawAt > .5 || fraction <= 0 || fraction >= 1 || fraction < slideTo || fraction - slideTo > .03f;
-            paintedCourse = Race.Scene;
-            drawAt = now;
-            if (reset || held || !Race.Running)
-            {
-                // A missing reading preserves the last painted position, including
-                // an unfinished slide. A new course or result takes effect at once.
-                if (reset || fraction != slideTo) paintedDistance = fraction;
-                sampleAt = now;
-                slideDuration = 0;
-                slideTo = fraction;
-                return slideFrom = paintedDistance;
-            }
-            double elapsed = now - sampleAt;
-            if (slideDuration > 0)
-                paintedDistance = float.Lerp(slideFrom, slideTo, (float)Math.Clamp(elapsed / slideDuration, 0, 1));
-            // When the HUD comes back it can report the same target as before
-            // the interruption. Finish that suspended move even at a standstill.
-            bool resumed = slideDuration == 0 && paintedDistance != slideTo;
-            if (fraction != slideTo || resumed)
-            {
-                slideFrom = paintedDistance;
-                slideTo = fraction;
-                slideDuration = resumed ? .1 : Math.Clamp(elapsed, .001, .35);
-                sampleAt = now;
-            }
-            return paintedDistance;
-        }
+        public Vector2? RacePosition { get; set; }
+        private readonly RaceMotion motion = new();
+        private float RaceDistance(float fraction, bool held = false) =>
+            motion.Read(ImGui.GetTime(), Race, fraction, RacePosition, Calm, held);
         public bool Calm { get; set; }
         private static long Clock => (long)(ImGui.GetTime() * 1000);
         // animateGuide leaves the canvases behind a dialog at their last pose.

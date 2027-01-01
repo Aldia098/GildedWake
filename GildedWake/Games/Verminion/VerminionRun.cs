@@ -369,6 +369,12 @@ internal static unsafe class VerminionRun
             var isWin = WinRows.Any(row => IsResultText(text, row));
             isResultWin = isWin;
             Wins += isWin ? 1 : 0;
+            var mgp = window->AtkValues[ResultMgpValue].UInt;
+            if (mgp <= 9_999_999)
+            {
+                C.UpdateStats(s => s.Activity(Stats.Source.Verminion, (int)mgp, 1));
+                C.Save();
+            }
             Svc.Log.Information($"[Verminion] Result \"{text}\" (win {isWin}, draw {IsResultText(text, DrawRow)}), MGP {window->AtkValues[ResultMgpValue].UInt}, values " +
                                 string.Join(" | ", Enumerable.Range(0, window->AtkValuesCount).Select(i => $"{i}={window->AtkValues[i].GetValueAsString()}")));
         }

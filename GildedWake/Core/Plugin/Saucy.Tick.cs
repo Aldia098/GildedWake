@@ -11,6 +11,7 @@ public sealed partial class Saucy
 {
     private void RunBot(IFramework framework)
     {
+        TrackActivity();
         try
         {
             MappingTheRealm.Tick(framework);

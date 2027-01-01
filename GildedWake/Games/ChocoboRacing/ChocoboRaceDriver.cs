@@ -158,6 +158,19 @@ internal static unsafe partial class ChocoboRaceDriver
     internal static float CurrentSpeed => raceSpeed;
     internal static bool SpeedMeasured => !Cfg.UsePredictiveDriver || SpeedWindow.Measured;
 
+    // Reuse the driver's actual X/Z samples, in course lengths. The speed estimate
+    // can retain its last value when stopped and is unsuitable for animating the UI.
+    internal static Vector2? CoursePosition
+    {
+        get
+        {
+            if (lastSpeedAt == 0 || !ChocoboRaceTrack.TryGetLanes(Svc.ClientState.TerritoryType, out var lanes))
+                return null;
+            float length = ChocoboRaceTrack.GetLaneLength(lanes[lanes.Count / 2]);
+            return length > 0 ? new Vector2(lastSpeedPos.X, lastSpeedPos.Z) / length : null;
+        }
+    }
+
     // Jump hold is the same window the driver already uses. Diagnostics read it; driving does not.
     internal static bool JumpInAir => JumpHeld();
 

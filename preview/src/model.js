@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s);
 const tracks=fixture.tracks;
 const gateNames=['空军装甲驾驶员','快刀斩魔','喷风中的幸存者','虚景跳跳乐大挑战','小雏鸟的营救者'];
+const ledgerLimit=50,ledgerPageSize=5;
 const gatesArt=['air','slice','wind','leap','rescue'];
 const miniNames=['孤树无援','矿脉探索','重击伽美什','强袭水晶塔','怪物投篮','莫古抓球机','九宫幻卡','多玛方城战','仙人微彩','仙人彩','陆行鸟竞赛','陆行鸟培养'];
 const miniArt=['axe','pick','punch','hammer','toss','claw','card','mahjong','scratch','lotto','bird','egg'];
@@ -64,7 +65,7 @@ const initial=()=>({
  playCounts:Array(14).fill(3),stops:Array(6).fill(true),winsOnly:false,mahjongStop:0,minutes:60,
  minDelay:140,maxDelay:280,nextDelay:3,stopAtCap:true,deckPage:false,matchLimit:5,playNpcs:true,
  lottoMode:0,lottoNumbers:['0731','0824','0127'],machineTour:0,cardStreet:false,logTab:0,gateMove:[false,true,true],
- run:null,results:[],ledger:[],logScope:0,selected:0,repeat:false,pins:[],site:[],editing:false,triad:0,deck:0,mahjong:0,queue:true,tip:true,ticket:"0731",tickets:1,solo:1,dodge:true,retainer:false,spares:false,tourney:false,goals:{},scratchLeft:3,raffleLeft:3,slots:0,open:'',mood:0
+ run:null,results:[],ledger:[],reports:[{},{}],logScope:0,logPage:0,selected:0,repeat:false,pins:[],site:[],editing:false,triad:0,deck:0,mahjong:0,queue:true,tip:true,ticket:"0731",tickets:1,solo:1,dodge:true,retainer:false,spares:false,tourney:false,goals:{},scratchLeft:3,raffleLeft:3,slots:0,open:'',mood:0
 });
 let s=initial(),popup='',minimized=false,closed=false,tipTimer=0,toastTimer=0,lastUpdate=performance.now();
 const number=n=>Math.round(n).toLocaleString('en-US');
@@ -82,9 +83,23 @@ const running=()=>s.run!=null;
 const raceActive=()=>s.run?.phase==='race';
 const barPercent=()=>s.run? Math.max(0,Math.min(100,Math.floor(100*s.run.elapsed/s.run.duration))):0;
 const taskName=()=>!s.run?'空闲':s.run.paused?'已暂停 · '+s.run.label:s.run.label;
+function logProject(what){
+ if(gateNames.includes(what))return what;
+ if(tracks.some((_,i)=>raceName(i)===what))return '陆行鸟竞赛';
+ if(['自动补证','模拟配种','领取雏鸟','饲料训练','陆行鸟培养'].includes(what))return '赛鸟培养';
+ if(what==='九宫幻卡'&&s.run?.page===6&&s.run.triad>=2)return triadModes[s.run.triad];
+ const name=what.split(' · ')[0];
+ return miniNames.includes(name)||name==='魔光键影'?name:'其他';
+}
 const addLog=(what,detail,amount=0,gil=0)=>{
  const event={what,detail,amount,gil,page:s.run?.page??s.page};
- s.results.unshift(event);s.ledger.unshift(event)
+ const name=logProject(what);
+ for(const [scope,rows] of [s.results,s.ledger].entries()){
+  const r=s.reports[scope][name]??={name,count:0,gain:0,cost:0,gil:0};
+  r.count++;r.gain+=Math.max(0,amount);r.cost+=Math.max(0,-amount);r.gil+=Math.max(0,-gil);
+  rows.unshift(event);
+  if(rows.length>ledgerLimit)rows.length=ledgerLimit;
+ }
 };
 const gateList=()=>upcoming().filter(i=>s.gate[i]).map(i=>gateNames[i]);
 const updateExp=(points)=>{

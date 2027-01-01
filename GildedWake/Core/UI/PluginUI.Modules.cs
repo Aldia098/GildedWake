@@ -56,6 +56,18 @@ public unsafe partial class PluginUI
         else if (listener)
             primary = new("Run", label, () => ArrivalSession.Set(site, true), true, Hint: "只在你进场或打开游戏界面后执行。");
         else primary = new("Run", label, () => run.Set(true), true);
+        if (WalletActivity(page) is { } source && source is Stats.Source.Slice or Stats.Source.Wind or
+            Stats.Source.Leap or Stats.Source.Rescue or Stats.Source.Mini or Stats.Source.Jumbo)
+        {
+            var t = C.SessionStats.For(source);
+            if (t.Games != 0 || t.Income != 0 || t.Spent != 0)
+            {
+                string unit = source is Stats.Source.Mini or Stats.Source.Jumbo ? "张" : "局";
+                string count = t.Games > 0 ? $"{t.Games:N0} {unit} · " : "";
+                string cost = t.Spent > 0 ? $" · 支出 {t.Spent:N0} 金碟币" : "";
+                record = $"本次 {count}收入 {t.Income:N0} 金碟币{cost}";
+            }
+        }
         return new(page, flag, armed && playing, SlotAction(page, goal, armed), primary, record, status, instructions);
     }
 

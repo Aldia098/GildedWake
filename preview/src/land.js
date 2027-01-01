@@ -57,15 +57,16 @@ function courseAtmosphere(course,f){
 }
 // A tapering silk pennant with a bright folded edge. The miniature on the map
 // is mirrored beside the gate, while the pennant on the track moves with the wind.
-function startSilk(b,x,y,f,width=21,dir=1){
- const scale=width/21,phase=f*Math.PI/12;
+function startSilk(b,x,y,f,width=24,dir=1){
+ const scale=Math.min(1,width/21),phase=f*Math.PI/12;
  for(let i=0;i<width;i++){
-  const u=i/scale,xx=x+dir*i;
-  const yy=y+Math.round(scale*(Math.sin(phase-u*.38)*u*.09+Math.sin(u*.35)*.8));
-  const h=Math.round(scale*(10-Math.floor(u/3)));
+  const t=i/(width-1),u=t*20,xx=x+dir*i;
+  const yy=y+Math.round(scale*(3*t+Math.sin(phase-u*.38)*u*.09+Math.sin(u*.35)*.8));
+  const h=1+Math.round((10*scale-1)*(1-t));
   b(xx,yy-1,1,h+2,'#110e29');
   b(xx,yy,1,h,'#26b9bc');
-  b(xx,yy,1,Math.round(2*scale),'#8bf5e4')
+  if(h>1)b(xx,yy,1,Math.min(h-1,Math.round(2*scale)),'#8bf5e4');
+  if(i===width-1)b(xx+dir,yy,1,1,'#110e29')
  }
 }
 // A fixed camera shows both stakes in the guide, race banner and task window.

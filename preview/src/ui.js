@@ -75,7 +75,7 @@ function draw(){
  $('#main').innerHTML=watching()?liveSite()+live():([hall,race,breed,tour,play,settings,play,play,play,play,play,play][s.page]||galleryView)();
  if(s.run&&!watching()&&s.page!==5){
   for(const e of document.querySelectorAll('main select,main input,main [data-act]')){
-   if(/^(page:|area:|skin:|wide:|go:|dialog:(schedule|stats|log|library)|pinItem:|task|moreEvents)/.test(e.dataset.act||'')||['logTab','logScope'].includes(e.dataset.key)||s.page===12)continue;
+   if(/^(page:|area:|skin:|wide:|go:|dialog:(schedule|stats|log|library)|pinItem:|task|moreEvents|logPage:)/.test(e.dataset.act||'')||['logTab','logScope'].includes(e.dataset.key)||s.page===12)continue;
    e.disabled=true;e.title='请先停止当前任务';
   }
  }
@@ -114,7 +114,7 @@ function dialogContent(){
   html='<span class="sub">每点一次就加一项。相同玩法可以分别设置次数和对手。</span><div class="items fill">'+miniNames.map((n,i)=>btn(img(miniArt[i],38)+n+' '+(slotCount(i)?'×'+slotCount(i):''),'fill:'+i,slotCount(i)?'on':'')).join('')+'</div>'+actions(btn('完成','dismiss','gold'))
  }
  if(popup==='log'){
-  name='本次统计';html=grid([info('金碟币净变化',cash(totals().gain-totals().cost)),info('记录',s.results.length+' 条')])+log(5)+actions(btn('完整统计与明细','page:13','gold'))
+  name='本次统计';html=grid([info('金碟币净变化',cash(totals().gain-totals().cost)),info('保留明细',s.results.length+' / '+ledgerLimit+' 条')])+log(ledgerPageSize)+actions(btn('完整统计与明细','fullStats','gold'))
  }
  if(popup==='help'){
   name='使用说明';html='<p>从导览图选择玩法，点星星收藏。正在执行任务时，点顶部任务名就能回到进度。</p><p>自己进场可开启「到场自动执行」。想连续参加机遇任务，请到「巡回安排」选择活动和空档玩法。</p>'+actions(btn('关于金碟夜航','page:14','gold'))

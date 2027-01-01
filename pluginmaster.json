@@ -3,7 +3,7 @@
     "Author": "Aldia098",
     "Name": "金碟夜航 · GildedWake",
     "InternalName": "GildedWake",
-    "AssemblyVersion": "0.1.0.10",
+    "AssemblyVersion": "0.1.0.11",
     "Description": "从导览图进入赛鸟比赛与培养、机遇巡回、九宫幻卡、街机、多玛方城战、魔光键影和仙人彩。内置寻路、机遇走位、雇员续派和任务引导。\n/gwake 打开面板，/gwake status 查看状态，/gwake stop 停止任务。\n请避免同时开启多个控制同一玩法的插件。",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/Aldia098/GildedWake",
@@ -21,13 +21,13 @@
     "LoadPriority": 0,
     "Punchline": "一张像素导览图，串起金碟游乐场的七个区域。",
     "AcceptsFeedback": true,
-    "Changelog": "金碟夜航首次提供独立卫月仓库和本地安装包。小雏鸟营救可等待连续落弹后继续攀登、失足重报和到顶互动。改进赛鸟小窗的移动，修正赛程与体力条越界。输入 /gwake 打开面板，/gwake stop 停止任务。",
-    "IconUrl": "https://raw.githubusercontent.com/Aldia098/GildedWake/v0.1.0.10/GildedWake/Icon.png",
+    "Changelog": "陆行鸟小窗与比赛横幅随赛鸟实际位移平滑前进，补全青色起点旗尖。统计增加跳跳乐、小雏鸟、快刀、喷风、仙人彩等项目。蓝条标明收入占比，收支明细每页 5 条，只保留最近 50 条，累计金额和局数保留。",
+    "IconUrl": "https://raw.githubusercontent.com/Aldia098/GildedWake/v0.1.0.11/GildedWake/Icon.png",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.10/GildedWake.zip",
-    "DownloadLinkUpdate": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.10/GildedWake.zip",
-    "DownloadLinkTesting": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.10/GildedWake.zip",
-    "LastUpdate": 1798783420
+    "DownloadLinkInstall": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.11/GildedWake.zip",
+    "DownloadLinkUpdate": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.11/GildedWake.zip",
+    "DownloadLinkTesting": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.11/GildedWake.zip",
+    "LastUpdate": 1798786710
   }
 ]

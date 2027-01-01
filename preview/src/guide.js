@@ -58,7 +58,7 @@ function areaBody(z){
  let note='';
  if(z.id==='race')note=`<div class="brief"><div class="row">${feather(s.coat)}${sp}G9　Lv.${s.level}</div>${meter('等级经验',number(s.exp)+' / '+number(s.threshold),xp()*100,'xp')}<div class="row"><span>${division()}</span>${sp}<span>可训练 ${s.sessions} 次</span></div></div>`;
  if(isWide()&&z.id==='gate')note='<div class="brief">'+info('参加活动',s.gate.filter(Boolean).length+' 项')+info('空档项目',s.fill.length+' 项')+'</div>';
- if(isWide()&&z.id==='arcade')note='<div class="brief">'+info('已加入巡回',new Set(s.fill.filter(a=>a.game<6).map(a=>a.game)).size+' / 6')+info('本次游玩',s.results.filter(r=>r.page===4).length+' 局')+'</div>';
+ if(isWide()&&z.id==='arcade')note='<div class="brief">'+info('已加入巡回',new Set(s.fill.filter(a=>a.game<6).map(a=>a.game)).size+' / 6')+info('本次游玩',miniNames.slice(0,6).reduce((n,name)=>n+(s.reports[0][name]?.count||0),0)+' 局')+'</div>';
  if(isWide()&&z.id==='triad')note='<div class="brief">'+info('对战卡组',['自动选牌','当前卡组','卡组 1','卡组 2'][s.deck])+info('已加入巡回',slotCount(6)?'是':'否')+'</div>';
  if(z.id==='lotto')note=`<div class="brief">${info('今日微彩剩余',s.scratchLeft+' 张')+info('本周仙人彩剩余',s.raffleLeft+' 张')}</div>`;
  if(z.id==='mahjong')note='<div class="brief">'+info('当前牌桌',tourModes[s.mahjong])+info('停止条件',s.mahjongStop===2?s.minutes+' 分钟':s.rounds+(s.mahjongStop?' 次第一名':' 局'))+'</div>';

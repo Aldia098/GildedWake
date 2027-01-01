@@ -264,8 +264,7 @@ public unsafe partial class PluginUI
                 case NavItem.About: view.About(Touch); break;
                 case NavItem.ChocoboBreeding: Stable(); break;
                 case NavItem.Stats:
-                    view.StatsPage(new(330786, Money, Life, s => s.Income == 0 ? [] :
-                        [new(NavItem.ChocoboRacing, 3, s.Income, [("胜场", "2")])],
+                    view.StatsPage(new(330786, Money, Life, s => ProjectReports(s),
                         total => { if (total) Life = new(); else Money = new(); }));
                     break;
                 case NavItem.Settings:

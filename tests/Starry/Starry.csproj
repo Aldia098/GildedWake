@@ -17,6 +17,7 @@
     <None Include="$(DALAMUD_HOME)/cimgui.dll" Link="cimgui.dll" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../GildedWake/Core/ModuleNames.cs" />
     <Compile Include="../../GildedWake/Core/Stats.cs" />
+    <Compile Include="../../GildedWake/Core/ActivityTracker.cs" />
     <Compile Include="../../GildedWake/Games/JumboCactpot/JumboCactpotSettings.cs" />
     <Compile Include="../../GildedWake/Core/ArrivalRules.cs" />
     <Compile Include="../../GildedWake/Core/UI/Starry/*.cs" Exclude="../../GildedWake/Core/UI/Starry/PluginUI.Starry.cs"/>

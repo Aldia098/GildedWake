@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+
 namespace Saucy;
 
 public class Stats
@@ -67,14 +69,92 @@ public class Stats
 
     public int TournamentTopThrees = 0;
 
-    // Keep historical totals as the source of truth. The detail list starts with
-    // real result events after the update and never synthesizes older purchases.
+    // Preserve existing counters when loading older configurations. New rewards and
+    // ticket costs have separate totals and never depend on retaining ledger rows.
+    public enum Source
+    {
+        Slice, Wind, Leap, Rescue, Mini, Jumbo, Mahjong, Cup, Cards, Verminion,
+        Triad, Cuff, Limb, Miner, Striker, Toss, Paw
+    }
+    public readonly record struct Totals(int Games, long Income, long Spent);
+    public Dictionary<Source, Totals> Activities { get; set; } = [];
+    internal Totals For(Source source) => Activities.GetValueOrDefault(source);
+    internal static string Title(Source source) => source switch
+    {
+        Source.Slice => "快刀斩魔",
+        Source.Wind => "喷风中的幸存者",
+        Source.Leap => "虚景跳跳乐大挑战",
+        Source.Rescue => "小雏鸟的营救者",
+        Source.Mini => "仙人微彩",
+        Source.Jumbo => "仙人彩",
+        Source.Mahjong => "多玛方城战",
+        Source.Cup => "幻卡对战室大赛",
+        Source.Cards => "出售多余幻卡",
+        Source.Verminion => "萌宠之王",
+        Source.Triad => "九宫幻卡",
+        Source.Cuff => "重击伽美什",
+        Source.Limb => "孤树无援",
+        Source.Miner => "矿脉探索",
+        Source.Striker => "强袭水晶塔",
+        Source.Toss => "怪物投篮",
+        Source.Paw => "莫古抓球机",
+        _ => throw new ArgumentOutOfRangeException(nameof(source))
+    };
+
+    internal const int LedgerLimit = 50;
+    internal const int PageSize = 5;
     public sealed record Change(DateTime Time, string Activity, int Mgp, int Gil);
+    internal readonly record struct LedgerPage(int Index, int Pages, int Count, Change[] Rows);
     public List<Change> Ledger { get; set; } = [];
     public long SpentMgp { get; set; }
     public long SpentGil { get; set; }
-    internal long Income => (long)MGPWon + TournamentMGP + CuffMGP + LimbMGP + MinerMGP +
-        StrikerMGP + TossMGP + PawMGP + AirForceMGP + BrawlerMGP + ChocoboRaceMGP;
+    internal long Income
+    {
+        get
+        {
+            long sum = (long)MGPWon + TournamentMGP + CuffMGP + LimbMGP + MinerMGP +
+                StrikerMGP + TossMGP + PawMGP + AirForceMGP + BrawlerMGP + ChocoboRaceMGP;
+            foreach (var entry in Activities.Values) sum += entry.Income;
+            return sum;
+        }
+    }
+
+    // In earlier versions the only recorded expenses were training and breeding.
+    internal long BreedingMgp
+    {
+        get
+        {
+            long sum = SpentMgp;
+            foreach (var entry in Activities.Values) sum -= entry.Spent;
+            return Math.Max(0, sum);
+        }
+    }
+
+    internal void Activity(Source source, int mgp, int games = 0)
+    {
+        if (mgp == 0 && games == 0) return;
+        var old = For(source);
+        Activities[source] = new(old.Games + games, old.Income + Math.Max(0, mgp), old.Spent + Math.Max(0, -mgp));
+        Record(Title(source), mgp);
+    }
+
+    internal void TrimLedger()
+    {
+        if (Ledger.Count > LedgerLimit) Ledger.RemoveRange(LedgerLimit, Ledger.Count - LedgerLimit);
+    }
+
+    internal LedgerPage ReadPage(int filter, int index)
+    {
+        var matches = Ledger.Where(row => filter switch
+        {
+            1 => row.Mgp > 0,
+            2 => row.Mgp < 0 || row.Gil < 0,
+            _ => true
+        }).ToArray();
+        int pages = Math.Max(1, (matches.Length + PageSize - 1) / PageSize);
+        index = Math.Clamp(index, 0, pages - 1);
+        return new(index, pages, matches.Length, [.. matches.Skip(index * PageSize).Take(PageSize)]);
+    }
 
     internal void Record(string name, int mgp, int gil = 0)
     {
@@ -82,7 +162,7 @@ public class Stats
         if (mgp < 0) SpentMgp -= mgp;
         if (gil < 0) SpentGil -= gil;
         Ledger.Insert(0, new(DateTime.UtcNow, name, mgp, gil));
-        if (Ledger.Count > 100) Ledger.RemoveRange(100, Ledger.Count - 100);
+        TrimLedger();
     }
 
     internal void Apply(Action<Stats> update)
@@ -90,14 +170,14 @@ public class Stats
         var old = (MGPWon, TournamentMGP, CuffMGP, LimbMGP, MinerMGP, StrikerMGP,
             TossMGP, PawMGP, AirForceMGP, BrawlerMGP, ChocoboRaceMGP);
         update(this);
-        Record("九宫幻卡", MGPWon - old.MGPWon);
+        Record(Title(Source.Triad), MGPWon - old.MGPWon);
         Record("公开赛", TournamentMGP - old.TournamentMGP);
-        Record("重击伽美什", CuffMGP - old.CuffMGP);
-        Record("孤树无援", LimbMGP - old.LimbMGP);
-        Record("矿脉探索", MinerMGP - old.MinerMGP);
-        Record("强袭水晶塔", StrikerMGP - old.StrikerMGP);
-        Record("怪物投篮", TossMGP - old.TossMGP);
-        Record("莫古抓球机", PawMGP - old.PawMGP);
+        Record(Title(Source.Cuff), CuffMGP - old.CuffMGP);
+        Record(Title(Source.Limb), LimbMGP - old.LimbMGP);
+        Record(Title(Source.Miner), MinerMGP - old.MinerMGP);
+        Record(Title(Source.Striker), StrikerMGP - old.StrikerMGP);
+        Record(Title(Source.Toss), TossMGP - old.TossMGP);
+        Record(Title(Source.Paw), PawMGP - old.PawMGP);
         Record("空军装甲驾驶员", AirForceMGP - old.AirForceMGP);
         Record("魔光键影", BrawlerMGP - old.BrawlerMGP);
         Record("陆行鸟竞赛", ChocoboRaceMGP - old.ChocoboRaceMGP);

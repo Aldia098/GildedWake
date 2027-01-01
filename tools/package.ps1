@@ -1,10 +1,11 @@
-# Build and validate an independent, unpack-and-load CN development kit.
+# Build an unpack-and-load kit, or prepare a GitHub release and its Dalamud feed.
 [CmdletBinding()]
 param(
     [string]$DalamudHome = $env:DALAMUD_HOME,
     [string]$OfflineSource,
     [string]$SqPack,
-    [string]$OutputDirectory
+    [string]$OutputDirectory,
+    [ValidateNotNullOrWhiteSpace()][string]$Changelog
 )
 
 $ErrorActionPreference = 'Stop'
@@ -21,9 +22,12 @@ try {
     if ($version -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Invalid version number' }
     if (-not $OutputDirectory) { $OutputDirectory = Join-Path $PWD "artifacts/kit-$version" }
     $null = [IO.Directory]::CreateDirectory($OutputDirectory)
-    $package = Join-Path $OutputDirectory "金碟夜航-$version-实测.zip"
+    $asset = if ($Changelog) { 'GildedWake.zip' } else { "金碟夜航-$version-实测.zip" }
+    $package = Join-Path $OutputDirectory $asset
+    $feed = Join-Path $OutputDirectory 'pluginmaster.json'
     $folder = Join-Path $OutputDirectory 'GildedWake'
-    if ((Test-Path -LiteralPath $folder) -or (Test-Path -LiteralPath $package)) {
+    if ((Test-Path -LiteralPath $folder) -or (Test-Path -LiteralPath $package) -or
+        ($Changelog -and (Test-Path -LiteralPath $feed))) {
         throw 'A kit already exists. Select a new -OutputDirectory to preserve it.'
     }
 
@@ -47,6 +51,26 @@ try {
     if (-not $SqPack) { $SqPack = '-' }
     & dotnet tests/Standalone/bin/Release/net10.0-windows/Standalone.dll $package $DalamudHome $SqPack $folder
     if ($LASTEXITCODE) { throw 'Extracted package did not pass isolated loading' }
+    if ($Changelog) {
+        # Use the tested package's metadata. Pin each download so an old cached
+        # feed can never return a different version from the one it advertises.
+        $entry = Get-Content -LiteralPath (Join-Path $folder 'GildedWake.json') -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+        if ($entry.RepoUrl -cne 'https://github.com/Aldia098/GildedWake' -or $entry.AssemblyVersion -cne $version) {
+            throw 'Unexpected repository or version in release manifest.'
+        }
+        $entry.Changelog = $Changelog.Trim()
+        $entry.IconUrl = "https://raw.githubusercontent.com/Aldia098/GildedWake/v$version/GildedWake/Icon.png"
+        $entry.IsHide = $false
+        $entry.IsTestingExclusive = $false
+        $download = "$($entry.RepoUrl)/releases/download/v$version/$asset"
+        $entry.DownloadLinkInstall = $download
+        $entry.DownloadLinkUpdate = $download
+        $entry.DownloadLinkTesting = $download
+        $entry.LastUpdate = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+        $json = ConvertTo-Json -InputObject @($entry) -Depth 8
+        [IO.File]::WriteAllText($feed, $json.ReplaceLineEndings("`n") + "`n")
+        Write-Host "Prepared $feed for $download"
+    }
     Write-Host "Verified $package"
     Write-Host "Load $(Join-Path $folder 'GildedWake.dll')"
     Write-Host "SHA256 $((Get-FileHash -LiteralPath $package).Hash)"

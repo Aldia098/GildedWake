@@ -2,6 +2,8 @@
 using System.Collections;
 using System.IO.Compression;
 using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Runtime.Loader;
 using System.Text.Json;
 
@@ -41,6 +43,7 @@ internal sealed partial class Package : AssemblyLoadContext, IDisposable
                 if (profile.Length > 0 && (bytes.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes(profile + "\\")) >= 0 ||
                     bytes.AsSpan().IndexOf(System.Text.Encoding.Unicode.GetBytes(profile + "\\")) >= 0))
                     throw new InvalidDataException($"Local build profile in {path}");
+                CheckEmbeddedPaths(bytes, path);
             }
             files.Add(path, bytes);
             if (path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
@@ -57,6 +60,24 @@ internal sealed partial class Package : AssemblyLoadContext, IDisposable
         }
         foreach (var binary in Binaries)
             if (!files.ContainsKey(binary + ".dll")) throw new InvalidDataException($"Missing {binary}");
+    }
+
+    // Portable PDBs compress and segment document paths. A string scan of the DLL misses them.
+    private static void CheckEmbeddedPaths(byte[] bytes, string path)
+    {
+        using var pe = new PEReader(new MemoryStream(bytes, writable: false));
+        foreach (var entry in pe.ReadDebugDirectory())
+        {
+            if (entry.Type != DebugDirectoryEntryType.EmbeddedPortablePdb) continue;
+            using var symbols = pe.ReadEmbeddedPortablePdbDebugDirectoryData(entry);
+            var reader = symbols.GetMetadataReader();
+            foreach (var handle in reader.Documents)
+            {
+                var source = reader.GetString(reader.GetDocument(handle).Name);
+                if (Path.IsPathFullyQualified(source) && !source.StartsWith("/_/", StringComparison.Ordinal))
+                    throw new InvalidDataException($"Unmapped source path in {path} ({Path.GetFileName(source)})");
+            }
+        }
     }
 
     protected override Assembly? Load(AssemblyName name)

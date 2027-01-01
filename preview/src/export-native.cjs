@@ -10,23 +10,31 @@ try{
  fs.writeFileSync(path.join(root,'Icon.png'),Buffer.from(emblems[0],'base64'));
  fs.writeFileSync(path.join(root,'../docs/images/mark.png'),Buffer.from(emblems[1],'base64'));
  const data=await p.evaluate(async()=>{
- const assets={};
+ const assets={},sprites={};
+ window.nativeSheets=new Map();
+ function save(key,g,frames=1){
+   const sheet=g.canvas,scale=g.getTransform().a;
+   const w=sheet.width/scale/(frames===1?1:6),h=sheet.height/scale/(frames===1?1:4);
+   assets[key]=sheet.toDataURL();
+   sprites[key]=[w,h,frames];
+   window.nativeSheets.set(key,{sheet,scale});
+ }
  function canvas(w,h,scale=1){const {c,g}=pixel(w*scale,h*scale);g.scale(scale,scale);g.imageSmoothingEnabled=false;return g}
  async function pic(source){const a=new Image();a.src=source;await a.decode();return a}
  for(let i=0;i<3;i++){
    const source=await pic(planImage(i)),g=canvas(400,280,3);
-   g.drawImage(source,0,0);assets['floor'+i]=g.canvas.toDataURL();
+   g.drawImage(source,0,0);save('floor'+i,g);
    const wide=canvas(584,200,3);
-   wide.drawImage(await pic(planImage(i,true)),0,0);assets['wide'+i]=wide.canvas.toDataURL();
+   wide.drawImage(await pic(planImage(i,true)),0,0);save('wide'+i,wide);
  }
  for(let i=0;i<coursePosters.length;i++){
    const road=canvas(480,58,3);
-   road.drawImage(courseBackdrop(i),0,0);assets['road'+i]=road.canvas.toDataURL();
+   road.drawImage(courseBackdrop(i),0,0);save('road'+i,road);
  }
- const logo=canvas(48,48,3);logo.drawImage(wakeArt(),0,0);assets.seal=logo.canvas.toDataURL();
+ const logo=canvas(48,48,3);logo.drawImage(wakeArt(),0,0);save('seal',logo);
  for(const glyph of [...directory.slice(1).map(d=>d[3]),'mgp','gil']){
    const icon=await pic(sprite(glyph)),g=canvas(icon.width,icon.height,3);
-   g.drawImage(icon,0,0);assets[glyph]=g.canvas.toDataURL();
+   g.drawImage(icon,0,0);save(glyph,g);
  }
  function atlas(key,w,h,paint,scale=1){
    const a=canvas(w*6,h*4,scale);
@@ -35,11 +43,11 @@ try{
      if(frame.width!==w||frame.height!==h)throw Error('Unexpected frame size '+key+': '+frame.width+'x'+frame.height);
      a.drawImage(frame,(f%6)*w,Math.floor(f/6)*h);
    }
-   assets[key]=a.canvas.toDataURL();
+   save(key,a,24);
  }
  for(const key of new Set([...sceneKeys,...coursePosters]))atlas('stage-'+key,160,112,f=>frameArt(key,f),2);
  const instruments=canvas(1024,168,3);
- instruments.drawImage(gaugeArt(),0,0);assets.instruments=instruments.canvas.toDataURL();
+ instruments.drawImage(gaugeArt(),0,0);save('instruments',instruments);
  atlas('promenade',160,skyHeight,promenadeSky);
  atlas('glow',400,280,f=>mapOverlay(false,f));
  atlas('glow-wide',584,200,f=>mapOverlay(true,f));
@@ -51,15 +59,16 @@ try{
  for(const [key,act] of Object.entries(ribbonAtlas)){
    const pic=act.paint(0),w=pic.width,h=pic.height;
    if(act.frames===1){
-     const dest=canvas(w,h,2);dest.drawImage(pic,0,0);assets['mini-'+key]=dest.canvas.toDataURL();
+     const dest=canvas(w,h,2);dest.drawImage(pic,0,0);save('mini-'+key,dest);
    }else atlas('mini-'+key,w,h,act.paint,w>=400?1:2);
  }
  const labels=Object.fromEntries(zones.flatMap(z=>z.links.map(key=>[key,linkText[key]])));
- return {assets,labels,zones,roomArt,promenade,entries:directory};
+ return {assets,sprites,labels,zones,roomArt,promenade,entries:directory};
  });
  let {assets,labels,zones,roomArt,promenade,entries}=data;
  fs.mkdirSync(path.join(root,'Art','Pixel'),{recursive:true});
  for(const [k,v]of Object.entries(assets))fs.writeFileSync(path.join(root,'Art','Pixel',k+'.png'),Buffer.from(v.split(',')[1],'base64'));
+ await require('./pack-pixels.cjs')(p,data.sprites,path.join(root,'Art','Pixel','Guide.pixels'));
  const qt=JSON.stringify;
  for(const z of zones)if(!assets['stage-'+roomArt[z.id]])throw Error('Missing guide scene for '+z.id);
  const output=[

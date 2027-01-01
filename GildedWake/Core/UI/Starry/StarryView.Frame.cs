@@ -25,6 +25,8 @@ public partial class PluginUI
         private static readonly string BuildLabel = "v" + typeof(PluginUI).Assembly.GetName().Version;
         private static float Unit => Em / 16f;
 
+        private static Vector2 FloorPoint(Vector2 p) => new(MathF.Floor(p.X), MathF.Floor(p.Y));
+
         private static void Solid(Vector2 at, Vector2 size, uint color)
         {
             Vector2 a = Vector2.Round(at), b = Vector2.Round(at + size);
@@ -176,6 +178,58 @@ public partial class PluginUI
                 moveTo = Vector2.Round(ImGui.GetMousePos() - grabOffset);
         }
 
+        // Keep the frame, glyph and hit rectangle on the same device pixels.
+        private bool WindowKey(string id, Vector2 at, Vector2 size)
+        {
+            at = Vector2.Round(at);
+            size = Vector2.Round(size);
+            bool close = id == "CloseWindow", restore = id == "Restore";
+            bool clicked = Hit(id, at, size, out bool over);
+            float u = Unit;
+            uint color = over ? close ? 0xFF9588u : finish.Sun : Ink;
+            uint bg = over ? close ? 0x522838u : finish.High : finish.Base;
+            Solid(at + new Vector2(0, 2 * u), size, finish.Dark);
+            Solid(at, size, bg);
+            Solid(at + new Vector2(0, 2 * u), new(size.X, 2 * u), finish.High);
+            Border(at, size, 2 * u, over ? color : finish.Rail);
+
+            var middle = at + size * .5f;
+            if (close)
+            {
+                // An odd square grid keeps both diagonals mirrored, even at 125/175%.
+                float dot = MathF.Max(1, MathF.Round(2.75f * u));
+                var corner = FloorPoint(middle - new Vector2(dot * 2.5f));
+                for (int i = 0; i < 5; ++i)
+                {
+                    Solid(corner + new Vector2(i, i) * dot, new(dot), color);
+                    if (i != 2) Solid(corner + new Vector2(4 - i, i) * dot, new(dot), color);
+                }
+            }
+            else if (restore)
+            {
+                var square = Vector2.Round(new Vector2(14, 12) * u);
+                float step = MathF.Max(1, MathF.Round(4 * u));
+                var corner = FloorPoint(middle - (square + new Vector2(step)) * .5f);
+                var front = corner + new Vector2(step, 0);
+                Border(corner + new Vector2(0, step), square, 2 * u, color);
+                Solid(front - new Vector2(2 * u), square + new Vector2(4 * u), bg);
+                Border(front, square, 2 * u, color);
+                Solid(front, new(square.X, 3 * u), color);
+            }
+            else
+            {
+                var width = new Vector2(MathF.Round(14 * u), MathF.Max(1, MathF.Round(3 * u)));
+                Solid(FloorPoint(middle - width * .5f + new Vector2(0, 4 * u)), width, color);
+            }
+            if (over) ImGui.SetTooltip(close ? "关闭窗口，任务继续运行" : restore ? "还原窗口" : "最小化为任务小窗");
+            if (close && clicked)
+            {
+                nav.CloseWindow = true;
+                nav.Minimized = false;
+            }
+            return clicked;
+        }
+
         public void Header(int mgp, long extra, bool home, bool active, int palette, string? status = null, Stats? session = null, Func<NavItem>? progressPage = null)
         {
             frameAt = ImGui.GetWindowPos();
@@ -202,12 +256,12 @@ public partial class PluginUI
                 Solid(rail + new Vector2(side * .88f * w, 0), new(.12f * w, 2 * u), finish.Sun);
             }
             Corners(at, row, 14 * u, 3 * u, bottom: false);
-            float key = (small ? 26 : 32) * u;
-            float right = w - margin - key;
+            var key = Vector2.Round((small ? new Vector2(26) : new Vector2(32, 30)) * u);
+            float right = w - margin - key.X;
             Vector2 Point(float x, float height) => at + new Vector2(x, (h - height) * .5f);
-            CloseKey(Point(right, key), key);
-            right -= key + (small ? 5 : 10) * u;
-            if (WindowKey(Point(right, key), key, false))
+            WindowKey("CloseWindow", Point(right, key.Y), key);
+            right -= key.X + (small ? 5 : 10) * u;
+            if (WindowKey("Minimize", Point(right, key.Y), key))
             {
                 nav.Minimized = true;
                 EnterRibbon();

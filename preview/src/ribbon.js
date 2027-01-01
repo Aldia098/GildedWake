@@ -1,7 +1,7 @@
 // Presentation only. The compact and full views share one session, clock and ledger.
 function ribbonInfo(){
  const r=s.run;
- if(!r)return {id:'home',name:wake.zh,detail:'空闲',read:number(s.mgp)+' 金碟币',p:null};
+ if(!r)return {id:'home',name:wake.zh,detail:'空闲',read:'',p:null};
  const k=r.phase,raw=Math.min(1,Math.max(0,r.elapsed/r.duration)),remaining=Math.max(0,Math.ceil(r.duration-r.elapsed));
  const a={id:'gate',name:'自动机遇任务',detail:r.label,read:'',p:raw};
  const game=i=>{a.id=miniArt[i];a.name=miniNames[i]};
@@ -122,7 +122,7 @@ function paintRibbon(canvas,a,ms,fixed=false,force=false){
 const miniButton=(restore=false)=>btn('<i aria-hidden="true"></i>',restore?'restore':'minimize','window-key '+(restore?'return-key':'fold-key'),restore?'title="还原窗口" aria-label="还原窗口"':'title="最小化为任务小窗" aria-label="最小化"');
 const miniBox=document.createElement('aside');
 miniBox.id='ribbon';miniBox.hidden=true;miniBox.setAttribute('aria-label','任务小窗');
-miniBox.innerHTML='<div class="ribbon-title"><img width="30" height="30" alt=""><b></b><span class="ribbon-detail"></span><span class="ribbon-flex"></span><small>离线预览</small><span class="ribbon-extra"></span><span class="ribbon-rank"></span><span class="ribbon-stamina"><i></i><strong></strong></span><output></output>'+miniButton(true)+closeKey()+'</div>'+
+miniBox.innerHTML='<div class="ribbon-title"><img width="30" height="30" alt=""><b></b><span class="ribbon-detail"></span><span class="ribbon-flex"></span><small>离线预览</small><span class="ribbon-extra"></span><span class="ribbon-rank"></span><span class="ribbon-stamina"><i></i><strong></strong></span><output></output><span class="ribbon-balance"></span>'+miniButton(true)+closeKey()+'</div>'+
  '<canvas height="64" width="480" aria-hidden="true"></canvas><div class="ribbon-line" role="progressbar" aria-label="当前进度" aria-valuemin="0" aria-valuemax="100"><i></i><b></b></div>'+
  '<span class="ribbon-grip" role="slider" tabindex="0" aria-label="调整小窗宽度" aria-valuemin="280" aria-valuemax="976" aria-valuenow="976" title="拖动调整大小"></span>';
 miniBox.querySelector('img').src=mark();
@@ -159,17 +159,21 @@ function miniToggle(on){
 }
 function updateRibbon(at,force=false){
  if(!minimized||document.hidden)return;
- const a=ribbonInfo(),tag=[a.id,a.name,a.detail,a.read,a.rank,a.energy,a.extra,a.paused,a.finished].join('|');
+ const a=ribbonInfo(),tiny=Math.min(miniSize,innerWidth-16)<=329;
+ const tag=[a.id,a.name,a.detail,a.read,a.rank,a.energy,a.extra,a.paused,a.finished,a.won,s.mgp,tiny].join('|');
  if(tag!==lastMiniKey||force){
   const icon=miniAt('img');
   if(a.id!==icon.dataset.scene){icon.dataset.scene=a.id;icon.src=a.id==='home'?mark():sprite(a.id==='train'?'egg':a.id==='colossus'?'rescue':a.id)}
-  miniAt('b').textContent=a.name;miniAt('.ribbon-detail').textContent=a.detail;
+  const shortName=tiny&&({leap:'跳跳乐',rescue:'营救',colossus:'营救',gate:'巡回',bird:'竞赛'})[a.id];
+  miniAt('b').textContent=shortName||a.name;miniAt('b').title=shortName?a.name:'';
+  miniAt('.ribbon-detail').textContent=a.detail;
   miniAt('.ribbon-extra').textContent=a.extra||'';
   miniAt('.ribbon-rank').textContent=a.rank?'第 '+a.rank+' 名':'';
   miniAt('.ribbon-stamina').hidden=a.energy==null;
   miniAt('strong').textContent=a.energy!=null?a.energy+'%':'';
   miniAt('.ribbon-stamina').classList.toggle('low',a.energy<=15);
   miniAt('output').textContent=a.read;
+  miniAt('.ribbon-balance').textContent=number(s.mgp)+' 金碟币';
   miniBox.dataset.task=a.id;miniBox.classList.toggle('is-finished',!!a.finished||!!a.won);
   miniBox.classList.toggle('is-paused',!!a.paused);
   miniBox.classList.toggle('on-track',!!a.rank);

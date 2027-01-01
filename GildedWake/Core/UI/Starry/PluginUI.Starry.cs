@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using RaceChocoboManager = FFXIVClientStructs.FFXIV.Client.Game.RaceChocoboManager;
 
 namespace Saucy;
@@ -18,6 +19,13 @@ public unsafe partial class PluginUI
 {
     private readonly StarNavigation _stars = new();
     private readonly Dictionary<string, ISharedImmediateTexture> _starTextures = [];
+    private readonly GuidePixels _pixels = new(static (w, h, rgba) =>
+    {
+        var texture = Svc.Texture.CreateFromRaw(RawImageSpecification.Rgba32(w, h),
+            MemoryMarshal.AsBytes(rgba), "GildedWake guide");
+        return (texture.Handle, texture);
+    });
+    private bool _fallbackArt;
     private StarryView? _view;
     private RaceReading? _guideReading;
     private bool _sized;
@@ -59,6 +67,7 @@ public unsafe partial class PluginUI
 
     internal void DisposeGuideFont()
     {
+        _pixels.Dispose();
         _guideFont?.Dispose();
         _guideFont = null;
         foreach (var font in _displayFonts.Values) font.Dispose();
@@ -86,9 +95,22 @@ public unsafe partial class PluginUI
         _scrollTop = true;
     }
 
-    private void PaintStarry(string art, Vector2 min, Vector2 max, uint color, Vector2 uvMin, Vector2 uvMax)
+    private void PaintStarry(string art, Vector2 min, Vector2 max, uint color, Vector2 uvMin, Vector2 uvMax, GuidePixels.Grid grid)
     {
         if (!ImGui.IsRectVisible(min, max)) return;
+        if (!_fallbackArt)
+        {
+            try
+            {
+                if (_pixels.Draw(art, min, max, color, uvMin, grid)) return;
+            }
+            catch (Exception ex)
+            {
+                // Keep the controls usable even if the graphics device rejects a texture.
+                _fallbackArt = true;
+                Svc.Log.Warning(ex, "[夜航] 无法绘制像素图，已切换至备用贴图。");
+            }
+        }
         if (!_starTextures.TryGetValue(art, out var texture))
         {
             texture = Svc.Texture.GetFromManifestResource(typeof(PluginUI).Assembly, $"Starry.{art}.png");
@@ -174,7 +196,7 @@ public unsafe partial class PluginUI
         _stars.BeginFrame();
         if (_miniActive)
         {
-            AdjustRibbonWidth(view.Ribbon(ReadRibbon(view.Race)));
+            AdjustRibbonWidth(view.Ribbon(ReadRibbon(view.Race), _banner.Mgp, C.GuidePalette));
             if (_stars.CloseWindow) IsOpen = false;
             return;
         }

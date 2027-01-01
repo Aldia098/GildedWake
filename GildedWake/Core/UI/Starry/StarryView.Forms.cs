@@ -586,6 +586,9 @@ public partial class PluginUI
             EndPanel(at, start.Y - at.Y + h * u);
         }
 
+        private Vector2 Centred(Vector2 size) =>
+            frameAt + FloorPoint((frameSize - size) * .5f);
+
         private void ShadePage()
         {
             var backdrop = ImGui.GetWindowDrawList();
@@ -652,11 +655,7 @@ public partial class PluginUI
                 build(form);
             }
             var size = Vector2.Round(new Vector2(w, h) * u);
-            // The original dialog is centred inside the framed page, whose origin
-            // is one 10 px rail in from the outer edge. Keep a grab margin on small windows.
-            var half = (frameSize - size) * .5f;
-            var shift = Vector2.Clamp(half - new Vector2(14 * u), Vector2.Zero, new Vector2(10 * u));
-            var position = Vector2.Round(frameAt + half + shift);
+            var position = Centred(size);
             using var colors = DeskColors();
             using var styles = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, Vector2.Zero)
                 .Push(ImGuiStyleVar.PopupBorderSize, 0f).Push(ImGuiStyleVar.PopupRounding, 0f)

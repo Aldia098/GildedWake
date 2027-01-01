@@ -17,8 +17,8 @@ body[data-skin].window-small{overflow:hidden;margin:0;padding:0;min-height:100vh
 #ribbon:after{content:"";z-index:2;position:absolute;inset:-2px;pointer-events:none;background:var(--stud) left top/13px 3px,var(--stud) left top/3px 13px,var(--stud) right top/13px 3px,var(--stud) right top/3px 13px,var(--stud) left bottom/13px 3px,var(--stud) left bottom/3px 13px,var(--stud) right bottom/13px 3px,var(--stud) right bottom/3px 13px}
 #ribbon .ribbon-title{display:flex;align-items:center;gap:12px;height:38px;min-width:0;padding:0 5px 0 9px;white-space:nowrap;position:relative;background:linear-gradient(var(--high) 0 2px,transparent 2px),var(--inner);border-bottom:2px solid var(--line)}
 #ribbon .ribbon-title>img{width:29px;height:29px;object-fit:contain;flex:none;filter:drop-shadow(1px 2px var(--shadow))}
-#ribbon .ribbon-title>b{font:inherit;letter-spacing:1px;flex:none;color:var(--ink)}
-#ribbon .ribbon-detail{font-size:16px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;box-shadow:none}
+#ribbon .ribbon-title>b{font:inherit;letter-spacing:1px;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+#ribbon .ribbon-detail{flex-shrink:8;font-size:16px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap;box-shadow:none}
 #ribbon .ribbon-detail:not(:empty):before{content:"";display:inline-block;vertical-align:3px;box-shadow:-2px 0 var(--yellow),2px 0 var(--yellow),0 -2px var(--yellow),0 2px var(--yellow);width:4px;height:4px;background:var(--yellow);margin:0 12px 0 3px}
 #ribbon .ribbon-flex{flex:1;min-width:0;height:4px;background:repeating-linear-gradient(90deg,var(--trim) 0 3px,transparent 3px 7px)}
 #ribbon small{color:var(--sub);font:inherit;font-size:12px;opacity:.77;letter-spacing:1px;flex:none}
@@ -28,7 +28,8 @@ body[data-skin].window-small{overflow:hidden;margin:0;padding:0;min-height:100vh
 #ribbon .ribbon-stamina.low{color:#ff8c83}
 #ribbon .ribbon-stamina i{width:16px;height:14px;display:inline-block;background:currentColor;clip-path:polygon(0 15%,13% 15%,13% 0,38% 0,38% 15%,62% 15%,62% 0,87% 0,87% 15%,100% 15%,100% 57%,87% 57%,87% 71%,75% 71%,75% 85%,62% 85%,62% 100%,38% 100%,38% 85%,25% 85%,25% 71%,13% 71%,13% 57%,0 57%)}
 #ribbon strong{color:inherit;font:inherit}
-#ribbon output{color:var(--yellow);font:inherit;font-size:18px;min-width:3ch;text-align:right;flex:none}
+#ribbon output:empty{display:none}
+#ribbon output,#ribbon .ribbon-balance{color:var(--yellow);font:inherit;font-size:18px;min-width:3ch;text-align:right;flex:none}
 #ribbon.on-track output{min-width:4ch;padding-left:12px;border-left:2px solid var(--line)}
 #ribbon .ribbon-line{--done:0%;isolation:isolate;height:6px;position:relative;overflow:visible;background:#131024;box-shadow:0 -1px #090816}
 #ribbon .ribbon-line i{position:absolute;inset:0 auto 0 0;width:var(--done);background:#eca344;box-shadow:inset 0 2px #ffe38d,inset 0 -1px #b56249}
@@ -55,12 +56,16 @@ body[data-skin].window-small{overflow:hidden;margin:0;padding:0;min-height:100vh
  #ribbon .ribbon-title>img{height:22px;width:22px}
  #ribbon .ribbon-title>b{letter-spacing:0}
  #ribbon .ribbon-detail{font-size:14px}
- #ribbon output{font-size:15px}
+ #ribbon output,#ribbon .ribbon-balance{font-size:15px}
  #ribbon .ribbon-flex{background:none}
  body[data-skin] #ribbon button.window-key{width:26px;height:26px}
 }
+@container ribbon (max-width:540px){
+ #ribbon .ribbon-extra{display:none}
+}
 @container ribbon (max-width:473px){
- #ribbon .ribbon-extra,#ribbon.on-track:not(.is-paused) .ribbon-detail{display:none}
+ #ribbon .ribbon-rank{display:none}
+ #ribbon.on-track:not(.is-paused) .ribbon-detail{display:none}
  #ribbon.on-track output{padding-left:5px}
  #ribbon .ribbon-title{gap:6px}
  #ribbon .ribbon-detail:before{display:none!important}
@@ -73,11 +78,11 @@ body[data-skin].window-small{overflow:hidden;margin:0;padding:0;min-height:100vh
  #ribbon.on-track.is-paused .ribbon-stamina{display:none}
 }
 @container ribbon (max-width:315px){
- #ribbon .ribbon-stamina,#ribbon .ribbon-detail{display:none}
+ #ribbon .ribbon-stamina,#ribbon .ribbon-detail,#ribbon .ribbon-flex{display:none}
+ #ribbon output{word-spacing:-.48em}
+ #ribbon .ribbon-balance{margin-left:auto}
  #ribbon .ribbon-title{gap:3px;font-size:13px}
- #ribbon .ribbon-title>b{min-width:0;flex:0 1 auto;text-overflow:ellipsis;overflow:hidden}
- #ribbon output{font-size:13px}
- #ribbon.on-track.is-paused .ribbon-rank{display:none}
+ #ribbon output,#ribbon .ribbon-balance{font-size:13px}
 }
 @media(max-width:620px){body[data-skin] #mast button.window-key{width:26px;height:26px}}
 @media(max-width:312px){body[data-skin] #mast .brand b{font-size:14px}}

@@ -58,7 +58,7 @@ try {
     $resources = $assembly.GetManifestResourceNames()
     # Compare the exact graphics and jump fixtures rendered by the offline
     # tests to those in the shipped DLL, including the new header emblem.
-    $images = @($resources -like 'Starry.*.png') + 'Starry.leap-samples.json'
+    $images = @($resources -like 'Starry.*.png') + 'Starry.leap-samples.json' + 'Starry.Guide.pixels'
     if (Compare-Object ($images -like '*.png') ($testAssembly.GetManifestResourceNames() -like 'Starry.*.png') -CaseSensitive) {
         throw 'The plugin and the UI tests do not contain the same images.'
     }

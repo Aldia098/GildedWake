@@ -17,6 +17,7 @@ public unsafe partial class PluginUI
             var io = ImGui.GetIO();
             io.DisplaySize = new(2500, 3600); io.DeltaTime = 1f / 60;
             Render.Init(io);
+            PixelChecks.Run();
             var style = ImGui.GetStyle();
             style.ItemSpacing = new(7, 5); style.FramePadding = new(6, 4);
             style.WindowPadding = new(10, 9);
@@ -30,7 +31,8 @@ public unsafe partial class PluginUI
             bool recordInk = false, meterDemo = false;
             float adjusted = 0, aboutScroll = 0;
             string? openedSource = null;
-            RibbonStatus strip = new(NavItem.Home, "空闲", "330,786 金碟币");
+            RibbonStatus strip = new(NavItem.Home, "空闲", "");
+            int stripMgp = 366786;
             var stripInk = new List<(string Art, Vector2 A, Vector2 B, Vector2 U, Vector2 V)>();
             var ink = new List<(Vector2, Vector2, uint, Vector2, Vector2)>();
             // Non-contiguous IDs catch accidental writes of the index within a page.
@@ -46,14 +48,14 @@ public unsafe partial class PluginUI
             string lastPoster = "";
             bool trackIcons = false;
             var sceneArt = new List<(string Art, Vector2 At, Vector2 End, Vector2 Uv)>();
-            var view = new StarryView(nav, (art, min, max, color, uvMin, uvMax) =>
+            var view = new StarryView(nav, (art, min, max, color, uvMin, uvMax, grid) =>
             {
                 if (art.StartsWith("stage-")) lastPoster = art;
                 if (trackIcons || art.StartsWith("stage-") || art.StartsWith("road") || art.StartsWith("breeze") || art.Contains("-flag") || art is "promenade" or "slice" or "runner")
                     sceneArt.Add((art, min, max, uvMin));
                 if (recordInk && art == "instruments") ink.Add((min, max, color, uvMin, uvMax));
                 if (nav.Minimized || art is "gil" or "mgp") stripInk.Add((art, min, max, uvMin, uvMax));
-                Render.Image(art, min, max, color, uvMin, uvMax);
+                Render.Image(art, min, max, color, uvMin, uvMax, grid);
             });
             view.UseSize = Render.UseSize;
             Samples? examples = null;
@@ -85,7 +87,7 @@ public unsafe partial class PluginUI
             float pageScroll = 0, maxScroll = 0, pageEnd = 0, contentWidth = 0, railSpace = 0;
             float uiScale = 1;
             var typeRuns = new List<(string Text, int X, int Y, int Size)>();
-            Vector2 windowAt = Vector2.Zero;
+            Vector2 windowAt = Vector2.Zero, windowOrigin = Vector2.Zero;
             string? folder = args.Length != 0 ? args[0] : null;
             if (folder != null) Directory.CreateDirectory(folder);
             int count = 0, frames = 0, interactions = 0;
@@ -101,16 +103,15 @@ public unsafe partial class PluginUI
                 clicks.Clear(); typeRuns.Clear(); ink.Clear(); stripInk.Clear(); sceneArt.Clear();
                 nav.BeginFrame();
                 ImGui.NewFrame();
-                if (!dragging) ImGui.SetNextWindowPos(Vector2.Zero);
+                if (!dragging) ImGui.SetNextWindowPos(windowOrigin);
                 view.MoveWindow(pinned);
                 if (!resizing) ImGui.SetNextWindowSize(new(width, height));
-                bool quietCorner = !nav.Minimized;
-                if (quietCorner) PushQuietCorner(uiScale);
+                PushQuietCorner(uiScale, nav.Minimized);
                 ImGui.Begin(nav.Minimized ? "金碟夜航###StarRibbon" : "金碟夜航  ·  GildedWake  ·  离线测试###Star", ImGuiWindowFlags.NoSavedSettings | GuideWindowFlags |
                     (nav.Minimized ? ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoResize : 0));
                 using (Render.UseSize(16))
                 {
-                    if (nav.Minimized) adjusted = view.Ribbon(strip);
+                    if (nav.Minimized) adjusted = view.Ribbon(strip, stripMgp, palette);
                     else
                     {
 
@@ -180,11 +181,11 @@ public unsafe partial class PluginUI
                 measured = ImGui.GetWindowSize();
                 windowAt = ImGui.GetWindowPos();
                 ImGui.End();
-                if (quietCorner) PopQuietCorner();
+                PopQuietCorner();
                 ImGui.Render();
                 foreach (var (id, rect) in clicks)
                 {
-                    Check(rect.At.X >= windowAt.X - .01f && rect.At.X + rect.Size.X <= windowAt.X + width + .01f && rect.Size.X > 1 && rect.Size.Y > 1,
+                    Check(rect.At.X >= windowAt.X - .01f && rect.At.X + rect.Size.X <= windowAt.X + measured.X + .01f && rect.Size.X > 1 && rect.Size.Y > 1,
                         $"out of bounds {width} {id} {rect}");
                 }
             }
@@ -603,6 +604,54 @@ public unsafe partial class PluginUI
                 }
                 Console.WriteLine($"Evening: {Samples.Destinations.Length} real destinations, {snapshots.Count} page states, {interactions} clicks, {count} checks.");
             }
+            if (args.Contains("--surfaces"))
+            {
+                trackIcons = true;
+                io.DisplaySize = new(4080, 2800);
+                Render.Density = uiScale = 1.75f;
+                width = 2185; height = 1472; active = true;
+                nav.Area = Array.FindIndex(Areas, z => z.Id == "gate");
+                void Still(string name, int pose)
+                {
+                    Settle();
+                    for (int i = 0; i < 150 && (int)(ImGui.GetTime() * 1000) / 92 % 24 != pose; i++) Frame();
+                    var uv = StarryView.UV(pose).Item1;
+                    Check(sceneArt.Any(layer => layer.Art is "glow" or "glow-wide" or "mini-night" or "mini-sky" or "breeze0"
+                                      && layer.Uv == uv), "missing animation frame: " + name);
+                    if (name.StartsWith("Fire-"))
+                    {
+                        Render.Capture(Path.Combine(folder!, name + ".png"), 248, 174, 348, 251);
+                        Render.Capture(Path.Combine(folder!, "Lights-" + name[5..] + ".png"), 248, 174, 1218, 251);
+                    }
+                    else Save(name);
+                }
+                bool motion = args.Contains("--motion");
+                if (motion)
+                    for (int i = 0; i < 24; i++) Still($"Fire-{i:00}", i);
+                Still("Map-02", 2);
+                Still("Map-14", 14);
+                Still("Map-20", 20);
+                wide = true; Still("Panorama-02", 2);
+                wide = false; nav.Area = Array.FindIndex(Areas, z => z.Id == "lotto");
+                Still("Lotto-11", 11);
+                nav.ShowLibrary(); Settle(); Save("Menu-live");
+                active = false; Settle(); Save("Menu-idle");
+                nav.Close(); nav.Minimized = true; width = 1708; height = 326;
+                strip = new(NavItem.Home, "空闲", "");
+                if (motion)
+                    for (int i = 0; i < 24; i++) Still($"Mini-{i:00}", i);
+                else { Still("Mini-02", 2); Still("Mini-13", 13); }
+                strip = new(NavItem.GateRunner, "机遇任务间隙", "");
+                Still("Tour-02", 2);
+                strip = new(NavItem.ChocoboRacing, "恬静小路", "18%", .18f, Place: 6, Stamina: 83f);
+                Still("Race-02", 2);
+                strip = new(NavItem.LeapOfFaith, "暂时手动接管", "15 / 29 跳", .54f, "奖牌 7");
+                Still("Jump-02", 2);
+                width = 720; height = (int)MathF.Round(StarryView.RibbonSize(width / uiScale, 1920).Y * uiScale); Still("Jump-narrow", 2);
+                width = 490; height = (int)MathF.Round(StarryView.RibbonSize(width / uiScale, 1920).Y * uiScale); Still("Jump-small", 2);
+                Console.WriteLine("Captured framed surfaces and panel states" + (motion ? " with 24 animation poses." : "."));
+                return;
+            }
             if (args.Contains("--pages")) { CheckGuide(); return; }
             Check(StarIndex.Select(x => x.Key).Order().SequenceEqual(Enum.GetValues<NavItem>().Order()), "mismatch between nav and UI");
             Check(StarIndex.Count(x => StarNavigation.Match(x, "", false)) == 28, "28 visible routes");
@@ -840,8 +889,28 @@ public unsafe partial class PluginUI
             Settle(); Save("native-hall");
             Check(clicks["Tour"].At.Y + clicks["Tour"].Size.Y < height, "footer clipped");
             // Compare the confirmed 1186 x 746 layout with a high-DPI window like a game client.
+            void CheckWindowKeys(bool mini)
+            {
+                var left = clicks[mini ? "Restore" : "Minimize"];
+                var right = clicks["CloseWindow"];
+                Check(left.At.Y == right.At.Y && left.Size == right.Size && left.At.X + left.Size.X < right.At.X,
+                      "overlapping or uneven window keys");
+                foreach (var key in new[] { left, right })
+                {
+                    var (lo, hi) = Render.WindowInk(key.At, key.Size);
+                    var centre = key.At + key.Size / 2;
+                    // The underline in the original guide sits four logical pixels below centre.
+                    if (key == left && !mini) centre.Y += 4 * uiScale;
+                    Vector2 delta = Vector2.Abs((lo + hi) / 2 - centre);
+                    Check(lo == Vector2.Round(lo) && hi == Vector2.Round(hi) && delta.X <= .51f && delta.Y <= .51f &&
+                          hi.X > lo.X && hi.Y > lo.Y && lo.X > key.At.X && lo.Y > key.At.Y &&
+                          hi.X < key.At.X + key.Size.X && hi.Y < key.At.Y + key.Size.Y,
+                          $"off-centre {(mini ? "mini" : "normal")} key {key}, ink {lo}..{hi}, delta {delta} at {uiScale}");
+                }
+            }
             void CheckChrome()
             {
+                CheckWindowKeys(false);
                 Check(GuideWindowFlags.HasFlag(ImGuiWindowFlags.NoTitleBar), "duplicate host title");
                 string[] controls = ["Home", "Menu", "Stats", "Settings", "Minimize", "CloseWindow"];
                 float right = 0;
@@ -1061,16 +1130,56 @@ public unsafe partial class PluginUI
             resizing = true;
             void DragGrip(float dx, float dy)
             {
-                Vector2 before = measured, grip = before - new Vector2(4);
+                Vector2 before = measured, grip = windowAt + before - new Vector2(4);
                 io.AddMousePosEvent(grip.X, grip.Y); Settle();
                 io.AddMouseButtonEvent(0, true); Frame();
-                io.AddMousePosEvent(grip.X + dx, grip.Y + dy); Settle();
+                const int steps = 12;
+                for (int step = 1; step <= steps; step++)
+                {
+                    io.AddMousePosEvent(grip.X + step * dx / steps, grip.Y + step * dy / steps);
+                    Frame();
+                    if (nav.Library) CheckCentred();
+                }
+                Settle();
                 io.AddMouseButtonEvent(0, false); Settle();
                 Check(Math.Abs(measured.X - before.X - dx) <= 2 && Math.Abs(measured.Y - before.Y - dy) <= 2,
                       $"grip resize {before} -> {measured} requested {dx}, {dy}");
                 Check(!nav.Stop && !nav.ToggleTour && !nav.CloseWindow && !nav.Minimized, "resizing activated a button");
             }
+            void CheckCentred()
+            {
+                var (pos, size) = view.DirectoryRect;
+                Vector2 margin = pos - windowAt;
+                Vector2 skew = 2 * margin + size - measured;
+                Check(clicks.ContainsKey("FoldMenu") && Math.Abs(skew.X) <= 1 && Math.Abs(skew.Y) <= 1 &&
+                      margin.X >= 7 * uiScale && margin.Y >= 7 * uiScale,
+                      $"directory off-centre at {measured}/{uiScale} pos={pos} size={size} delta={skew}");
+            }
             DragGrip(-334, -154); DragGrip(222, 76);
+            var smallDisplay = io.DisplaySize;
+            io.DisplaySize = new(3712, 2180);
+            windowOrigin = new(107, 51);
+            nav.ShowLibrary();
+            foreach (float scale in new[] { 1, 1.25f, 1.5f, 1.75f, 2 })
+            {
+                io.FontGlobalScale = uiScale = scale;
+                foreach (bool running in new[] { false, true })
+                {
+                    active = running;
+                    resizing = false;
+                    width = (int)(scale * 1191); height = (int)(scale * 785);
+                    Settle(); CheckCentred();
+                    resizing = true;
+                    DragGrip(-MathF.Round(700 * scale), -MathF.Round(450 * scale));
+                    DragGrip(MathF.Round(861 * scale), MathF.Round(558 * scale));
+                    Check(nav.Library, "drag closed the menu");
+                }
+            }
+            Console.WriteLine("Directory centred to one device pixel during 240 drag steps across five scales, idle and running.");
+            nav.Close(); io.FontGlobalScale = uiScale = 1;
+            windowOrigin = Vector2.Zero;
+            width = 1186; height = 746;
+            io.DisplaySize = smallDisplay;
             Console.WriteLine($"Window grip: native drag smaller, larger, no task actions, final size {measured}");
             resizing = false; active = false; io.AddMousePosEvent(-999, -999); Settle();
             var initialViewport = io.DisplaySize;
@@ -1214,11 +1323,46 @@ public unsafe partial class PluginUI
             current = NavItem.Settings; nav.ShowLibrary(); nav.Query = "投篮"; width = 1060; height = 690; active = true;
             Click("Minimize");
             Check(nav.Minimized && nav.Library && nav.Query == "投篮" && !nav.Stop && !nav.ToggleTour, "fold keeps navigation and active session");
-            width = 976; height = 190;
+            width = 976; height = 186;
             Settle();
             Check(clicks.Count == 4 && clicks.ContainsKey("CloseWindow") && clicks.ContainsKey("RibbonSize") && clicks.ContainsKey("Restore") && clicks.ContainsKey("RibbonDrag"), "hidden guide still accepts input");
             for (int i = 0; i < 16; i++) Frame();
             Save("native-mini-idle");
+            io.AddMousePosEvent(-999, -999);
+            view.TraceText = (text, p, size) => typeRuns.Add((text, (int)p.X, (int)p.Y, (int)size));
+            foreach (float scale in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })
+            {
+                io.FontGlobalScale = uiScale = scale;
+                foreach (int span in new[] { 280, 329, 400, 487, 649, 814, 975, 976 })
+                {
+                    var dims = Vector2.Round(StarryView.RibbonSize(span, 1920) * scale);
+                    width = (int)dims.X; height = (int)dims.Y;
+                    Settle();
+                    foreach (int value in new[] { 0, 622193, 9999999 })
+                    {
+                        stripMgp = value;
+                        strip = value switch
+                        {
+                            0 => new(NavItem.Home, "空闲", ""),
+                            622193 => new(NavItem.GateRunner, "机遇任务间隙", ""),
+                            _ => new(NavItem.ChocoboRacing, "恬静小路", "100%", 1, Place: 8, Stamina: 100)
+                        };
+                        Frame();
+                        CheckWindowKeys(true);
+                        var balances = typeRuns.Where(t => t.Text.Contains("金碟币")).ToList();
+                        Check(balances.Count == 1 && balances[0].Text == $"{value:N0} 金碟币" &&
+                              balances[0].X > 0 && balances[0].X < clicks["Restore"].At.X, "ribbon balance lost or duplicated");
+                        if (value == 9999999 && span == 976)
+                            Check(typeRuns.Any(t => t.Text == "第 8 名") && typeRuns.Any(t => t.Text == "100%"),
+                                  "race readout displaced by balance");
+                    }
+                }
+            }
+            Console.WriteLine("Window controls and live balance passed at 100–200% with 8 compact widths and 3 balances.");
+            view.TraceText = null;
+            stripMgp = 366786; strip = new(NavItem.Home, "空闲", "");
+            io.FontGlobalScale = uiScale = 1;
+            width = 976; height = 186; Settle();
             var grip = clicks["RibbonSize"];
             var grab = grip.At + grip.Size * .7f;
             io.AddMousePosEvent(grab.X, grab.Y); Frame();
@@ -1233,7 +1377,7 @@ public unsafe partial class PluginUI
             foreach (int w in new[] { 280, 320, 390, 440, 544, 620, 720, 852, 976 })
             {
                 width = w; height = (int)StarryView.RibbonSize(width, 1920).Y;
-                Check(height is >= 126 and <= 190 && StarryView.RibbonSize(width, 1920).X == w, "mini bounds");
+                Check(height is >= 116 and <= 186 && StarryView.RibbonSize(width, 1920).X == w, "mini bounds");
                 for (int selection = 18; selection <= 25; selection++)
                 {
                     view.Race = default(GuideRace).Read(0, selection, true, false, false, null, false);
@@ -1305,6 +1449,7 @@ public unsafe partial class PluginUI
             strip = RibbonStatus.RaceStrip(view.Race, null, null, "排队中");
             Frame();
             Check(strip.Fraction == 0 && stripInk.Single(a => a.Art == "runner").A.X < oldX && !view.Race.InRace, "queue did not return to start");
+            Check(Render.SharpSources == 131, "a pixelated sprite went through the fallback: " + Render.SharpSources);
             Check(Render.Drawn == 134, "missing miniature imagery " + Render.Drawn);
             Click("CloseWindow"); Check(nav.CloseWindow && !nav.Minimized && nav.Library && !nav.Stop, "ribbon X");
             nav.Minimized = true;
@@ -1317,8 +1462,21 @@ public unsafe partial class PluginUI
             Check(!nav.Minimized && !nav.Stop && current == NavItem.Settings, "double click did not return to settings");
             Console.WriteLine("Ribbon checks passed: 44 overlays and scenes, 3 shared courses plus random queue, 9 widths, queue, loss of HUD, finish, quiet and restore.");
             CheckGuide();
+            // Let both the animated poster and firework overlay loop twice.
+            // No new texture may be uploaded after the first pass at fixed size.
+            current = NavItem.Home; nav.Close(); nav.Minimized = false;
+            windowOrigin = Vector2.Zero; wide = false; active = false;
+            nav.Area = Array.FindIndex(Areas, z => z.Id == "lotto");
+            width = 1186; height = 746; view.Calm = false;
+            io.AddMousePosEvent(-999, -999);
+            Settle();
+            for (int i = 0; i < 150; i++) Frame();
+            int warm = Render.Uploads;
+            for (int i = 0; i < 150; i++) Frame();
+            Check(Render.Uploads == warm, "re-upload on warmed map: " + (Render.Uploads - warm));
+            Console.WriteLine("Sharp art: 131 resources, no repeat uploads across 150 warm guide frames.");
             Console.WriteLine($"Passed {count} assertions in {frames} frames, {interactions} clicks. Native targets 28 + debug, 7 areas, 24 district links, 9 widths in 2 layouts. Textures used {Render.Drawn}.");
         }
-        finally { ImGui.DestroyContext(context); }
+        finally { Render.Release(); ImGui.DestroyContext(context); }
     }
 }

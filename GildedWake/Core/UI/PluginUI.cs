@@ -75,12 +75,9 @@ public unsafe partial class PluginUI : ThemedWindow
 
         WindowName = _miniActive ? "金碟夜航###GildedWakeStarryRibbon"
             : $"金碟夜航  ·  {FormatStatus(info)}###GildedWakeStarryWindow";
-        _quietCorner = !_miniActive;
-        if (_quietCorner)
-        {
-            PushQuietCorner(GuideScale);
-            _view?.MoveWindow(IsPinned);
-        }
+        PushQuietCorner(GuideScale, _miniActive);
+        _quietCorner = true;
+        if (!_miniActive) _view?.MoveWindow(IsPinned);
     }
 
     public override void PostDraw()

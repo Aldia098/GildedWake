@@ -26,5 +26,6 @@
     <EmbeddedResource Include="../../GildedWake/Icon.png" LogicalName="Starry.insignia.png" />
     <EmbeddedResource Include="../../preview/src/leap-samples.json" LogicalName="Starry.leap-samples.json" />
     <EmbeddedResource Include="../../GildedWake/Art/Pixel/*.png" LogicalName="Starry.%(Filename)%(Extension)"/>
+    <EmbeddedResource Include="../../GildedWake/Art/Pixel/Guide.pixels" LogicalName="Starry.Guide.pixels"/>
   </ItemGroup>
 </Project>

@@ -43,33 +43,31 @@ public partial class PluginUI
             if (over || selected) Border(at, size, 2 * u, over ? finish.Sun : finish.Aqua);
         }
 
+#if STARRY_TEST
+        internal (Vector2 Position, Vector2 Size) DirectoryRect { get; private set; }
+#endif
+
         // Dialog metrics follow .library in interactions.css. Only the results can
         // scroll. The outer frame and both controls stay at the same screen position.
         public void Directory(bool debug, Func<NavItem, bool> enabled, List<string> pins)
         {
             if (!nav.Library) return;
             float u = Unit;
-            // Layer the directory above the current page without losing its scroll
-            // position. Keep all title controls and the emergency stop reachable.
-            var origin = pageOrigin;
-            if (pageOrigin.Y - frameAt.Y <= 71 * u && frameSize.Y >= 700 * u)
-                origin.Y = frameAt.Y + MathF.Round(55 * u);
-            ImGui.SetCursorScreenPos(origin);
-            using var surface = ImRaii.PushColor(ImGuiCol.ChildBg, Vector4.Zero);
-            using var layer = ImRaii.Child("###StarLibrary", Vector2.Zero, false,
-                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
-            if (!layer) return;
-            ShadePage();
-            var available = ImGui.GetContentRegionAvail();
-            float viewport = available.X / u + 20;
+            // Centre against the whole window. The visible body is asymmetric
+            // (title, running status, pinned footer and page scrollbar).
+            float viewport = frameSize.X / u;
+            float rail = MathF.Round(10 * u);
+            float availableWidth = frameSize.X - 2 * rail;
+            float clearance = MathF.Min(pageOrigin.Y - frameAt.Y - rail, (frameSize.Y - 120 * u) / 2);
+            float availableHeight = MathF.Min(frameSize.Y * .93f, frameSize.Y - 2 * clearance);
             bool narrow = viewport <= 815;
             float pad = (narrow ? 12 : 22) * u;
-            float w = Math.Max(2 * pad + 40 * u, Math.Min(1100 * u, available.X - (narrow ? 12 : 22) * u));
+            float w = MathF.Round(MathF.Min(1100 * u, Math.Min(.96f * frameSize.X, availableWidth - 16 * u)));
             float inner = w - 2 * pad;
             int cols = viewport > 1050 ? 4 : viewport > 710 ? 3 : viewport > 480 ? 2 : 1;
             // At minimum height, keep the search field, dismiss button and one full
             // result reachable even when the running-task strip takes up a row.
-            bool shortPanel = available.Y < 220 * u;
+            bool shortPanel = availableHeight < 220 * u;
             float top = (shortPanel ? 10 : narrow ? 14 : 23) * u;
             float listTop = top + (shortPanel ? 50 : 100) * u;
             // Size against the unfiltered list so typing never moves the search box.
@@ -84,12 +82,19 @@ public partial class PluginUI
             }
             float desired = listTop + (rows * 54 + (narrow ? 33 : 3) * sections + 11) * u;
             if (pins.Count != 0) desired += MathF.Ceiling(pins.Count * 160 * u / inner) * 36 * u;
-            float h = MathF.Max(1, MathF.Min(available.Y - 18 * u, desired));
+            float h = MathF.Floor(Math.Min(availableHeight, desired));
             var panel = new Vector2(w, h);
-            var inset = (available - panel) * .5f;
-            var desiredAt = frameAt + (frameSize - panel) * .5f + new Vector2(10 * u);
-            var margin = Vector2.Min(inset, new Vector2(8 * u));
-            var at = Vector2.Round(Vector2.Clamp(desiredAt, origin + margin, origin + available - panel - margin));
+            var at = Centred(panel);
+            var border = new Vector2(MathF.Ceiling(7 * u));
+            ImGui.SetCursorScreenPos(at - border);
+            using var surface = ImRaii.PushColor(ImGuiCol.ChildBg, Vector4.Zero);
+            using var layer = ImRaii.Child("###StarLibrary", panel + border * 2, false,
+                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+            if (!layer) return;
+            ShadePage();
+#if STARRY_TEST
+            DirectoryRect = (at, panel);
+#endif
             Border(at - new Vector2(7 * u), panel + new Vector2(14 * u), 2 * u, finish.Dark);
             Border(at - new Vector2(5 * u), panel + new Vector2(10 * u), 2 * u, finish.Trim);
             Solid(at - new Vector2(3 * u), panel + new Vector2(6 * u), finish.Base);
@@ -145,7 +150,9 @@ public partial class PluginUI
         private void DirectoryItems(bool enter, bool narrow, int cols, bool debug,
             Func<NavItem, bool> enabled, List<string> pins)
         {
-            float u = Unit, inner = Width - 8 * u;
+            // ImGui already subtracts a visible scrollbar from the content width.
+            // A second reserve here shifted the whole grid to the left.
+            float u = Unit, inner = Width;
             float groupWidth = narrow ? 0 : 112 * u;
             bool showSections = !narrow || ImGui.GetContentRegionAvail().Y >= 76 * u;
             float gap = 9 * u, h = 45 * u, across = 10 * u;

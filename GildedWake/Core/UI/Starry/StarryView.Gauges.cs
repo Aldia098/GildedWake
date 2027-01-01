@@ -36,7 +36,7 @@ public partial class PluginUI
             var min = new Vector2(Nearest(at.X), Nearest(at.Y));
             var max = min + new Vector2(Nearest(size.X), Nearest(size.Y));
             paint("instruments", min, max, Shade(0xffffff, alpha),
-                new(u / 1024, v / 168), new((u + width) / 1024, (v + height) / 168));
+                new(u / 1024, v / 168), new((u + width) / 1024, (v + height) / 168), default);
         }
 
         private void BadgeIcon(Vector2 at, float size, int kind, float value)

@@ -216,6 +216,6 @@ public partial class PluginUI
         if (GoldSaucerGateRunner.IsRunning) return Playing(NavItem.GateRunner, GoldSaucerGateRunner.Status);
         if (BreedingRun.IsRunning || GoalRun.Active)
             return Playing(NavItem.ChocoboBreeding, BreedingRun.IsRunning ? Loc.T(BreedingRun.Status) : GoalRun.Notice);
-        return new(NavItem.Home, "空闲", $"{_banner.Mgp:N0} 金碟币");
+        return new(NavItem.Home, "空闲", "");
     }
 }

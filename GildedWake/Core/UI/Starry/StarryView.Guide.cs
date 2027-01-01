@@ -53,8 +53,9 @@ public partial class PluginUI
             var grid = wide ? WideAreas : Areas;
             var scale = mapSize / (wide ? new Vector2(584, 200) : new Vector2(400, 280));
             float u = Unit;
-            Art(wide ? $"wide{palette}" : $"floor{palette}", start, mapSize);
-            Art(wide ? "glow-wide" : "glow", start, mapSize, frame: StageFrame);
+            var canvas = GuidePixels.Grid.Canvas(mapSize, u);
+            Art(wide ? $"wide{palette}" : $"floor{palette}", start, mapSize, grid: canvas);
+            Art(wide ? "glow-wide" : "glow", start, mapSize, frame: StageFrame, grid: canvas);
             Border(start, mapSize, 2 * u, finish.Dark);
             Corners(start + new Vector2(7 * u), mapSize - new Vector2(14 * u), 12 * u, 2 * u);
             int hover = -1;

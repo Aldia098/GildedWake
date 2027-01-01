@@ -89,8 +89,10 @@ async function measure(browser, [w, h, scale]) {
   await page.goto(source);
   const keys = await page.evaluate(async ({w, h}) => {
     await document.fonts.ready;
-    // Both renderers include the ten-pixel frame around the interactive window.
-    applyFrame({left: 45, top: 45, width: w - 20, height: h - 20});
+    // The viewport has 45px of space on every side. applyFrame positions the
+    // *inner* guide; its 10px outer frame and viewport-centred modals must
+    // share the same origin. Measure everything relative to that outer frame.
+    applyFrame({left: 55, top: 55, width: w - 20, height: h - 20});
     s.calm = true;
     go('Home');
     return directory.map(row => row[1]);
@@ -124,20 +126,20 @@ async function measure(browser, [w, h, scale]) {
         const id = node.dataset.act || node.dataset.key;
         const rect = node.getBoundingClientRect();
         if (!id || !rect.width || !rect.height || found[id]) continue;
-        const box = [rect.x - 35, rect.y - 35, rect.width, rect.height].map(Math.round);
+        const box = [rect.x - 45, rect.y - 45, rect.width, rect.height].map(Math.round);
         // Skip identical routes in the breadcrumb above the content.
         if (key === 'Home' || box[1] >= 126 || id.startsWith('mini:')) found[id] = box;
       }
       document.querySelectorAll('#upcoming .event-line .plain').forEach((node, i) => {
         const r = node.getBoundingClientRect();
-        found['event:' + i] = [r.x - 35, r.y - 35, r.width, r.height].map(Math.round);
+        found['event:' + i] = [r.x - 45, r.y - 45, r.width, r.height].map(Math.round);
       });
       const labels = [];
       const selectors = '#main :is(h2,.tag,.check,.artCaption b,.artCaption span,.field > span,.skill-stat > span,button,#upcoming b,#upcoming span),#bar button';
       for (const node of document.querySelectorAll(selectors)) {
         const r = node.getBoundingClientRect();
         if (!r.width || !r.height) continue;
-        labels.push({ text: node.innerText, x: r.x - 35, y: r.y - 35, w: r.width, h: r.height,
+        labels.push({ text: node.innerText, x: r.x - 45, y: r.y - 45, w: r.width, h: r.height,
           size: Math.round(parseFloat(getComputedStyle(node).fontSize)) });
       }
       return { boxes: found, labels };
@@ -179,7 +181,7 @@ async function measure(browser, [w, h, scale]) {
         const id = el.dataset.act || el.dataset.key;
         const box = el.closest('.check') || el;
         const r = box.getBoundingClientRect();
-        if (r.width && r.height) found[id] = [r.x - 35, r.y - 35, r.width, r.height].map(Math.round);
+        if (r.width && r.height) found[id] = [r.x - 45, r.y - 45, r.width, r.height].map(Math.round);
       }
       return found;
     }, {key, fold});
@@ -200,7 +202,7 @@ async function measure(browser, [w, h, scale]) {
       const title = document.querySelector('#modal h2');
       const r = document.querySelector('#modal [data-act="dismiss"]').getBoundingClientRect();
       return { title: title.innerText.trim(), size: parseFloat(getComputedStyle(title).fontSize),
-        control: [r.x - 35, r.y - 35, r.width, r.height].map(Math.round) };
+        control: [r.x - 45, r.y - 45, r.width, r.height].map(Math.round) };
     }, {key, id, fold});
     const box = native[state]?.[close];
     if (!box || box.some((v, i) => Math.abs(v - expected.control[i]) > 5))

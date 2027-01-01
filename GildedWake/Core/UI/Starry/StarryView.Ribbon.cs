@@ -52,48 +52,6 @@ public partial class PluginUI
 
     private sealed partial class StarryView
     {
-        private bool WindowKey(Vector2 at, float side, bool restore)
-        {
-            var size = new Vector2(side);
-            var clicked = Hit(restore ? "Restore" : "Minimize", at, size, out bool over);
-            uint ink = over ? Gold : Ink;
-            Fill(at, size, over ? Ocean : Night);
-            Inlay(at, size, over ? Gold : Line, false);
-            float u = Math.Max(1, MathF.Round(side / 16));
-            var p = Vector2.Round(at + size * .5f);
-            if (restore)
-            {
-                Fill(p + new Vector2(-5, -2) * u, new Vector2(9, 7) * u, ink);
-                Fill(p + new Vector2(-4, -1) * u, new Vector2(7, 5) * u, Night);
-                Fill(p + new Vector2(-3, -4) * u, new Vector2(9, 7) * u, ink);
-                Fill(p + new Vector2(-2, -2) * u, new Vector2(7, 4) * u, Night);
-            }
-            else Fill(p + new Vector2(-4, 2) * u, new Vector2(8, 2) * u, ink);
-            if (over) ImGui.SetTooltip(restore ? "还原窗口" : "最小化为任务小窗");
-            return clicked;
-        }
-
-        private void CloseKey(Vector2 at, float side)
-        {
-            var size = new Vector2(side);
-            if (Hit("CloseWindow", at, size, out bool over))
-            {
-                nav.CloseWindow = true;
-                nav.Minimized = false;
-            }
-            uint color = over ? 0xFF9588u : Ink;
-            Fill(at, size, over ? 0x522838u : Night);
-            Inlay(at, size, over ? color : Line, false);
-            float dot = Math.Max(1, MathF.Round(side / 16));
-            var middle = Vector2.Round(at + size * .5f);
-            for (int i = -3; i <= 3; i++)
-            {
-                Fill(middle + new Vector2(i - .5f, i - .5f) * dot, new Vector2(dot), color);
-                if (i != 0) Fill(middle + new Vector2(i - .5f, -i - .5f) * dot, new Vector2(dot), color);
-            }
-            if (over) ImGui.SetTooltip("关闭窗口，任务继续运行");
-        }
-
         private static void Heart(Vector2 at, float size, uint color, float scale)
         {
             float d = MathF.Round(Math.Max(1, MathF.Floor(size / 8)) * 8 * scale) / 8;
@@ -105,60 +63,117 @@ public partial class PluginUI
                 Fill(p + new Vector2(i, i + 3) * d, new Vector2(8 - i * 2, 1) * d, color);
         }
 
-        private void RibbonHeader(RibbonStatus state, Vector2 p, float w, float h)
+        private float RibbonHeader(RibbonStatus state, int balance, Vector2 p, float w, float h)
         {
-            float e = Em, gap = e * (w < 24 * e ? .36f : .82f);
-            float key = h - 6, right = p.X + w - 2 * key - 6, y = p.Y + (h - e) * .5f;
-            Fill(p, new(w, h), 0x2D264A);
-            Fill(p, new(w, 2), Ocean);
-            Fill(p + new Vector2(0, h - 2), new(w, 2), Line);
-            var left = p.X + gap;
-            if (w >= e * 19)
+            float u = Unit, logical = w / u;
+            bool slim = logical <= 635, tiny = logical <= 315;
+            float gap = (tiny ? 3 : logical <= 385 ? 4 : logical <= 473 ? 6 :
+                         slim ? 7 : logical <= 800 ? 9 : 12) * u;
+            var key = Vector2.Round((slim ? new Vector2(26) : new Vector2(32, 30)) * u);
+            float cy = p.Y + h / 2, left = p.X + (slim ? 3 : 9) * u;
+            var close = new Vector2(p.X + w - key.X - (slim ? 3 : 5) * u, cy - u - key.Y / 2);
+            var restore = close - new Vector2(key.X + gap, 0);
+            float right = restore.X - gap;
+            Solid(p, new(w, h), finish.Inner);
+            Solid(p, new(w, 2 * u), finish.High);
+            Solid(p + new Vector2(0, h - 2 * u), new(w, 2 * u), finish.Rail);
+            if (logical > 385)
             {
-                var art = state.Item == NavItem.Home ? "seal" : StarNavigation.Find(state.Item).Art;
-                Art(art, new(left, p.Y + 4), new(h - 8));
-                left += h - 8 + gap;
+                string art = state.Item == NavItem.Home ? "seal" : StarNavigation.Find(state.Item).Art;
+                float side = (slim ? 22 : 29) * u;
+                Art(art, new(left, cy - side / 2), new(side));
+                left += side + gap;
             }
-            float keep = Math.Min(Measure(state.Name), e * 5);
+
+            float titleScale = (tiny ? 13 : slim ? 15 : 17) / 16f;
+            float numberScale = (tiny ? 13 : slim ? 15 : 18) / 16f;
+            var label = tiny ? state.Item switch
+            {
+                NavItem.LeapOfFaith => "跳跳乐",
+                NavItem.Cliffhanger => "营救",
+                NavItem.GateRunner => "巡回",
+                NavItem.ChocoboRacing => "竞赛",
+                _ => state.Name
+            } : state.Name;
+            float titleSpace = Math.Min(FaceWidth(label, titleScale), (tiny ? 3 : 5) * Em * titleScale);
+            // Account balance is independent of the activity and its HUD.
+            string amount = $"{balance:N0} 金碟币";
+            float amountW = FaceWidth(amount, numberScale);
+            right -= amountW;
+            Print(new(right, cy - Em * numberScale / 2), amount, finish.Sun, numberScale);
+            right -= gap;
+
             void Stat(string text, uint tint, bool important = false, bool heart = false)
             {
                 if (string.IsNullOrEmpty(text)) return;
-                float room = Math.Max(0, right - left - gap - keep);
-                float icon = heart ? e + gap * .42f : 0;
-                if (!important && Measure(text) + icon > room) return;
-                var str = Ellipsis(text, room - icon);
-                if (str.Length == 0) return;
-                right -= Measure(str) + gap;
-                Label(new(right, y), str, tint);
+                float scale = important ? numberScale : titleScale;
+                float icon = heart ? 21 * u : 0;
+                float room = right - left - gap - titleSpace - icon;
+                if (FaceWidth(text, scale) > room)
+                {
+                    if (!important) return;
+                    text = Fit(text, room, scale);
+                }
+                if (text.Length == 0) return;
+                right -= FaceWidth(text, scale);
+                Print(new(right, cy - Em * scale / 2), text, tint, scale);
                 right -= icon;
-                if (heart) Heart(new(right, y), e, tint, !Calm && !state.Held && state.Stamina <= 15 ? Pulse() : 1);
+                if (heart) Heart(new(right, cy - Em / 2), Em, tint,
+                    !Calm && !state.Held && state.Stamina <= 15 ? Pulse() : 1);
+                right -= gap;
             }
-            Stat(state.Readout, Gold, true);
-            if (state.Stamina is float stamina)
-                Stat($"{stamina:0}%", stamina <= 15 ? 0xFF887Cu : Mint, heart: true);
-            if (state.Place is int rank) Stat($"第 {rank} 名", Mint);
-            Stat(state.Extra, Mint);
-            string title = Ellipsis(state.Name, right - left - gap);
-            Label(new(left, y), title);
-            left += Measure(title) + gap;
-            if (right - left > e * 3.6f && state.Detail.Length > 0)
+            string progress = tiny ? state.Readout.Replace(" / ", "/").Replace(" 跳", "跳") : state.Readout;
+            float beforeProgress = right;
+            Stat(progress, finish.Sun, true);
+            if (state.Place.HasValue && beforeProgress > right && right - left > titleSpace + 3 * gap)
             {
-                var room = right - left - gap - e * .85f;
-                var detail = state.Item == NavItem.ChocoboRacing && Measure(state.Detail) > room
-                    ? state.Won && Measure("已冲线") <= room ? "已冲线" : ""
-                    : Ellipsis(state.Detail, room);
+                Solid(new(right - u, cy - 10 * u), new(2 * u, 20 * u), finish.Rail);
+                right -= gap;
+            }
+            if (state.Stamina is float stamina && !tiny)
+                Stat($"{stamina:0}%", stamina <= 15 ? 0xFF887Cu : finish.Aqua, heart: true);
+            if (state.Place is int rank) Stat($"第 {rank} 名", finish.Aqua);
+            if (logical > 473) Stat(state.Extra, finish.Aqua);
+            float tracking = slim ? 0 : 1 / 17f;
+            string title = Fit(label, right - left - label.Length * tracking * 17 * u, titleScale);
+            Print(new(left, cy - Em * titleScale / 2), title, Ink, titleScale, tracking: tracking);
+            left += FaceWidth(title, titleScale) + title.Length * tracking * 17 * u + gap;
+            float detailScale = slim ? 14f / 16 : 1;
+            if (logical > 315 && right - left > Em * 3.6f && state.Detail.Length > 0)
+            {
+                float bullet = logical > 473 ? 18 * u : 0;
+                float room = right - left - bullet;
+                string detail = state.Item == NavItem.ChocoboRacing && FaceWidth(state.Detail, detailScale) > room
+                    ? state.Won && FaceWidth("已冲线", detailScale) <= room ? "已冲线" : ""
+                    : Fit(state.Detail, room, detailScale);
                 if (detail.Length > 0)
                 {
-                    Fill(new(left, y + e * .40f), new(e * .4f, e * .2f), Gold);
-                    Fill(new(left + e * .1f, y + e * .30f), new(e * .2f, e * .4f), Gold);
-                    left += e * .85f;
-                    Label(new(left, y), detail, state.Won ? Gold : state.Held ? 0xFF9FD6u : Muted);
-                    left += Measure(detail) + gap;
+                    if (bullet > 0)
+                    {
+                        Solid(new(left + 2 * u, cy - 2 * u), new(8 * u, 4 * u), finish.Sun);
+                        Solid(new(left + 4 * u, cy - 4 * u), new(4 * u, 8 * u), finish.Sun);
+                    }
+                    left += bullet;
+                    Print(new(left, cy - Em * detailScale / 2), detail,
+                        state.Won ? finish.Sun : state.Held ? 0xFF9FD6u : finish.Sub, detailScale);
+                    left += FaceWidth(detail, detailScale) + gap;
                 }
             }
-            for (float x = left; x < right - gap - 4; x += 7) Fill(new(x, y + e * .42f), new(3, 4), Ocean);
-            if (WindowKey(p + new Vector2(w - 2 * key - 6, 3), key, true)) nav.Minimized = false;
-            CloseKey(p + new Vector2(w - key - 3, 3), key);
+            if (!slim)
+                for (float x = left; x <= right - 3 * u; x += 7 * u)
+                    Solid(new(x, cy - 2 * u), new(3 * u, 4 * u), finish.Trim);
+            if (WindowKey("Restore", restore, key)) nav.Minimized = false;
+            WindowKey("CloseWindow", close, key);
+            return MathF.Floor(restore.X - p.X - 1);
+
+            string Fit(string text, float room, float scale)
+            {
+                if (FaceWidth(text, scale) <= room) return text;
+                if (room < FaceWidth("…", scale)) return "";
+                int n = text.Length;
+                while (n > 0 && FaceWidth(text[..n] + "…", scale) > room) --n;
+                return text[..n] + "…";
+            }
         }
 
         private long _openedRibbonAt = -500;
@@ -203,17 +218,21 @@ public partial class PluginUI
         private void RibbonScene(RibbonStatus state, Vector2 p, float width, float height)
         {
             var clip = ImGui.GetWindowDrawList();
-            clip.PushClipRect(p, p + new Vector2(width, height), true);
+            var canvas = GuidePixels.Grid.Canvas(new(width, height), Unit).Extent;
+            // The final column may fall outside the CSS canvas at a fractional scale.
+            float visible = Math.Min(width, MathF.Floor(canvas.X));
+            clip.PushClipRect(p, p + new Vector2(visible, height), true);
             try
             {
-                int w = Math.Clamp((int)MathF.Round(width * 64 / height), 160, 480);
-                float dx = width / w, dy = height / 64;
+                int w = Math.Clamp((int)MathF.Round(canvas.X * 64 / canvas.Y), 176, 480);
+                float dx = canvas.X / w, dy = canvas.Y / 64;
                 // Round both ends in screen coordinates so two tiles never leave a seam.
                 void Draw(string id, int frame, int x, int y, int sw, int sh)
                 {
-                    var a = Vector2.Round(p + new Vector2(x * dx, y * dy));
-                    var b = Vector2.Round(p + new Vector2((x + sw) * dx, (y + sh) * dy));
-                    Art(id, a, b - a, frame: frame);
+                    var local = new Vector2(x * dx, y * dy);
+                    var a = FloorPoint(local + new Vector2(.5f));
+                    var b = FloorPoint(new Vector2((x + sw) * dx, (y + sh) * dy) + new Vector2(.5f));
+                    Art(id, p + a, b - a, frame: frame, grid: new(local - a, new(sw * dx, sh * dy)));
                 }
                 string art = state.Art;
                 bool race = art == "bird";
@@ -272,7 +291,8 @@ public partial class PluginUI
         public static Vector2 RibbonSize(float requested, float available)
         {
             var w = Math.Min(Math.Clamp(requested, 280, 976), Math.Max(240, available - 6));
-            return new(w, 62 + MathF.Round(Math.Clamp(w * .132f, 64, 128)));
+            var content = w - 14;
+            return new(w, 14 + (content <= 635 ? 32 : 38) + Math.Clamp(content * .13333f, 64, 128) + 6);
         }
 
         private float RibbonHandle(Vector2 p, float w, float h)
@@ -286,35 +306,54 @@ public partial class PluginUI
             return held ? ImGui.GetIO().MouseDelta.X : 0;
         }
 
-        private void RibbonContent(RibbonStatus state, Vector2 p, float w, float h, float top, float bar)
+        private float RibbonContent(RibbonStatus state, int balance, Vector2 p, float w, float h, float top, float bar)
         {
             var scene = p + new Vector2(0, top);
             Fill(p, new(w, h), Night);
-            RibbonHeader(state, p, w, top);
+            float dragWidth = RibbonHeader(state, balance, p, w, top);
             var sceneHeight = Math.Max(1, h - top - bar);
             RibbonScene(state, scene, w, sceneHeight);
             var baseLine = p + new Vector2(0, h - bar);
-            if (state.Progress.HasValue)
+            float u = Unit;
+            // Shared 6px progress rail under the stage. Keep the separators even
+            // when idle and never suggest a completed task without a live fraction.
+            float shadow = MathF.Floor(u);
+            Solid(baseLine - new Vector2(0, shadow), new(w, shadow), 0x090816);
+            if (shadow < u)
+                Fill(baseLine - new Vector2(0, shadow + 1), new(w, 1), 0x090816, (byte)MathF.Round(255 * (u - shadow)));
+            Solid(baseLine, new(w, bar), 0x131024);
+            float filled = MathF.Round(w * state.Fraction);
+            if (filled > 0)
             {
-                float filled = MathF.Round(w * state.Fraction);
-                if (filled > 0)
-                {
-                    Fill(baseLine, new(filled, bar), 0xECA344);
-                    Fill(baseLine, new(filled, 2), 0xFFE38D);
-                    Fill(baseLine + new Vector2(Math.Max(0, filled - 3), -1), new(Math.Min(3, filled), bar + 1), 0xFFF5C8);
-                }
-                for (int i = 1; i < 10; i++) Fill(baseLine + new Vector2(MathF.Round(w * i / 10), 0), new(2, bar), Night, 205);
+                Solid(baseLine, new(filled, bar), 0xECA344);
+                Solid(baseLine, new(filled, 2 * u), 0xFFE38D);
+                Solid(baseLine + new Vector2(0, bar - u), new(filled, u), 0xB56249);
+                Solid(baseLine + new Vector2(Math.Max(0, filled - 6 * u), 0), new(Math.Min(4 * u, filled), bar), 0xFFE789);
+                Solid(baseLine + new Vector2(Math.Max(0, filled - 2 * u), -2 * u), new(Math.Min(3 * u, filled), bar + 2 * u), 0xFFF5C8);
             }
-            Inlay(p - new Vector2(3), new(w + 6, h + 6), state.Won ? Gold : Line, true);
+            for (int i = 1; i <= 10; i++)
+                Fill(baseLine + new Vector2(MathF.Round(w * i / 10 - 2 * u), 0), new(MathF.Round(2 * u), bar), Shadow, 209);
+            var at = ImGui.GetWindowPos();
+            var size = ImGui.GetWindowSize();
+            var dl = ImGui.GetWindowDrawList();
+            dl.PushClipRect(at, at + size, false);
+            Border(at, size, 2 * u, state.Won ? finish.Sun : finish.Rim);
+            Border(at + new Vector2(2 * u), size - new Vector2(4 * u), 2 * u, finish.Trim);
+            Corners(at, size, 13 * u, 3 * u);
+            dl.PopClipRect();
+            return dragWidth;
         }
 
-        public float Ribbon(RibbonStatus state)
+        public float Ribbon(RibbonStatus state, int balance, int palette)
         {
+            finish = Finishes[Math.Clamp(palette, 0, Finishes.Length - 1)];
             var p = Vector2.Round(Cursor);
             var size = ImGui.GetContentRegionAvail();
             float w = Math.Max(1, MathF.Floor(size.X)), h = Math.Max(1, MathF.Floor(size.Y));
-            float bar = MathF.Max(4, MathF.Round(Em * .375f));
-            float top = MathF.Round(Math.Min(Em * 2.4f, h * .35f));
+            float top = MathF.Round((w <= 635 * Unit ? 32 : 38) * Unit);
+            // Resolve the canvas first. The bottom rail absorbs the fractional CSS pixels.
+            float sky = MathF.Round(Math.Clamp(w * .13333f, 64 * Unit, 128 * Unit));
+            float bar = Math.Clamp(h - top - sky, MathF.Max(1, 6 * Unit - 2), 6 * Unit + 2);
             long age = Clock - _openedRibbonAt;
             bool reveal = !Calm && age is >= 0 and < 210;
             if (reveal)
@@ -325,12 +364,13 @@ public partial class PluginUI
                 float bottom = Math.Max(0, h * .8f * (1 - t) - 8 * Unit * t);
                 ImGui.GetWindowDrawList().PushClipRect(p + new Vector2(x, 0), p + new Vector2(w - x, h - bottom), true);
             }
-            try { RibbonContent(state, p, w, h, top, bar); }
+            float dragWidth;
+            try { dragWidth = RibbonContent(state, balance, p, w, h, top, bar); }
             finally { if (reveal) ImGui.GetWindowDrawList().PopClipRect(); }
 
             var widthChange = RibbonHandle(p, w, h);
             // Leave room for both title buttons and the resize handle.
-            Hit("RibbonDrag", p, new(w - 2 * top, h), out bool over);
+            Hit("RibbonDrag", p, new(dragWidth, h), out bool over);
             if (over) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeAll);
             if (over && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left)) nav.Minimized = false;
             var vp = ImGui.GetWindowViewport();

@@ -21,11 +21,16 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
   for (const el of [header,...header.children]){
    if(!visible(el)||el.matches('.ribbon-flex,.ribbon-detail'))continue;
    const q=el.getBoundingClientRect();
-   if(el.scrollWidth>el.clientWidth+2||q.left<-.1||q.right>innerWidth+.1)
+   const ellipsis=minimized&&el.matches('b')&&getComputedStyle(el).textOverflow==='ellipsis'&&el.clientWidth>=24;
+   if((el.scrollWidth>el.clientWidth+2&&!ellipsis)||q.left<-.1||q.right>innerWidth+.1)
     out.push([innerWidth,el.className||el.tagName,el.scrollWidth-el.clientWidth,Math.round(q.left),Math.round(q.right),el.textContent.slice(0,18)])
   }
   if(minimized){
    const q=small.getBoundingClientRect(),d=miniAt('.exit-key').getBoundingClientRect();
+   const balance=miniAt('.ribbon-balance'),restore=miniAt('.return-key').getBoundingClientRect();
+   if(!visible(balance)||balance.textContent!==number(s.mgp)+' 金碟币'||balance.getBoundingClientRect().right>=restore.left||
+      header.textContent.split('金碟币').length!==2||Math.abs(restore.y-d.y)>.5)
+    out.push([innerWidth,'balance and keys',header.textContent]);
    if (q.left<-.1||q.top<-.1||q.right>innerWidth+.1||q.bottom>innerHeight+.1||d.right>q.right||Math.abs((miniCanvas.width/64)/(miniCanvas.clientWidth/miniCanvas.clientHeight)-1)>.03)
     out.push([innerWidth,'bounds',q.x,q.y,q.width,q.height,d.right,miniCanvas.width])
   }
@@ -59,6 +64,12 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
   await p.mouse.move(k.x+k.width-4,k.y+k.height-4);await p.mouse.down();
   await p.mouse.move(k.x-625,k.y,{steps:12});await p.mouse.up();
   const resized=await p.locator('#ribbon').boundingBox();
+  assert.ok(await p.evaluate(()=>{
+   const old=s.mgp;
+   s.mgp=622193;updateRibbon(performance.now());
+   const ok=miniAt('.ribbon-balance').textContent==='622,193 金碟币';
+   s.mgp=old;updateRibbon(performance.now());return ok
+  }));
   assert.ok(resized.width>=300&&resized.width<=370&&resized.height<130,JSON.stringify(resized));
   issues.push(...await rects(p));
   await knob.focus();await p.keyboard.press('Home');assert.equal((await p.locator('#ribbon').boundingBox()).width,280);

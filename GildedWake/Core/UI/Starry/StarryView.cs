@@ -11,7 +11,7 @@ public partial class PluginUI
         [0x20, 0x024f, 0x2000, 0x27ff, 0x3000, 0x30ff, 0x4e00, 0x9fff, 0xff01, 0xffee, 0];
 
     // All positions are in text-relative units. Art is decorative, and every hit area has a label.
-    private sealed partial class StarryView(StarNavigation nav, Action<string, Vector2, Vector2, uint, Vector2, Vector2> paint)
+    private sealed partial class StarryView(StarNavigation nav, Action<string, Vector2, Vector2, uint, Vector2, Vector2, GuidePixels.Grid> paint)
     {
         private const uint Ink = 0xFFF5DF, Mint = 0x7FEDD8, Gold = 0xFFD77C, Muted = 0xCEC2E1;
         private const uint Night = 0x100E24, Panel = 0x25203F, Ocean = 0x403560, Line = 0x756590, Shadow = 0x0A081A;
@@ -75,10 +75,10 @@ public partial class PluginUI
             ImGui.SetCursorScreenPos(start);
             ImGui.Dummy(new(1, height));
         }
-        private void Art(string id, Vector2 at, Vector2 size, byte opacity = 255, int frame = -1)
+        private void Art(string id, Vector2 at, Vector2 size, byte opacity = 255, int frame = -1, GuidePixels.Grid grid = default)
         {
             var (uvMin, uvMax) = UV(frame);
-            paint(id, at, at + size, Shade(0xFFFFFF, opacity), uvMin, uvMax);
+            paint(id, at, at + size, Shade(0xFFFFFF, opacity), uvMin, uvMax, grid);
         }
 
         // The map and directory share a key, but a star never activates its neighbouring entry.

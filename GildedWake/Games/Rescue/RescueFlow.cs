@@ -23,6 +23,12 @@ internal sealed record RescueSite(byte Location, string Key, string Name, uint E
     }
 
     internal bool OnSummit(Vector3 pos) => Math.Abs(pos.Y - Summit.Y) <= 1.25f && Vector3.Distance(pos, Summit) <= 3.2f;
+    // OnSummit is a search area, not permission to interact. Keep following the
+    // planned walk until close to the actual chick or the end of the route.
+    internal const float ChickReach = 1.1f;
+    internal bool AtFinalWalk(Vector3 feet, Vector3? chick) => OnSummit(feet) &&
+        (Vector3.DistanceSquared(feet, Summit) <= ChickReach * ChickReach ||
+         chick is { } p && OnSummit(p) && Vector3.DistanceSquared(feet, p) <= ChickReach * ChickReach);
     internal bool AtDesk(Vector3 pos) => Math.Abs(pos.Y - Desk.Y) < 3f && Vector3.Distance(pos, Desk) < 6f;
     internal bool NearCourse(Vector3 pos) => pos.Y > Floor - 1f && pos.Y < Summit.Y + 5f &&
         new Vector2(pos.X - Summit.X, pos.Z - Summit.Z).LengthSquared() < 21 * 21;
@@ -57,15 +63,22 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
     internal long End { get; private set; }
     internal int Retries { get; private set; }
     internal bool Entered { get; private set; }
-    internal bool SpokeToChick { get; set; }
     internal bool Confirmed { get; private set; }
     internal bool Manual { get; private set; }
+    internal int ChickRequests { get; private set; }
+    internal bool ChickDialogue { get; private set; }
+    internal bool CanTakeOver => Entered && !Manual && !ChickDialogue && !Confirmed;
+    internal bool CanAskChick => CanTakeOver && ChickRequests < 2;
+    internal void AskedChick() => ChickRequests++;
+    internal void SawChickDialogue() => ChickDialogue = ChickRequests > 0;
+
     // Directional input gives the player this climb. The explicit button gives
     // them the whole session, including what happens after a fall.
     internal bool ManualAttempt { get; private set; }
     internal void TakeOver(bool thisClimb = false)
     {
-        if (!Entered || SpokeToChick || Manual) return;
+        if (!CanTakeOver) return;
+        ChickRequests = 0;
         Manual = true;
         ManualAttempt = thisClimb && !hereOnly;
         lost = -1;
@@ -124,7 +137,7 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
         if (e.End > 0 && e.End != End || e.Site != null && e.Site != Site) return RescueStep.Interrupted;
         if (e.Site == Site && e.End == End && e.Finished)
         {
-            if (!Entered || !SpokeToChick) return RescueStep.Unconfirmed;
+            if (!Entered || ChickRequests == 0) return RescueStep.Unconfirmed;
             Confirmed = true;
         }
         // The director may signal success before the last line of the chick's
@@ -163,7 +176,7 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
         // Filter momentary director/height changes during a fall or the final conversation.
         if (lost < 0) lost = now;
         if (now - lost < 2 || ownDialogue && now - lost < 8) return RescueStep.Hold;
-        if (SpokeToChick) return RescueStep.Unconfirmed;
+        if (ChickRequests > 0) return RescueStep.Unconfirmed;
         if (!allowRetry || !mayEnter || Retries >= RetryLimit) return RescueStep.Lost;
         Retries++;
         Manual = ManualAttempt = false;

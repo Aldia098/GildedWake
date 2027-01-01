@@ -3,6 +3,7 @@ using System;
 using System.Numerics;
 using System.Threading.Tasks;
 using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Game.ClientState.Objects.Types;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
 using Saucy.Framework;
@@ -17,7 +18,6 @@ internal sealed unsafe class RescueContact
     private long nextWalk, nextClick, spoke, nextReply, atDesk;
     private int attempts;
     private ulong npc;
-    private bool final;
     private long acceptedAt;
     private bool manuallyApproach;
 
@@ -41,13 +41,17 @@ internal sealed unsafe class RescueContact
         nextWalk = nextClick = nextReply = spoke = atDesk = 0;
         attempts = 0;
         npc = 0;
-        final = manuallyApproach = false;
+        manuallyApproach = false;
         acceptedAt = 0;
     }
 
     internal bool Reply(RescueFlow session, long now, long tick, bool finishOnly)
     {
         if (!OwnDialogue(tick)) return false;
+        bool final = session.ChickRequests > 0;
+        // An occupied frame can precede a rejected interaction. Only a real
+        // dialogue with our selected chick rules out another approach.
+        if (final && TalkHelper.IsVisible()) session.SawChickDialogue();
         if (tick < nextReply) return true;
         if (SelectYesnoHelper.TryGetVisible(out var ask))
         {
@@ -96,34 +100,43 @@ internal sealed unsafe class RescueContact
         nextReply = tick + 750;
     }
 
-    internal static bool ReachedChick(RescueSite site, Vector3 feet)
+    internal string ApproachChick(RescueFlow flow, RescueClimb climb, Vector3 feet, IGameObject? chick, long tick)
     {
-        // The last jump can land inside the summit area but beyond interaction
-        // range. Keep walking the last route segment until the client agrees.
-        return site.OnSummit(feet) && (Vector3.DistanceSquared(feet, site.Summit) <= 1.5f * 1.5f ||
-            RescueWorld.Find(site, true) is { } chick && ObjectHelper.IsInInteractRange(chick));
+        if (!flow.CanAskChick || tick < nextClick) return "等待营救确认";
+        bool retry = flow.ChickRequests > 0;
+        if (retry && chick?.GameObjectId != npc) chick = null;
+        if (!climb.ReadyForChick(feet, chick?.Position, chick != null && ObjectHelper.IsInInteractRange(chick), retry, tick))
+            return climb.Message;
+        if (chick != null && Interact(chick, "Saucy.Rescue.Chick", tick))
+        {
+            flow.AskedChick();
+            Svc.Log.Information($"[小雏鸟] {flow.Site!.Key} 雏鸟交互第 {flow.ChickRequests} 次，距离 {Vector3.Distance(feet, chick.Position):F2} 码，脚下 {feet:F2}，雏鸟 {chick.Position:F2}");
+            return "等待营救确认";
+        }
+        return "与迷路的雏鸟互动";
     }
 
-    internal string Approach(RescueFlow flow, Vector3 feet, bool chick, long tick)
+    private bool Interact(IGameObject target, string key, long tick)
     {
-        if (!chick && acceptedAt > 0) return "等待抵达起跳平台";
+        if (tick < nextClick || SelectYesnoHelper.IsVisible() || TalkHelper.IsVisible() ||
+            !ObjectHelper.TryInteractWithObject(target, key)) return false;
+        npc = target.GameObjectId;
+        spoke = tick;
+        nextClick = tick + 3200;
+        return true;
+    }
+
+    internal string ApproachDesk(RescueFlow flow, Vector3 feet, long tick)
+    {
+        if (acceptedAt > 0) return "等待抵达起跳平台";
         var site = flow.Site!;
-        var target = RescueWorld.Find(site, chick);
+        var target = RescueWorld.Find(site, false);
         if (target != null && ObjectHelper.IsInInteractRange(target))
         {
             ReleasePath();
-            if (tick >= nextClick && !SelectYesnoHelper.IsVisible() && !TalkHelper.IsVisible() &&
-                ObjectHelper.TryInteractWithObject(target, chick ? "Saucy.Rescue.Chick" : "Saucy.Rescue.Join"))
-            {
-                final = chick;
-                npc = target.GameObjectId;
-                spoke = tick;
-                nextClick = tick + 3200;
-                if (chick) flow.SpokeToChick = true;
-            }
-            return chick ? "与迷路的雏鸟互动" : "向报名员申请参加";
+            Interact(target, "Saucy.Rescue.Join", tick);
+            return "向报名员申请参加";
         }
-        if (chick) return target == null ? "已到顶，正在寻找雏鸟" : "已到顶，等待雏鸟可交互";
         var goal = target?.Position ?? site.Desk;
         if (Vector3.Distance(feet, goal) <= (target == null ? 2.3f : 1.5f))
         {

@@ -95,7 +95,8 @@ foreach (var site in new[] { RescueSite.Corel, RescueSite.Colossus })
                 default: throw new Exception("unexpected launch");
             }
         }
-        Check(landed == route.Jumps && site.OnSummit(feet), "arrived");
+        Check(landed == route.Jumps && site.AtFinalWalk(feet, null), "last walk reaches the inner summit");
+        SummitChecks.Run(site, route, Check);
         Check(planner.Plan(site.Desk, new HashSet<int>(), 550)?.ReachesGoal != true, "never jump at registration");
         Check(planner.Plan(data.Course.Start, new HashSet<int>(), 1)?.ReachesGoal != true, "time limit");
         planner.ReportFailure(route.Legs.OfType<Leg.Jump>().First());
@@ -165,18 +166,18 @@ foreach (bool tour in new[]{false,true})
     Check(Act(f,joined,1111,closing:true) == Climb, "finish current");
     Check(Act(f,default,1112,loading:true) == Hold && Act(f,default,1113) == Hold && Act(f,joined,1114) == Climb, "brief transition");
     Check(Act(f,won,1115) == Unconfirmed, "no false win without chick");
-    f.SpokeToChick = true;
+    f.AskedChick();
     Check(Act(f,joined,1116) == Climb && Act(f,won,1117) == Succeeded, "confirmed");
     Check(Act(f,joined,1118,manual:true) == Cancel && Act(f,joined,1118,player:82) == Cancel && Act(f,joined,1118,zone:388) == Cancel, "takeover");
     Check(Act(f,joined with {Site=RescueSite.Colossus}) == Interrupted && Act(f,posted with {End=2800}) == Interrupted, "drift");
     f = New(tour);
     Check(Act(f,joined) == Climb, "enter before early final flag");
-    f.SpokeToChick = true;
+    f.AskedChick();
     Check(Act(f,won,1117,talk:true) == Hold && Act(f,default,1118,talk:true) == Hold &&
           Act(f,default,1119) == Succeeded, "finish the chick dialogue even if the confirmation is brief");
     f = New(tour);
     Check(Act(f,joined) == Climb, "enter before missing final flag");
-    f.SpokeToChick = true;
+    f.AskedChick();
     Check(Act(f,posted,1120) == Hold && Act(f,posted,1124) == Unconfirmed,"never rejoin after final");
     f = New(tour);
     Check(Act(f,joined)==Climb,"resume current");
@@ -229,4 +230,5 @@ for(int i=1; i<=3; i++)
 consent.TakeOver();
 Check(Act(consent,posted,1250)==Cancel,"no rejoin on manual fall");
 BombChecks.Run(Check);
+SummitChecks.Dialogue(Check);
 Console.WriteLine($"Passed {checks} rescue checks. {plans} route plans on 4 graphs. Two sites, deadlines, handover, failed landings, dialogue, confirmed finish, overlapping blasts and automatic resumption.");

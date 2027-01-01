@@ -24,6 +24,8 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
     private Vector3 origin;
     private int failures;
     private int previousJumps;
+    private long closingSince = -1, stillSince = -1;
+    private Vector3 stopPoint;
 
     internal string Message { get; private set; } = "正在确认落脚点";
     internal int Jumps => previousJumps + (route?.Jumps ?? 0);
@@ -48,15 +50,73 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
     {
         // A plan is pure and has no actuator. A discarded plan must never start its own run.
         if (planning != null) { planning = null; planner = null; }
-        // The session checks interaction range before Runner sees the first
+        // The session checks summit arrival before Runner sees the first
         // grounded frame. Count that last crossing once, even with no walk off.
         previousJumps = Landed + (landedAtSummit && runner is { State: RunState.Running, CommittedJump: true } ? 1 : 0);
         route = null;
         runner?.Cancel();
         movement?.Release();
+        closingSince = stillSince = -1;
         hazards.Reset();
         waitSince = -1;
         shownSeconds = 0;
+    }
+
+    // Finish on the summit itself. A general route to the NPC could take us
+    // down to the desk again, and the ordinary walk runner can jump if stuck.
+    internal bool ReadyForChick(Vector3 feet, Vector3? chick, bool inRange, bool retry, long tick)
+    {
+        const float closer = .65f;
+        const int settleMs = 500, walkLimitMs = 1200;
+        if (Manual || chick is not { } target || !site.OnSummit(feet) || !site.OnSummit(target) ||
+            Math.Abs(feet.Y - target.Y) > .6f)
+        {
+            movement?.Release();
+            stillSince = closingSince = -1;
+            Message = "已到顶，正在寻找雏鸟";
+            return false;
+        }
+
+        var delta = new Vector2(target.X - feet.X, target.Z - feet.Z);
+        float distance = delta.Length();
+        float stop = retry || !inRange ? closer : RescueSite.ChickReach;
+        if (distance > stop)
+        {
+            stillSince = -1;
+            // Only check the part of the path we need to walk. On Corel some
+            // points even 1.2 yalms from the marker are over the cliff.
+            var end = Vector3.Lerp(feet, target, 1 - stop / distance);
+            map ??= site.Load(false);
+            if (map == null || !map.Graph.CanStroll(feet, end) || hazards.WaitOnSummit(site, feet, end, tick))
+            {
+                movement?.Release();
+                closingSince = -1;
+                Message = "等待通往雏鸟的路安全";
+                return false;
+            }
+            if (closingSince < 0) closingSince = tick;
+            if (tick - closingSince >= walkLimitMs)
+            {
+                movement?.Release();
+                Message = "无法继续靠近雏鸟，可手动接管";
+                return false;
+            }
+            (movement ??= new Movement()).Drive(delta / distance);
+            Message = retry ? "未收到回应，再走近雏鸟" : "走近迷路的雏鸟";
+            return false;
+        }
+
+        movement?.Release();
+        closingSince = -1;
+        // Let the last movement reach the server. Measure from a fixed point
+        // rather than comparing adjacent frames at high frame rates.
+        if (stillSince < 0 || Vector3.DistanceSquared(stopPoint, feet) > .05f * .05f)
+        {
+            stillSince = tick;
+            stopPoint = feet;
+        }
+        Message = inRange ? "已走近雏鸟，等待站稳" : "等待雏鸟可交互";
+        return inRange && tick - stillSince >= settleMs;
     }
 
     internal string? Tick(Vector3 feet, long tick, long remaining, bool air, bool fast)

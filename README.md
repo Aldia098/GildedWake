@@ -4,7 +4,7 @@
 
 一个面向 FF14 国服金碟游乐场的像素导览插件。点选地图上的七个区域，进入比赛、培养、小游戏或机遇任务。常用的子菜单可以单独收藏。
 
-**国服卫月 API 15 · v0.1.0.11**　[下载本地安装包](https://github.com/Aldia098/GildedWake/releases/latest/download/GildedWake.zip) · [版本记录](https://github.com/Aldia098/GildedWake/releases) · [离线预览](#浏览器预览) · [构建说明](#构建与检查)
+**国服卫月 API 15 · v0.1.0.12**　[下载本地安装包](https://github.com/Aldia098/GildedWake/releases/latest/download/GildedWake.zip) · [版本记录](https://github.com/Aldia098/GildedWake/releases) · [离线预览](#浏览器预览) · [构建说明](#构建与检查)
 
 ## 卫月安装
 
@@ -38,7 +38,7 @@ https://raw.githubusercontent.com/Aldia098/GildedWake/main/pluginmaster.json
 
 巡回寻路会忽略叠加计算和短暂的移动干扰。收到有效移动指令，或其他移动输入持续占用且角色未向目标前进时，夜航会交还控制并停止巡回。需要继续时可重新点「开始巡回」。
 
-小雏鸟营救支持巡回和单场。报名后按当前跑速攀登，前方有炸弹时显示等待秒数，安全后自动继续。到顶后走进交互范围，与雏鸟对话并等待游戏确认。科瑞尔山和巨人柱都经过离线回放，仍需现场验证。
+小雏鸟营救支持巡回和单场。报名后按当前跑速攀登，前方有炸弹时显示等待秒数，安全后自动继续。到顶后按雏鸟的实际位置走近，站稳半秒再对话。如果没有回应，会在确认脚下安全后再靠近一点，最多补试一次。游戏确认营救后才算完成。科瑞尔山和巨人柱都经过离线回放，仍需现场验证。
 
 攀登时按方向键可以接手本轮。巡回或单场开启了「失足后重新报名」时，落到场外并松开方向键约两秒后可返回报名员。点「手动接管」会同时暂停重报。「到场自动执行」仍由自己报名。详见[两处营救场地的操作与验证](GildedWake/Games/Rescue/README.md)。
 

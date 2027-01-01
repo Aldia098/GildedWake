@@ -79,6 +79,17 @@ internal sealed class RescueHazards
         // landing check before any movement. Don't block a long approach for it.
         var walk = runner.WalkTarget(feet);
         if ((walk ?? runner.JumpTarget) is not { } target) return false;
+        return Blocked(feet, target, walk == null, tick);
+    }
+
+    internal bool WaitOnSummit(RescueSite site, Vector3 feet, Vector3 target, long tick)
+    {
+        Scan(site, feet, tick);
+        return Blocked(feet, target, false, tick);
+    }
+
+    private bool Blocked(Vector3 feet, Vector3 target, bool jump, long tick)
+    {
         bool wait = false;
         foreach (var fuse in current)
         {
@@ -91,7 +102,7 @@ internal sealed class RescueHazards
                 if (!fuse.Fresh || age >= EscapeMs) return false;
                 continue;
             }
-            if (wait || !fuse.Bomb.Blocks(feet, target, walk == null)) continue;
+            if (wait || !fuse.Bomb.Blocks(feet, target, jump)) continue;
             if (fuse.Fresh && age < ApproachMs && !NearOlderBlast(fuse, tick)) continue;
             BlockedAt = fuse.Bomb.Pos;
             wait = true;

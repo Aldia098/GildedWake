@@ -44,16 +44,17 @@ internal static class RescueSession
 
     private static void TakeOver(bool thisClimb)
     {
-        if (flow is not { Entered: true, Manual: false, SpokeToChick: false }) return;
+        if (flow is not { CanTakeOver: true }) return;
         heldPose = Picture;
         flow.TakeOver(thisClimb);
         Svc.Log.Information($"[小雏鸟] {flow.Site?.Key} {(thisClimb ? "方向输入接手本轮" : "手动接管")}，重试 {flow.Retries} 次");
         EndClimb();
         Contact.Reset();
+        summitSince = 0;
         Message = "已交还控制，可从当前位置继续营救";
     }
 
-    internal static bool CanTakeOver => climb != null && !Manual && !flow!.SpokeToChick && summitSince == 0;
+    internal static bool CanTakeOver => climb != null && flow?.CanTakeOver == true;
 
     internal static void StartOne()
     {
@@ -161,7 +162,7 @@ internal static class RescueSession
         if (Contact.Reply(session, now, tick, stopAfter))
         {
             climb?.Release();
-            Message = session.SpokeToChick ? "与雏鸟互动，等待确认" : "正在确认报名";
+            Message = session.ChickRequests > 0 ? "与雏鸟互动，等待确认" : "正在确认报名";
             return;
         }
         if (Svc.Condition.Any(ConditionFlag.OccupiedInQuestEvent, ConditionFlag.OccupiedInEvent,
@@ -177,7 +178,7 @@ internal static class RescueSession
         }
         if (step == RescueStep.Approach)
         {
-            if (!air) Message = Contact.Approach(session, pos, false, tick);
+            if (!air) Message = Contact.ApproachDesk(session, pos, tick);
             return;
         }
         Contact.ReleasePath();
@@ -189,20 +190,27 @@ internal static class RescueSession
         }
         onPlatform = true;
         var course = session.Site!;
-        if (!air && (summitSince != 0 ? course.OnSummit(pos) : RescueContact.ReachedChick(course, pos)))
+        bool onSummit = !air && course.OnSummit(pos);
+        var chick = onSummit && session.CanAskChick ? RescueWorld.Find(course, true) : null;
+        if (onSummit && (summitSince != 0 || course.AtFinalWalk(pos, chick?.Position)))
         {
-            climb?.Release(landedAtSummit: true);
-            if (summitSince == 0) summitSince = tick;
+            climb ??= new RescueClimb(course);
+            if (summitSince == 0)
+            {
+                climb.Release(landedAtSummit: true);
+                summitSince = tick;
+            }
             if (tick - summitSince >= 23000)
             {
                 Stop("已到顶，未收到营救确认，请检查雏鸟。");
                 return;
             }
-            Message = Contact.Approach(session, pos, true, tick);
+            Message = Contact.ApproachChick(session, climb, pos, chick, tick);
             return;
         }
+        if (summitSince != 0) climb?.Release();
         summitSince = 0;
-        if (session.SpokeToChick)
+        if (session.ChickRequests > 0)
         {
             Stop("雏鸟互动后位置发生变化，请确认结果。");
             return;

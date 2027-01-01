@@ -1,7 +1,4 @@
-using System;
-using System.Numerics;
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
 using Saucy.Arcade;
 using Saucy.Cactpot;
@@ -9,7 +6,8 @@ using Saucy.ChocoboBreeding;
 using Saucy.ChocoboRacing;
 using Saucy.Framework;
 using SirenBox.LeapOfFaith;
-using SirenBox.LeapOfFaith.Nav;
+using System;
+using System.Numerics;
 using Gate = Saucy.Framework.Module.GateType;
 
 namespace Saucy;
@@ -44,7 +42,7 @@ public partial class PluginUI
 
     private void PrepareRibbonWindow()
     {
-        if (!_useStarry || !_stars.Minimized)
+        if (!_stars.Minimized)
         {
             EndRibbonWindow();
             return;

@@ -50,6 +50,8 @@ public class Configuration : IPluginConfiguration
     public MgpStopSettings TriadMgpStop { get; set; } = new();
 
     public bool LogOutAfterTriadRun { get; set; }
+    public bool LogOutAfterArcadeRun { get; set; }
+    public bool NotifyCardMatches { get; set; }
 
     public Stats Stats { get; set; } = new();
 
@@ -79,17 +81,11 @@ public class Configuration : IPluginConfiguration
 
     public GoldSaucerArcadeRunSettings MinerArcadeRun { get; set; } = new();
 
-    public bool MenuCollapsed { get; set; }
     public bool PanoramicGuide { get; set; }
     public int GuidePalette { get; set; }
     public int GuideScale { get; set; }
     public bool GuideReduceMotion { get; set; }
-    public bool StarryLayout { get; set; } = true;
     public List<string> StarryPinned { get; set; } = [];
-
-    public ThemeChoice? SelectedTheme { get; set; }
-
-    public bool UseDalamudTheme { get; set; }
 
     public string Language { get; set; } = string.Empty;
 
@@ -117,6 +113,8 @@ public class Configuration : IPluginConfiguration
     public int KeyboundBrawlerMatchCount { get; set; } = 1;
     public int KeyboundBrawlerMinMsPerCharacter { get; set; } = 100;
     public int KeyboundBrawlerMaxMsPerCharacter { get; set; } = 300;
+
+    public bool ScratchAllTickets { get; set; } = true;
 
     public JumboCactpotSettings JumboCactpot { get; set; } = new();
 
@@ -250,8 +248,8 @@ public class Configuration : IPluginConfiguration
 
     public void UpdateStats(Action<Stats> updateAction)
     {
-        updateAction(Stats);
-        updateAction(SessionStats);
+        Stats.Apply(updateAction);
+        SessionStats.Apply(updateAction);
     }
 
     public void Save() => EzConfig.Save();

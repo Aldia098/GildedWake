@@ -365,17 +365,12 @@ internal static class TriadDeckOptimizerJobs
             return new(
                 SessionKey,
                 Npc?.Name ?? "NPC",
-                Npc?.Id ?? 0,
                 progress,
                 BestEstWinChance,
                 numOwned,
                 numPossible,
                 numTested,
-                secondsRemaining,
-                StartUtc,
-                TimeoutMinutes,
-                TimedOut,
-                UserCancelled);
+                secondsRemaining);
         }
     }
 }
@@ -401,31 +396,21 @@ internal readonly struct TriadDeckOptimizerJobSnapshot
 (
     string sessionKey,
     string npcName,
-    int npcId,
     int progressPercent,
     float? bestEstWinChance,
     int numOwnedCards,
     string numPossibleDecksDesc,
     string numTestedDecksDesc,
-    int secondsRemaining,
-    DateTime startUtc,
-    int timeoutMinutes,
-    bool timedOut,
-    bool userCancelled)
+    int secondsRemaining)
 {
     public string SessionKey { get; } = sessionKey;
     public string NpcName { get; } = npcName;
-    public int NpcId { get; } = npcId;
     public int ProgressPercent { get; } = progressPercent;
     public float? BestEstWinChance { get; } = bestEstWinChance;
     public int NumOwnedCards { get; } = numOwnedCards;
     public string NumPossibleDecksDesc { get; } = numPossibleDecksDesc;
     public string NumTestedDecksDesc { get; } = numTestedDecksDesc;
     public int SecondsRemaining { get; } = secondsRemaining;
-    public DateTime StartUtc { get; } = startUtc;
-    public int TimeoutMinutes { get; } = timeoutMinutes;
-    public bool TimedOut { get; } = timedOut;
-    public bool UserCancelled { get; } = userCancelled;
 
     public string? FormatBestWinChance() => BestEstWinChance is { } chance ? $"{chance * 100f:F0}%" : null;
 

@@ -1,11 +1,9 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility.Raii;
 using ECommons.Automation.UIInput;
 using ECommons.ImGuiMethods;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Saucy.Framework;
 using Saucy.Resources.Games;
-using System;
 using System.Linq;
 using static ECommons.GenericHelpers;
 namespace Saucy.OutOnALimb;
@@ -24,87 +22,7 @@ public unsafe partial class LimbManager
         C.Save();
     }
 
-    public void DrawSettings()
-    {
-        GoldSaucerRunSettingsUi.Draw(
-            GoldSaucerArcadeMachine.Limb,
-            GamesStrings.RunsAutomaticallyWhenEnabledAtTheOutOnALimbMachine);
-
-        DrawAdjustments();
-    }
-
-    internal void DrawAdjustments()
-    {
-        var save = false;
-        SaucyTheme.DrawSection(GamesStrings.Options, null, () =>
-        {
-            Widgets.CheckRow(GamesStrings.StopAtNextDoubleDown, ref Exit);
-            SaucyTheme.TextDisabledWrapped(GamesStrings.CashesOutAtTheNextDoubleDownAndDisablesAutomationAfterTheRew);
-            SaucyTheme.TextDisabledWrapped(GamesStrings.DutyFinderReadyAlsoCashesOutButLeavesAutomationEnabled);
-        });
-
-        SaucyTheme.DrawSection(GamesStrings.Tuning, null, () =>
-        {
-            ImGui.SetNextItemWidth(120f);
-            save |= DrawDifficultyCombo();
-
-            ImGui.SetNextItemWidth(120f);
-            save |= ImGui.DragInt(GoldSaucerRunSettingsUi.TuningLabel(GamesStrings.Step), ref Cfg.Step, 0.05f, 1, 100);
-            ImGui.SameLine();
-            if (ImGui.Button($"{GamesStrings.Default}###SaucyLimbStepDefault"))
-            {
-                Cfg.Step = new LimbConfig().Step;
-                save = true;
-            }
-
-            Widgets.HelpMarker(
-                GamesStrings.SpacingOfTheFirstSwingsWhenSearchingForTheSweetSpotAfterAClo);
-
-            ImGui.SetNextItemWidth(120f);
-            save |= ImGui.DragInt(GoldSaucerRunSettingsUi.TuningLabel(GamesStrings.MinSecondsForAnotherRound), ref Cfg.MinSecondsForAnotherRound, 0.5f);
-            Widgets.HelpMarker(
-                GamesStrings.AlwaysDoubleDownWhileTheMinigameTimerIsAboveThisCashOutWhenT);
-        });
-
-        if (save)
-        {
-            C.Save();
-        }
-    }
-
-    private static string DifficultyLabel(LimbDifficulty difficulty) =>
-        difficulty switch
-        {
-            LimbDifficulty.Titan => GamesStrings.Titan,
-            LimbDifficulty.Morbol => GamesStrings.Morbol,
-            LimbDifficulty.Cactuar => GamesStrings.Cactuar,
-            var _ => difficulty.ToString()
-        };
-
-    private bool DrawDifficultyCombo()
-    {
-        using var combo = ImRaii.Combo(
-            $"{GoldSaucerRunSettingsUi.TuningLabel(GamesStrings.Difficulty)}###SaucyLimbDifficulty",
-            DifficultyLabel(Cfg.LimbDifficulty));
-        if (!combo)
-        {
-            return false;
-        }
-
-        var changed = false;
-        foreach (var difficulty in Enum.GetValues<LimbDifficulty>())
-        {
-            if (ImGui.Selectable(
-                    $"{DifficultyLabel(difficulty)}###SaucyLimbDifficulty{difficulty}",
-                    Cfg.LimbDifficulty == difficulty))
-            {
-                Cfg.LimbDifficulty = difficulty;
-                changed = true;
-            }
-        }
-
-        return changed;
-    }
+    internal bool Bank { get => Exit; set => Exit = value; }
 
     public void DrawDebug()
     {

@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adapted 2026-12-31 from SirenBox v0.2.1.2 by Siren. See ../NOTICE.md.
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using System.IO;
-using System.Diagnostics;
-using System.Numerics;
-using SirenBox.LeapOfFaith.Nav;
 using Dalamud.Game.ClientState.Conditions;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
+using FFXIVClientStructs.FFXIV.Component.GUI;
+using Saucy;
+using Saucy.Framework;
+using SirenBox.LeapOfFaith.Nav;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using System.Numerics;
+using System.Threading.Tasks;
 using GameObject = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
 
 namespace SirenBox.LeapOfFaith;
@@ -45,8 +46,7 @@ public sealed class Autopilot : IDisposable
     /// <summary>有现成路线图时，这么久还读不到奖牌表才去加载全场地形。</summary>
     private const double PackedPatience = 8;
     private const double GateTimeout = 15;
-    private const double ChestTimeout = 12;
-    private const double ChestRetrySeconds = 1.5;
+    private const uint ResultLeaveButton = 49;
     private const double StillSeconds = 0.4;
     private const float StillDistance = 0.01f;
     private const float GateReach = 25f;
@@ -82,7 +82,7 @@ public sealed class Autopilot : IDisposable
     private readonly Stopwatch quiet = new();
     private readonly Stopwatch roundClock = new();
     private readonly Stopwatch noRoute = new();
-    private readonly Stopwatch chestClock = new();
+    private LeapFinish finish = new();
     private readonly Stopwatch still = Stopwatch.StartNew();
     private readonly HashSet<int> collected = [];
     private readonly Stopwatch verifyClock = new();
@@ -152,8 +152,8 @@ public sealed class Autopilot : IDisposable
 
     public int RemainingLegs => runner.Remaining;
 
-    /// <summary>上一次跑完并开了宝箱。</summary>
-    public bool Completed { get; private set; }
+    /// <summary>本场已显示成绩。仅打开终点对话不算完成。</summary>
+    public bool Completed => finish.Scored;
 
     public bool Active => Phase is not (LeapPhase.Idle or LeapPhase.Finished);
 
@@ -171,7 +171,7 @@ public sealed class Autopilot : IDisposable
             return;
 
         movement.ResetUserInput();
-        Completed = false;
+        finish = new LeapFinish();
         collected.Clear();
         pending.Clear();
         missed.Clear();
@@ -220,7 +220,7 @@ public sealed class Autopilot : IDisposable
 
     public void Dispose() => Stop();
 
-    public void Update()
+    public void Update(bool autoLeave)
     {
         if (!Active)
             return;
@@ -234,15 +234,22 @@ public sealed class Autopilot : IDisposable
         if (Svc.Objects.LocalPlayer is not { } player || Svc.Condition[ConditionFlag.BetweenAreas])
             return;
 
-        if (RemainingSeconds <= 0)
+        if (movement.UserInput)
+        {
+            Stop("检测到手动移动，已交还控制");
+            return;
+        }
+
+        // The countdown can reach zero before the result window closes.
+        if (!finish.Requested && RemainingSeconds <= 0)
         {
             Stop("挑战时间到了");
             return;
         }
 
-        if (movement.UserInput)
+        if (Phase == LeapPhase.Chest)
         {
-            Stop("检测到手动移动，已交还控制");
+            UpdateChest(player.Position, autoLeave);
             return;
         }
 
@@ -279,9 +286,6 @@ public sealed class Autopilot : IDisposable
                 break;
             case LeapPhase.Recovering:
                 UpdateRecovering(player.Position);
-                break;
-            case LeapPhase.Chest:
-                UpdateChest(player.Position);
                 break;
         }
     }
@@ -454,8 +458,7 @@ public sealed class Autopilot : IDisposable
             case RunState.Done when RemainingSeconds > ReserveSeconds + ReturnSeconds && GoBack():
                 break;
             case RunState.Done when Route!.ReachesGoal:
-                Enter(LeapPhase.Chest, "到达终点，正在开宝箱");
-                chestClock.Reset();
+                Enter(LeapPhase.Chest, finish.Message);
                 break;
             case RunState.Done:
                 Stop("能拿的奖牌都拿了，但到不了终点");
@@ -582,37 +585,52 @@ public sealed class Autopilot : IDisposable
         hopped = false;
     }
 
-    private unsafe void UpdateChest(Vector3 position)
+    private unsafe void UpdateChest(Vector3 position, bool autoLeave)
     {
-        movement.Drive(null);
-        if (phaseClock.Elapsed.TotalSeconds > ChestTimeout)
+        if (!finish.Requested) movement.Drive(null);
+        var now = phaseClock.ElapsedMilliseconds;
+        var results = (AtkUnitBase*)Svc.GameGui.GetAddonByName("MountainClimbingResult").Address;
+        bool visible = results != null && results->IsVisible && results->IsReady;
+        var exit = visible ? results->GetComponentButtonById(ResultLeaveButton) : null;
+        bool dialog = SelectYesnoHelper.TryGetVisible(out var ask);
+        var action = finish.Advance(now, autoLeave,
+            Svc.Condition.Any(ConditionFlag.OccupiedInCutSceneEvent, ConditionFlag.OccupiedInEvent, ConditionFlag.OccupiedInQuestEvent),
+            dialog ? SelectYesnoHelper.GetPromptText(ask) : null,
+            dialog && SelectYesnoHelper.HasYesnoButtons(ask) && ask->YesButton->IsEnabled,
+            visible, LeapButton.Ready(exit));
+
+        switch (action)
         {
-            Stop("终点到了，但没找到能开的宝箱");
-            return;
+            case FinishAction.Interact:
+                var chest = Svc.Objects
+                    .Where(item => item.BaseId == CourseReader.GoalChest && item.IsTargetable && Vector3.Distance(item.Position, position) < ChestReach)
+                    .MinBy(item => Vector3.Distance(item.Position, position));
+                if (chest == null) return;
+                TargetSystem.Instance()->InteractWithObject((GameObject*)chest.Address, false);
+                finish.Interacted(now);
+                movement.Release();
+                break;
+            case FinishAction.Confirm:
+                // Only the checked, enabled instance from this frame. Never resolve a
+                // second dialog or force-enable the button if the client is still busy.
+                ask->FireCallbackInt(0);
+                Svc.Log.Information("[跳跳乐] 已向终点对话发送确认。");
+                break;
+            case FinishAction.Leave:
+                if (LeapButton.TryClick(results, exit))
+                    Svc.Log.Information("[跳跳乐] 已请求退出成绩窗口。");
+                break;
+            case FinishAction.HandOff:
+                Svc.Log.Information($"[跳跳乐] {finish.Message}");
+                Stop(finish.Message);
+                return;
         }
 
-        if (Svc.Condition[ConditionFlag.OccupiedInCutSceneEvent] || Svc.Condition[ConditionFlag.OccupiedInEvent] || Svc.Condition[ConditionFlag.OccupiedInQuestEvent])
+        if (Message != finish.Message)
         {
-            if (chestClock.IsRunning)
-            {
-                Completed = true;
-                Stop("宝箱已打开，完成");
-            }
-
-            return;
+            Message = finish.Message;
+            Journal.Write($"[终点] {Message}");
         }
-
-        if (chestClock.IsRunning && chestClock.Elapsed.TotalSeconds < ChestRetrySeconds)
-            return;
-
-        var chest = Svc.Objects
-            .Where(item => item.BaseId == CourseReader.GoalChest && item.IsTargetable && Vector3.Distance(item.Position, position) < ChestReach)
-            .MinBy(item => Vector3.Distance(item.Position, position));
-        if (chest is null)
-            return;
-
-        TargetSystem.Instance()->InteractWithObject((GameObject*)chest.Address, false);
-        chestClock.Restart();
     }
 
     private void MarkCollected(Vector3 position)

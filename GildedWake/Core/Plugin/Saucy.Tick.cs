@@ -121,11 +121,6 @@ public sealed partial class Saucy
                         else
                         {
                             var isFinished = !GoldSaucerGateRunner.IsRunning && !TriadCardTour.IsRunning && !TriadBattlehallCup.IsRunning && TriadRunSession.IsFinishedRun;
-                            if (C.PlaySound && isFinished)
-                            {
-                                PlaySound();
-                            }
-
                             TriadRunSession.ModuleEnabled = false;
                             TriadRunSession.ClearDutyFinderDefer();
                             TriadCardFarmSession.DeactivateSession();
@@ -133,10 +128,7 @@ public sealed partial class Saucy
                             TriadRunSession.NumberOfTimes = TriadRunSession.SessionInitialPlayCount;
                             TriadRematchAutomation.ClearRematchPending();
 
-                            if (C.LogOutAfterTriadRun && isFinished)
-                            {
-                                ScheduleLogout();
-                            }
+                            if (isFinished) AnnounceFinishedRun();
                         }
                     }
 

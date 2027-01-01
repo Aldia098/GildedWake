@@ -479,7 +479,7 @@ public unsafe class TriadCardSearchWindow : ThemedWindow, IDisposable
         if (!deckEditMode)
         {
             ImGui.Spacing();
-            if (Widgets.Check(TriadStrings.NPCRewardCardsOnly, ref showNpcMatchesOnly))
+            if (ImGui.Checkbox(TriadStrings.NPCRewardCardsOnly, ref showNpcMatchesOnly))
             {
                 C.TriadCollection.CheckCardNpcMatchOnly = showNpcMatchesOnly;
                 C.Save();
@@ -487,7 +487,7 @@ public unsafe class TriadCardSearchWindow : ThemedWindow, IDisposable
 
             if (showNotOwnedCheckbox)
             {
-                if (Widgets.Check(TriadStrings.UnownedOnly, ref showNotOwnedOnly))
+                if (ImGui.Checkbox(TriadStrings.UnownedOnly, ref showNotOwnedOnly))
                 {
                     if (showNotOwnedOnly)
                     {
@@ -500,7 +500,7 @@ public unsafe class TriadCardSearchWindow : ThemedWindow, IDisposable
             }
             else if (filterMode is >= 0 and not 0)
             {
-                ImGui.TextColored(SaucyTheme.BodyText, TriadStrings.CollectionFilteringIsActive);
+                ImGui.TextColored(SaucyLook.Text, TriadStrings.CollectionFilteringIsActive);
             }
         }
     }
@@ -544,13 +544,13 @@ public unsafe class TriadCardSearchWindow : ThemedWindow, IDisposable
 
         if (!IsGameDataReady)
         {
-            ImGui.TextColored(SaucyTheme.BodyText, TriadStrings.LoadingNPCData);
+            ImGui.TextColored(SaucyLook.Text, TriadStrings.LoadingNPCData);
             return;
         }
 
         if (listNpcs.Count == 0)
         {
-            ImGui.TextColored(SaucyTheme.BodyText,
+            ImGui.TextColored(SaucyLook.Text,
                 GameNpcDB.Get().mapNpcs.Count == 0 ? TriadStrings.NoNPCDataLoaded : TriadStrings.NoNPCsAvailable);
             return;
         }
@@ -607,12 +607,12 @@ public unsafe class TriadCardSearchWindow : ThemedWindow, IDisposable
 
         if (visibleCount == 0)
         {
-            ImGui.TextColored(SaucyTheme.BodyText,
+            ImGui.TextColored(SaucyLook.Text,
                 TriadStrings.NoNPCsMatchTheCurrentFilters);
         }
 
         ImGui.Spacing();
-        if (Widgets.Check(TriadStrings.HideBeatenNPCs, ref hideNpcBeatenOnce))
+        if (ImGui.Checkbox(TriadStrings.HideBeatenNPCs, ref hideNpcBeatenOnce))
         {
             npcFilterDataStale = true;
             RefreshNpcProgress();
@@ -621,7 +621,7 @@ public unsafe class TriadCardSearchWindow : ThemedWindow, IDisposable
             C.Save();
         }
 
-        if (Widgets.Check(TriadStrings.HideCompletedNPCs, ref hideNpcCompleted))
+        if (ImGui.Checkbox(TriadStrings.HideCompletedNPCs, ref hideNpcCompleted))
         {
             npcFilterDataStale = true;
             RefreshNpcProgress();
@@ -687,7 +687,7 @@ public unsafe class TriadCardSearchWindow : ThemedWindow, IDisposable
 
                         if (isCardOwned)
                         {
-                            using var ownedColor = ImRaii.PushColor(ImGuiCol.Text, SaucyTheme.TextMutedColor);
+                            using var ownedColor = ImRaii.PushColor(ImGuiCol.Text, SaucyLook.Muted);
                             if (DrawCardListRow(cardOb.Id, itemDesc, isSelected))
                             {
                                 selectedCardIdx = cardListIdx;
@@ -705,7 +705,7 @@ public unsafe class TriadCardSearchWindow : ThemedWindow, IDisposable
         }
         else
         {
-            ImGui.TextColored(SaucyTheme.BodyText, TriadStrings.NotAvailable);
+            ImGui.TextColored(SaucyLook.Text, TriadStrings.NotAvailable);
         }
     }
 
@@ -828,7 +828,7 @@ public unsafe class TriadCardSearchWindow : ThemedWindow, IDisposable
         ImGui.Spacing();
 
         ImGui.Text(TriadStrings.OptimizedDeck);
-        Widgets.HelpMarker(
+        ImGuiLayout.HelpMarker(
             TriadStrings.BuildsADeckFromYourOwnedCardsAndSavesItToProfileSlot5RunThis);
 
         var status = TriadRun.DescribePremadeDeckOptimizerStatus(npc);

@@ -8,6 +8,7 @@
     "build": "cd src && node build.cjs",
     "art": "cd src && node export-native.cjs",
     "test": "node verify.cjs",
+    "test:native": "node src/test-native.cjs",
     "proof": "cd src && node test-wake.cjs --proof && node test-course.cjs --proof"
   },
   "devDependencies": {

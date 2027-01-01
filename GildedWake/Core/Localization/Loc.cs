@@ -35,9 +35,6 @@ public static class Loc
     public static string Format(string format, params object?[] args) =>
         string.Format(CultureInfo.InvariantCulture, format, args);
 
-    // ImGui slider/drag formats reach native printf, so a translation must not introduce a specifier.
-    public static string Printf(string text) => text.Replace("%", "%%");
-
     private static Dictionary<string, (ResourceManager, string)> BuildEnglishIndex()
     {
         var index = new Dictionary<string, (ResourceManager, string)>(StringComparer.Ordinal);

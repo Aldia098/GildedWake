@@ -10,22 +10,23 @@ public partial class PluginUI
     {
         // Keep the dotted paper fixed behind the scrollable contents. All widths and
         // hit targets below are relative to the same child as the live controls.
-        public ImGuiWindowFlags PageFlags(NavItem key) => nav.Library
-            ? ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
-            : key == NavItem.ChocoboBreeding && Width >= 540 * Unit
-                ? ImGuiWindowFlags.AlwaysVerticalScrollbar : ImGuiWindowFlags.None;
+        private Vector2 pageOrigin;
+
+        public ImGuiWindowFlags PageFlags(NavItem key) =>
+            (key != NavItem.Home ? ImGuiWindowFlags.AlwaysVerticalScrollbar : ImGuiWindowFlags.None) |
+            (nav.Library ? ImGuiWindowFlags.NoInputs : ImGuiWindowFlags.None);
 
         public Vector2 PageSpace(NavItem key)
         {
-            // Keep the plugin title bar usable, including minimize and emergency stop.
-            if (nav.Library || key == NavItem.Home) return Vector2.Zero;
+            pageOrigin = Cursor;
+            if (key == NavItem.Home) return Vector2.Zero;
             var size = ImGui.GetContentRegionAvail();
-            var at = Cursor;
+            var at = pageOrigin;
             DotPaper(at, size);
-            float margin = MathF.Round((size.X >= 540 * Unit ? 14 : 6) * Unit);
-            // Place the stable's scrollbar inside the right gutter. The two cards no
+            float margin = MathF.Round((size.X > 715 * Unit ? 14 : 9) * Unit);
+            // Place the page scrollbar inside the right gutter. The two cards no
             // longer jump sideways as training options open or data finishes loading.
-            float rail = PageFlags(key) == ImGuiWindowFlags.AlwaysVerticalScrollbar ? ImGui.GetStyle().ScrollbarSize : 0;
+            float rail = Math.Min(margin, ImGui.GetStyle().ScrollbarSize);
             ImGui.SetCursorScreenPos(at + new Vector2(margin, 0));
             return new(Math.Max(1, size.X - margin * 2 + rail), 0);
         }
@@ -33,11 +34,20 @@ public partial class PluginUI
         private void Caption(Vector2 at, string text, float width)
         {
             Gem(at + new Vector2(0, 2 * Unit));
-            Print(at + new Vector2(21 * Unit, Unit), Ellipsis(text, (width - 21 * Unit) / 1.24f), Ink, 19f / 16, tracking: .04f);
+            float scale = (Stacked ? 17f : 19f) / 16;
+            Print(at + new Vector2(21 * Unit, Stacked ? 2 * Unit : Unit),
+                Ellipsis(text, (width - 21 * Unit) / (scale * 1.04f)), Ink, scale, tracking: .04f);
         }
 
         public void Detail(NavItem key, Func<NavItem, bool> enabled, int palette)
         {
+            if (lastSheet != key)
+            {
+                openRows.Clear();
+                openFiller = null;
+                activeDialog = pendingDialog = null;
+                lastSheet = key;
+            }
             meterPalette = palette;
             float u = Unit, w = Width;
             var origin = Cursor;
@@ -49,49 +59,56 @@ public partial class PluginUI
             bool arcade = entry.Group == "街机";
             bool single = gate && key is not (NavItem.Timeline or NavItem.GateRunner);
             int tabs = gate ? 3 : arcade ? 0 : adjacent.Length;
-            float tabBar = 8 * u;
+            bool compact = WindowWidth <= 700;
+            bool tiny = WindowWidth <= 531;
+            int tabSize = Stacked ? 14 : 15;
+            float tabPad = tiny ? 16 : compact ? 22 : WindowWidth <= 1024 ? 34 : 48;
             string TabTitle(int index) => gate && index == 2 ? "单项设置" : StarNavigation.StarName(adjacent[index].Key);
-            float TabWidth(int index) => MathF.Max(79 * u, Measure(TabTitle(index)) + 42 * u);
+            float TabWidth(int index) => FaceWidth(TabTitle(index), tabSize / 16f) + tabPad * u;
+            float tabBar = 5 * u;
             for (int i = 0; i < tabs; i++) tabBar += TabWidth(i) + 3 * u;
-            bool stacked = tabs > 0 && w < tabBar + Measure(label) * 1.5f + 140 * u;
-            var back = origin + new Vector2(0, 10 * u);
-            if (Hit("Back", back, new Vector2(75, 43) * u, out bool hover)) nav.Requested = NavItem.Home;
-            Print(back + new Vector2(5, 13) * u, "‹ 导览图", hover ? finish.Sun : finish.Aqua);
-            Solid(back + new Vector2(85, 12) * u, new(u, 20 * u), finish.Rail);
-            float scale = (w < 295 * u ? 19f : 22f) / 16;
-            Print(back + new Vector2(102, (44 - 16 * scale) / 2) * u,
-                Ellipsis(label, (w - 103 * u) / (scale * 1.03f)), Ink, scale, tracking: .03f);
 
-            float offset = 63 * u;
+            float headingX = (WindowWidth <= 395 ? 66 : tiny ? 72 : compact ? 89 : 102) * u;
+            float scale = (Stacked ? 19f : 22f) / 16;
+            float occupied = headingX + FaceWidth(label, scale) * 1.04f + 8 * u;
+            bool stacked = tabs > 0 && (gate && tiny || w < occupied + tabBar);
+            float rowH = (stacked ? 48 : compact ? tabs > 0 ? 58 : 56 : Narrow ? 62 : 63) * u;
+            float buttonWidth = Math.Min(75 * u, headingX - 5 * u);
+            var back = origin + new Vector2(0, (rowH - 32 * u) * .5f);
+            if (Hit("Back", back, new Vector2(buttonWidth, 32 * u), out bool hover)) nav.Requested = NavItem.Home;
+            float backScale = (WindowWidth <= 395 ? 13f : compact ? 14f : 15f) / 16;
+            Print(back + new Vector2(4, 8) * u, "‹ 导览图", hover ? finish.Sun : finish.Aqua, backScale);
+            if (!tiny) Solid(back + new Vector2(headingX - 17 * u, 6 * u), new(u, 20 * u), finish.Rail);
+            float headingW = w - headingX - (!stacked && tabs > 0 ? tabBar + 6 * u : 0);
+            Print(origin + new Vector2(headingX, (rowH - 16 * u * scale) * .5f),
+                Ellipsis(label, headingW / (scale * 1.03f)), Ink, scale, tracking: .03f);
+
+            float offset = rowH;
             if (tabs > 0)
             {
-                int columns = stacked && tabs > 3 && w < 510 * u ? 3 : tabs;
-                int rows = (tabs + columns - 1) / columns;
                 float tw = stacked ? w : tabBar;
-                var stripAt = origin + new Vector2(w - tw, (stacked ? 57 : 10) * u);
-                var frameSize = new Vector2(tw, (6 + rows * 37) * u);
-                Solid(stripAt, frameSize, finish.Low);
-                Border(stripAt, frameSize, u, finish.Rail);
-                float x = 5 * u;
+                var stripAt = origin + new Vector2(w - tw, stacked ? 45 * u : (rowH - 42 * u) / 2);
+                var stripSize = new Vector2(tw, 42 * u);
+                Solid(stripAt, stripSize, finish.Low);
+                Border(stripAt, stripSize, u, finish.Rail);
+                float x = 4 * u;
                 for (int i = 0; i < tabs; ++i)
                 {
                     bool events = gate && i == 2;
                     var item = events ? nav.LastEvent : adjacent[i].Key;
                     bool selected = events ? single : item == key;
-                    if (i % columns == 0) x = 5 * u;
-                    int rowColumns = Math.Min(columns, tabs - (i / columns) * columns);
-                    float width = stacked ? (tw - (7 + rowColumns * 3) * u) / rowColumns : TabWidth(i);
-                    var at = stripAt + new Vector2(x, (5 + (i / columns) * 37) * u);
+                    float width = stacked ? (tw - (5 + tabs * 3) * u) / tabs : TabWidth(i);
+                    var at = stripAt + new Vector2(x, 4 * u);
                     var size = new Vector2(width, 34 * u);
                     if (Hit(events ? "SingleEvents" : "Near" + item, at, size, out bool over)) nav.Requested = item;
                     Tile(at, size, over, selected);
                     string title = TabTitle(i);
-                    Center(at, size, title, selected ? finish.Aqua : over ? finish.Sun : finish.Sub);
-                    if (over && Measure(title) > width - 6 * u) ImGui.SetTooltip(title);
+                    LineText(at, size, title, selected ? finish.Aqua : over ? finish.Sun : finish.Sub, tabSize, .5f);
+                    if (over && FaceWidth(title, tabSize / 16f) > width - 6 * u) ImGui.SetTooltip(title);
                     if (enabled(item)) Solid(at + new Vector2(5 * u), new(5 * u), finish.Sun);
                     x += width + 3 * u;
                 }
-                if (stacked) offset = 68 * u + frameSize.Y;
+                if (stacked) offset = 95 * u;
             }
             if (arcade || single)
                 offset += Destinations(origin + new Vector2(0, offset), w, key, single, single ? StarNavigation.Events : adjacent, enabled);
@@ -101,21 +118,20 @@ public partial class PluginUI
         private float Destinations(Vector2 start, float w, NavItem key, bool gate, StarEntry[] items, Func<NavItem, bool> enabled)
         {
             float u = Unit;
-            float pad = gate ? (w > 490 * u ? 21 : 9) * u : 0;
-            float gap = (w > 680 * u ? 12 : 6) * u;
+            float pad = gate ? SheetPad * u : 0;
+            float gap = (!gate && Stacked ? 9 : 12) * u;
             float inner = w - pad * 2;
-            int cols = Math.Clamp((int)((inner + gap) / ((gate ? 155 : 121) * u + gap)), 1, items.Length);
-            if (items.Length == 6 && cols is 4 or 5) cols = 3;
-            if (items.Length == 5 && cols == 4) cols = 3;
+            int cols = gate ? WindowWidth < 950 ? 2 : 5 : WindowWidth < 615 ? 2 : WindowWidth <= 1024 ? 3 : 6;
             int rows = (items.Length + cols - 1) / cols;
-            bool tiny = rows > 1 || ImGui.GetContentRegionAvail().Y < 362 * u;
-            float h = (tiny ? 48 : gate ? 113 : 139) * u;
-            float head = gate ? (tiny ? 47 : 67) * u : 0;
+            bool across = gate && (cols == 2 || (inner - gap * 4) / (5 * u) >= 224);
+            float h = (gate ? across ? Stacked ? 80 : 90 : 113
+                : Stacked ? 94 : Narrow ? 112 : cols == 3 ? 136 : 139) * u;
+            float head = gate ? (SheetPad + RowGap + 32) * u : 0;
             float height = head + h * rows + gap * (rows - 1) + pad;
             if (gate)
             {
                 PanelFrame(start, new(w, height));
-                Caption(start + new Vector2(pad, (head - 18 * u) / 2), "单项活动", inner);
+                Caption(start + new Vector2(pad, pad + 6 * u), "单项活动", inner);
                 if (inner > 221 * u && TextLink("EventsSchedule", "时间表  ›", start + new Vector2(w - pad - 92 * u, 0),
                         new(92 * u, head))) nav.Requested = NavItem.Timeline;
             }
@@ -142,17 +158,31 @@ public partial class PluginUI
                         Solid(at + new Vector2(6 * u), new(3 * u, 9 * u), finish.Aqua);
                     }
                 }
-                float icon = (tiny ? 31 : gate ? 62 : 88) * u;
-                var sprite = tiny ? new Vector2(7, 8) * u : new Vector2((width - icon) / 2, 10 * u);
-                Art(StarNavigation.Symbol(item), at + sprite, new(icon));
-                float room = width - (tiny ? 49 : 9) * u;
-                var title = Ellipsis(item.Label, room);
-                Print(at + (tiny ? new Vector2(43, 16) * u : new Vector2((width - Measure(title)) / 2, h - 32 * u)),
-                    title, selected ? finish.Aqua : over ? finish.Sun : Ink);
-                if (over && title != item.Label) ImGui.SetTooltip(item.Label);
+                int font = Stacked ? 14 : WindowWidth < 950 ? 15 : 17;
+                uint tint = selected ? finish.Aqua : over ? finish.Sun : Ink;
+                float icon = (gate ? Stacked ? 48 : cols == 2 ? 51 : 64 : Stacked ? 48 : Narrow ? 64 : 88) * u;
+                bool vertical = !across || width < 155 * u;
+                if (vertical)
+                {
+                    if (gate && across) icon = 38 * u;
+                    float top = gate ? across ? 5 : 9 : 10;
+                    Art(StarNavigation.Symbol(item), at + new Vector2((width - icon) / 2, top * u), new(icon));
+                    var textPos = at + new Vector2(4 * u, top * u + icon);
+                    LineText(textPos, new(width - 8 * u, h - top * u - icon - 3 * u), item.Label, tint, font, .5f);
+                }
+                else
+                {
+                    float padX = (width > 255 * u ? 12 : 4) * u;
+                    Art(StarNavigation.Symbol(item), at + new Vector2(padX, (h - icon) / 2), new(icon));
+                    float textLeft = icon + padX + 6 * u;
+                    float room = width - textLeft - padX;
+                    var lines = Wrap(item.Label, room / u, font);
+                    WriteLines(at + new Vector2(textLeft, 0), new(room, h), lines, font, font + 4, tint);
+                }
+                if (over && (vertical ? width < 152 * u : width < 203 * u)) ImGui.SetTooltip(item.Label);
                 if (enabled(item.Key)) Solid(at + new Vector2(width - 12 * u, 6 * u), new(6 * u), finish.Sun);
             }
-            return height + 16 * u;
+            return height + PageGap * u;
         }
     }
 }

@@ -1,263 +1,334 @@
-using System;
-using System.Numerics;
+// SPDX-License-Identifier: AGPL-3.0-or-later
 using Dalamud.Bindings.ImGui;
+using System;
+using System.Linq;
+using System.Numerics;
 
 namespace Saucy;
 
 public partial class PluginUI
 {
-    private enum RaisingMode { Breed, OnlyRace, Pedigree }
-    private enum StableAction { None, Perfect, Train, Wait, Start, TrainOnly, Race }
-    private sealed record StablePlan(RaisingMode Mode, string Feather, uint? Colour, bool Perfect,
-        bool Keep, bool Train, bool Wait, string Training, string Budget, string Limits, string Note,
-        string? Blocker, string Start, bool Finished, bool CanTrainOnce, bool CanTrain = true);
+    // A consent belongs to the displayed quote. It cannot transfer to another
+    // character, bird, pair, goal or price, including a click from a stale frame.
+    private sealed class RetirementReview
+    {
+        private string? current;
+        public bool Approved { get; private set; }
+        public void Reset() { current = null; Approved = false; }
+        public Flag Bind(string quote)
+        {
+            if (current != quote) { current = quote; Approved = false; }
+            return new(Approved, value => { if (current == quote) Approved = value; });
+        }
+    }
 
+    private enum RaisingMode { OnlyRace, Breed, Pedigree }
+    private static readonly string[] RaisingNames = ["练当前赛鸟到 50 级", "按羽色和星级选育", "逐代提升血统至 G9"];
+    private sealed record TrainingPlan(Flag Enabled, string[] Attributes, Func<int, Flag> Select, string Focus,
+        int Remaining, int Price, string? Next);
+    private sealed record CoverPlan(Flag Wait, Count Covers, Flag Buy, Count Permits);
+    private sealed record PedigreePlan(Count Compare, Flag DiscardExtra, Flag DiscardOld);
+    private sealed record StablePlan(RaisingMode Mode, Pick Strategy, TrainingPlan Training, Feathers Colours, Flag Perfect,
+        CoverPlan? Cover, PedigreePlan? Pedigree, Registration Tag, bool Keep, string? Note, string? Blocker, Key Start, Key? TrainOnly);
     private readonly record struct ParentInfo(string Label, string Coat, uint? Tint, Func<string> Details);
     private sealed record PairInfo(ParentInfo Father, ParentInfo Mother, string Stars, string Colour, string Success, string Help);
-
-    private static string ModeLabel(RaisingMode mode) => mode switch
-    {
-        RaisingMode.OnlyRace => "练当前赛鸟到 50 级",
-        RaisingMode.Pedigree => "逐代提升血统至 G9",
-        _ => "按羽色和星级选育"
-    };
+    private sealed record Forecast(PairInfo? Pair, string? Odds, string? Details);
+    private sealed record Errand(Flag? Retire, string Description, Key? Action);
+    private sealed record Estimate(Forecast? Forecast, string[] Advice, string[] Costs, string? Blocker, string? Consent,
+        Flag? Approve, Key Start, Errand? Single);
+    private sealed record Certificate(string Label, string? Coat, uint? Colour, string Status, string Sire, string Dam, string Ability, bool Selected);
+    private sealed record Documents(int Total, Func<Certificate[]> List, Action? Discard, string? Warning);
+    private sealed record StableProgress(string Heading, bool Leveling, string Status, string[] Notes, string[] Costs, Forecast? Forecast,
+        int Spent, int Budget, Key Stop);
 
     private sealed partial class StarryView
     {
-        private bool trainingOpen, coversOpen;
-
-        private void FeatherField(Vector2 at, float w, StablePlan plan, Action options)
+        private void TrainingPrefs(Form f, TrainingPlan plan)
         {
-            float u = Unit;
-            var size = new Vector2(w, 41 * u);
-            Print(at + new Vector2(0, 3 * u), "目标羽色", finish.Sub, relief:false);
-            at.Y += 28 * u;
-            if (Hit("GoalColour", at, size, out bool over)) ImGui.OpenPopup("###StableCoat");
-            Tile(at, size, over);
-            var chip = at + new Vector2(14, 11) * u;
-            if (plan.Colour is { } tint) Solid(chip, new(19 * u), tint);
-            Border(chip, new(19 * u), u, finish.Rim);
-            Print(at + new Vector2(42, 13) * u, Ellipsis(plan.Feather, w - 72 * u), over ? finish.Aqua : Ink);
-            Print(at + new Vector2(w - 24 * u, 13 * u), "›", finish.Aqua);
-            ImGui.SetNextWindowSizeConstraints(new(MathF.Min(270 * u, w), 0), new(MathF.Max(320 * u, w), 380 * u));
-            if (!ImGui.BeginPopup("###StableCoat")) return;
-            try
+            f.Foldout("TrainingPrefs", "训练偏好", plan.Focus, body =>
             {
-                options();
-                if (ImGui.IsKeyPressed(ImGuiKey.Escape)) ImGui.CloseCurrentPopup();
+                const float height = 42;
+                float gap = Compact ? 6 : 12, x = 0, y = 0;
+                var buttons = new (Vector2 Offset, float Width)[plan.Attributes.Length];
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    float width = MathF.Min(body.W, Measure(plan.Attributes[i]) / Unit + 28);
+                    if (x > 0 && x + width > body.W)
+                    {
+                        x = 0;
+                        y += height + gap;
+                    }
+                    buttons[i] = (new Vector2(x, y), width);
+                    x += width + gap;
+                }
+                body.Row(y + height, (p, _) =>
+                {
+                    for (int i = 0; i < buttons.Length; ++i)
+                    {
+                        var flag = plan.Select(i);
+                        var (offset, width) = buttons[i];
+                        ChoiceTile("TrainStat" + i, plan.Attributes[i], flag.On, () => flag.Set?.Invoke(!flag.On),
+                            p + offset * Unit, new Vector2(width, height) * Unit);
+                    }
+                });
+                body.Text("优先补所选属性中最低的一项。全部取消时均衡训练五项。", 14);
+                if (plan.Next is { } next) body.Text(next, 15, finish.Aqua);
+            });
+            if (plan.Price > 0)
+            {
+                string summary = $"预计还可训练 {plan.Remaining} 次 · 饲料最多";
+                string estimate = $"{plan.Remaining * plan.Price:N0} 金碟币";
+                string price = $"按每份上限 {plan.Price:N0} 金碟币估算";
+                float prefix = FaceWidth(summary, 14 / 16f) / Unit;
+                float width = prefix + 36 + Measure(estimate) / Unit;
+                bool split = width > f.W;
+                bool wrap = width + 12 + FaceWidth(price, 14 / 16f) / Unit > f.W;
+                if (split) f.Text(summary, 14);
+                f.Row(26, (p, s) =>
+                {
+                    if (!split) LineText(p, s, summary, finish.Sub, 14, shadow: false);
+                    var at = p + new Vector2((split ? 0 : prefix + 12) * Unit, 0);
+                    Art("mgp", at + new Vector2(0, 3 * Unit), new(20 * Unit));
+                    at.X += 24 * Unit;
+                    LineText(at, new(p.X + s.X - at.X, s.Y), estimate, finish.Sun, 16);
+                    if (!wrap)
+                    {
+                        var offset = new Vector2((width + 12) * Unit, 0);
+                        LineText(p + offset, s - offset, price, finish.Sub, 14, shadow: false);
+                    }
+                }, split ? 4 : null);
+                if (wrap) f.Text(price, 14, before: Compact ? 6 : f.Gap);
             }
-            finally { ImGui.EndPopup(); }
         }
 
-        private bool StableFold(string id, string title, string summary, bool open, Vector2 at, float w)
+        private void BreedingOptions(Form f, StablePlan plan)
         {
-            var click = Fold(id, title, open, at, w);
-            float scale = 14f / 16;
-            string detail = Ellipsis(summary, (w - Measure(title) - 68 * Unit) / scale);
-            Print(at + new Vector2(w - FaceWidth(detail, scale) - 14 * Unit, 14 * Unit), detail, finish.Sub, scale);
-            return click;
-        }
-
-        // The evening layout keeps the goal and its action next to the scene. The
-        // passport, forecast and certificates live in the outer page's scroll flow.
-        public StableAction StableDesk(StablePlan plan, Action modes, Action colours, Action training, Action limits)
-        {
-            bool target = plan.Mode == RaisingMode.Breed;
-            bool pair = target && !plan.Keep;
-            bool slim = Width < 520 * Unit;
-            bool showTraining = plan.Train && plan.CanTrain;
-            float y = pair ? 107 : 102;
-            float colourY = y;
-            if (target) y += slim ? 125 : 83;
-            float noteY = y;
-            if (plan.Note.Length != 0) y += 38;
-            float checksY = y;
-            if (plan.CanTrain || !plan.Keep) y += !plan.Keep && slim && plan.CanTrain ? 74 : 32;
-            float trainingY = y + 14;
-            bool trainExpanded = showTraining && trainingOpen;
-            if (showTraining) y += 56 + (trainExpanded ? 62 : 0) + (plan.Budget.Length != 0 ? 38 : 0);
-            float coversY = y + 14;
-            bool coversExpanded = pair && coversOpen;
-            if (pair) y += 56 + (coversExpanded ? slim ? 279 : 222 : 0);
-            float warningY = y + 12;
-            if (plan.Keep && !string.IsNullOrEmpty(plan.Blocker)) y += 40;
-            if (plan.Keep) y += 80; // action margin and 46px key
-            if (plan.CanTrainOnce && slim) y += 56;
-            float height = MathF.Max(324, y + (pair ? 46 : 42));
-            StableAction action = StableAction.None;
-            BesideScene(NavItem.ChocoboBreeding, () =>
+            if (plan.Pedigree == null && plan.Cover is { } cover)
             {
-                float w = Width, u = Unit;
-                var origin = Cursor + new Vector2(0, MathF.Max(0, (height - y - (pair ? 46 : 42)) * .5f) * u);
-                Vector2 Point(float x, float row) => origin + new Vector2(x, row) * u;
-                Caption(Point(0, pair ? 12 : 7), "培养目标", w);
-                Field("StableMode", "培养方式", ModeLabel(plan.Mode), Point(0, pair ? 51 : 46), w, true, modes);
-                if (target)
+                string what = $"最多 {cover.Covers.Value} 胎 · " + (cover.Buy.On ? $"可补 {cover.Permits.Value} 张" : "只用背包证书");
+                f.Foldout("CoverLimits", "配种与补证", what, body =>
                 {
-                    float half = slim ? w : (w - 12 * u) / 2;
-                    FeatherField(Point(0, colourY), half, plan, colours);
-                    var check = Point(0, colourY + (slim ? 76 : 28));
-                    if (!slim) check.X += half + 12 * u;
-                    if (Tick("PerfectBird", "要求五项全 4 星", plan.Perfect, check, new(half, 41 * u)))
-                        action = StableAction.Perfect;
-                }
-                void LineAt(float row, string text, uint color, float scale = 1)
-                {
-                    var p = Point(0, row + 4);
-                    string shortText = Ellipsis(text, w / scale);
-                    Print(p, shortText, color, scale, false);
-                    if (shortText != text && ImGui.IsMouseHoveringRect(p, p + new Vector2(w, Em)))
-                        ImGui.SetTooltip(text);
-                }
-                if (plan.Note.Length != 0) LineAt(noteY, plan.Note, finish.Aqua);
-                float trainWidth = !plan.Keep && !slim ? Math.Min(154 * u, w * .45f) : w;
-                if (plan.CanTrain && Tick("AutoTrain", plan.Keep ? "自动训练（3 级饲料）" : "达标后自动训练",
-                        plan.Train, Point(0, checksY), new(trainWidth, 32 * u)))
-                    action = StableAction.Train;
-                if (!plan.Keep)
-                {
-                    float x = slim || !plan.CanTrain ? 0 : trainWidth + 12 * u;
-                    var waitAt = Point(0, checksY + (slim && plan.CanTrain ? 42 : 0)) + new Vector2(x, 0);
-                    if (Tick("WaitAtGate", "等雏鸟时参加机遇任务", plan.Wait, waitAt, new(w - x, 32 * u)))
-                        action = StableAction.Wait;
-                }
-                if (showTraining)
-                {
-                    if (StableFold("TrainingPrefs", "训练偏好", plan.Training, trainingOpen, Point(0, trainingY), w))
-                        trainingOpen = !trainingOpen;
-                    if (trainExpanded)
+                    body.Columns(2, 210, (i, c) =>
                     {
-                        ImGui.SetCursorScreenPos(Point(0, trainingY + 52));
-                        training();
-                    }
-                    if (plan.Budget.Length != 0)
-                        LineAt(trainingY + (trainExpanded ? 118 : 56), plan.Budget, finish.Sub, 14f / 16);
-                }
-                if (pair)
+                        if (i == 0) c.Number("Covers", "配种次数", cover.Covers, true);
+                        else c.Check("BuyForms", "缺少配对时自动补证", cover.Buy, height: 41);
+                    }, end: true);
+                    if (cover.Buy.On) body.Number("Permits", "最多补证", cover.Permits);
+                    NameFields(body, plan.Tag);
+                    if (plan.Training.Enabled.On) TrainingPrefs(body, plan.Training);
+                });
+            }
+            if (plan.Pedigree is { } successive)
+                f.Foldout("PedigreeOptions", "逐代配种设置", "证书与命名", body =>
                 {
-                    if (StableFold("CoverLimits", "配种与补证", plan.Limits, coversOpen, Point(0, coversY), w))
-                        coversOpen = !coversOpen;
-                    if (coversExpanded)
+                    body.NumericField("CompareForms", "每代比较证书数", successive.Compare);
+                    body.Check("DiscardExtra", "用完本代后丢弃多余的配种许可", successive.DiscardExtra);
+                    body.Check("DiscardOld", "达标后清理旧证书", successive.DiscardOld);
+                    NameFields(body, plan.Tag);
+                    if (plan.Keep) body.Text("当前已是 G9，本轮不会配种、退役或丢证。", 14);
+                    else if (plan.Training.Enabled.On) TrainingPrefs(body, plan.Training);
+                });
+        }
+
+        public void StableDesk(StablePlan plan)
+        {
+            Sheet(NavItem.ChocoboBreeding, plan.Keep ? "训练与练级" : "配对与巡回", f =>
+            {
+                f.Heading("培养目标");
+                f.Select("Mode", "培养方式", plan.Strategy);
+                if (plan.Mode == RaisingMode.Breed)
+                    f.Columns(2, 210, (i, c) =>
                     {
-                        ImGui.SetCursorScreenPos(Point(0, coversY + 52));
-                        limits();
-                    }
-                }
+                        if (i == 0) c.LinkField("Feather", "目标羽色", plan.Colours.Name, OpenColours, true, plan.Colours.Tint);
+                        else c.Check("PerfectBird", "要求五项全 4 星", plan.Perfect, height: 41);
+                    }, end: true);
+                if (plan.Note is { } note) f.Text(note, 16, finish.Aqua);
+                var training = plan.Training;
+                f.Columns(plan.Keep ? 1 : 2, 214, (i, c) =>
+                {
+                    if (i == 0) c.Check("AutoTrain", plan.Keep ? "自动训练（3 级饲料）" : "达标后自动训练", training.Enabled);
+                    else if (plan.Cover is { } cover) c.Check("WaitAtGate", "等雏鸟时参加机遇任务", cover.Wait);
+                });
+                if (plan.Keep && training.Enabled.On) TrainingPrefs(f, training);
+                BreedingOptions(f, plan);
                 if (!plan.Keep) return;
-                if (!string.IsNullOrEmpty(plan.Blocker)) LineAt(warningY, plan.Blocker, 0xFFAB95, 15f / 16);
-                var at = Point(0, y - 46);
-                float halfKey = plan.CanTrainOnce && !slim ? (w - 12 * u) * .5f : w;
-                var key = new Vector2(halfKey, 46 * u);
-                if (plan.Finished)
+                if (plan.Blocker is { } warning) f.Text(warning, 15, finish.Sun, note: true);
+                if (plan.TrainOnly is { } once) f.Actions(once, plan.Start);
+                else f.Actions(plan.Start);
+            });
+            if (plan.Mode == RaisingMode.Breed) FeatherDialog(plan.Colours);
+            NameDialog(plan.Tag);
+        }
+
+        public void StableNotice(string text, bool race = false)
+        {
+            Sheet(NavItem.ChocoboBreeding, "训练与练级", f =>
+            {
+                f.Heading("培养目标");
+                f.Text(text, 16, note: true);
+                if (race) f.Actions(Go("ToRace", "查看比赛", NavItem.ChocoboRacing) with { Primary = true });
+            });
+        }
+
+        public void StableStatus(StableProgress state)
+        {
+            Sheet(NavItem.ChocoboBreeding, state.Leveling ? "训练与练级" : "配对与巡回", f =>
+            {
+                f.Heading(state.Heading, badge: state.Leveling ? "目标 50 级" : null);
+                f.Text(state.Status, 16, finish.Aqua);
+                foreach (var note in state.Notes) f.Text(note);
+                if (state.Budget > 0)
                 {
-                    // The web mock's "start" would be a dead action for a maxed-out bird.
-                    if (GoldKey("StableRace", "前往比赛", at, key, false)) action = StableAction.Race;
+                    f.Info("饲料支出", $"{state.Spent:N0} / {state.Budget:N0} 金碟币");
+                    f.Row(19, (p, s) => Gauge(p, s, ExperienceMeter, Math.Clamp(100f * state.Spent / state.Budget, 0, 100)), 6);
                 }
-                else if (plan.Blocker != null)
+                foreach (var cost in state.Costs) f.Text(cost, 14, finish.Sun);
+                if (state.Leveling) f.Actions(Go("ToRace", "查看比赛", NavItem.ChocoboRacing), state.Stop);
+                else f.Actions(state.Stop);
+            });
+            if (state.Forecast != null) FormSection(f => Odds(f, state.Forecast));
+        }
+
+        private void Odds(Form f, Forecast value)
+        {
+            if (value.Pair is { } pair)
+            {
+                f.Columns(2, 282, (i, c) =>
                 {
-                    Tile(at, new(w, key.Y), false);
-                    Center(at, new(w, key.Y), "暂不可开始", finish.Sub);
+                    var parent = i == 0 ? pair.Father : pair.Mother;
+                    bool stack = Measure(parent.Label + parent.Coat) > (c.W - 59) * Unit;
+                    c.Row(stack ? 68 : 44, (p, s) =>
+                    {
+                        float u = Unit;
+                        Solid(p, s, finish.Low);
+                        Border(p, s, u, finish.Thin);
+                        var line = new Vector2(s.X - 28 * u, stack ? s.Y * .5f : s.Y);
+                        p.X += 14 * u;
+                        LineText(p, line, parent.Label, finish.Sub, 16, shadow: false);
+                        if (stack) p.Y += line.Y;
+                        float x = stack ? 0 : Math.Max(0, line.X - Measure(parent.Coat) - 25 * u);
+                        if (parent.Tint is { } color)
+                        {
+                            var chip = p + new Vector2(x, line.Y / 2 - 9 * u);
+                            Solid(chip, new(18 * u), color);
+                            Border(chip, new(18 * u), u, finish.Rail);
+                            x += 25 * u;
+                        }
+                        LineText(p + new Vector2(x, 0), new(line.X - x, line.Y), parent.Coat, Ink, 16, stack ? 0 : 1);
+                        if (ImGui.IsMouseHoveringRect(p, p + line)) ImGui.SetTooltip(parent.Details());
+                    });
+                });
+                f.Columns(3, 118, (i, c) =>
+                {
+                    var (label, amount) = i switch { 0 => ("登记全 4 星", pair.Stars), 1 => ("命中羽色", pair.Colour), _ => ("本胎达标", pair.Success) };
+                    Stat(c, label, amount);
+                });
+                f.Foldout("PairOdds", "概率说明", "", body => body.Text(pair.Help));
+            }
+            else if (value.Odds != null) f.Info("全 4 星预估", value.Odds);
+            if (value.Details != null) f.Text(value.Details, 14);
+        }
+
+        private void OneStep(Form f, Errand? single)
+        {
+            if (single == null) return;
+            f.Foldout("SingleStep", "只执行下一步", "", body =>
+            {
+                if (single.Retire is { } retire) body.Check("AutoRetire", "自动回答退役确认问题", retire);
+                body.Text(single.Description, 15);
+                if (single.Action is { } button) body.Button(button);
+            });
+        }
+
+        public void ReviewPair(Estimate plan, Documents? docs)
+        {
+            FormSection(f =>
+            {
+                f.Heading("下一胎预估", docs == null ? null : ViewForms(docs.Total, true));
+                if (plan.Forecast is { } forecast) Odds(f, forecast);
+                foreach (var line in plan.Advice) f.Text(line, 16);
+                foreach (var line in plan.Costs) f.Text(line, 15, finish.Sun);
+                if (plan.Blocker is { } blocker) f.Text(blocker, 15, finish.Sun, note: true);
+                if (plan.Consent is { } warning) f.Text(warning, 14);
+                if (plan.Approve is { } flag) f.Check("ApproveRetire", "确认允许退役并更换当前赛鸟", flag);
+                f.Actions(Go("OpenTour", "巡回安排", NavItem.GateRunner), plan.Start);
+                OneStep(f, plan.Single);
+            });
+            if (docs != null) CertificatesDialog(docs);
+        }
+
+        private Key ViewForms(int count, bool brief) => new("SeeForms", brief ? $"背包证书 × {count}" : $"查看 {count} 张", () => Present("Forms"));
+
+        public void DocumentsPage(Documents docs)
+        {
+            FormSection(f =>
+            {
+                f.Heading("背包证书", ViewForms(docs.Total, false));
+                f.Text("查看证书及双亲星级。选育时自动挑选合适的双亲。", 14);
+            });
+            CertificatesDialog(docs);
+        }
+
+        private void CertificateCard(Form tile, Certificate cert)
+        {
+            var u = Unit;
+            float width = tile.W - 24;
+            bool hasDye = !string.IsNullOrEmpty(cert.Coat);
+            float dyeWidth = hasDye ? FaceWidth(cert.Coat!, 1) / u + 30 : 0;
+            bool twoRows = hasDye && FaceWidth(cert.Label, 1) / u + dyeWidth + 14 > width;
+            var names = Wrap(cert.Label, width, 16);
+            float top = names.Length * 25 + (twoRows ? 28 : 0);
+            var genes = new[] { cert.Sire, cert.Dam }.Where(t => t.Length > 0).ToArray();
+            var lines = genes.SelectMany(t => Wrap(t, width, 14)).ToArray();
+            bool fit = lines.Length > 0 && FaceWidth(lines[0] + cert.Status, 14f / 16) <= (width - 10) * u;
+            var notes = fit || cert.Status.Length == 0 ? Array.Empty<string>() : Wrap(cert.Status, width, 14);
+            float mark = cert.Selected ? 37 : 0;
+            float h = top + mark + 23 + 28 * (lines.Length + notes.Length);
+            tile.Row(h, (p, s) =>
+            {
+                Solid(p, s, cert.Selected ? finish.Card : finish.Base);
+                Border(p, s, 2 * u, cert.Selected ? finish.Aqua : finish.Rail);
+                if (cert.Ability.Length > 0 && ImGui.IsMouseHoveringRect(p, p + s)) ImGui.SetTooltip(cert.Ability);
+                p += new Vector2(12, 12) * u;
+                WriteLines(p, new(width * u, names.Length * 25 * u), names, 16, 25, Ink);
+                if (hasDye)
+                {
+                    var dye = p + new Vector2(twoRows ? 0 : Math.Max(width * .43f, FaceWidth(cert.Label, 1) / u + 14), twoRows ? top - 26 : 0) * u;
+                    if (cert.Colour is { } tint)
+                    {
+                        Solid(dye + new Vector2(0, 3 * u), new(19 * u), tint);
+                        Border(dye + new Vector2(0, 3 * u), new(19 * u), u, finish.Sub);
+                    }
+                    LineText(dye + new Vector2(30 * u, 0), new(p.X + width * u - dye.X - 30 * u, 25 * u), cert.Coat!, Ink);
                 }
+                p.Y += top * u;
+                if (cert.Selected) LineText(p, new(width * u, mark * u), "本次推荐", finish.Aqua);
+                p.Y += (mark + 3) * u;
+                WriteLines(p, new(width * u, lines.Length * 28 * u), lines, 14, 28, finish.Sub);
+                if (fit) LineText(p, new(width * u, 28 * u), cert.Status, finish.Sub, 14, 1, false);
+                else if (notes.Length > 0)
+                    WriteLines(p + new Vector2(0, lines.Length * 28 * u), new(width * u, notes.Length * 28 * u), notes, 14, 28, finish.Sub);
+            });
+        }
+
+        private void CertificatesDialog(Documents docs)
+        {
+            if (activeDialog != "Forms" && pendingDialog != "Forms") return;
+            var certs = docs.List();
+            Dialog("Forms", "背包证书", f =>
+            {
+                if (certs.Length == 0) f.Text("当前背包中没有证书。", note: true);
                 else
                 {
-                    if (plan.CanTrainOnce)
-                    {
-                        var first = slim ? at - new Vector2(0, 56 * u) : at;
-                        if (FlatKey("TrainOnce", "仅训练", first, key)) action = StableAction.TrainOnly;
-                        if (!slim) at.X += halfKey + 12 * u;
-                    }
-                    if (GoldKey("StartStable", plan.Start, at, key, false)) action = StableAction.Start;
+                    f.Text($"{certs.Length} 张证书。依次列出最高速度、加速力、体力、持久力、适应力。", 16);
+                    f.Columns(certs.Length, 260, (i, c) => CertificateCard(c, certs[i]), max: 2);
                 }
-            }, height, plan.Keep ? "训练与练级" : "配对与巡回");
-            return action;
-        }
-
-        public void Certificates(int count, Action contents)
-        {
-            Section("StableForms", 112, () =>
-            {
-                float u = Unit, w = Width;
-                var pos = Cursor;
-                Caption(pos + new Vector2(0, 7 * u), "背包证书", w);
-                FormLink(pos, w, count, contents, false);
-                Print(pos + new Vector2(0, 47 * u), Ellipsis("选育时自动挑选合适的双亲。", w), finish.Sub, 14f / 16, false);
-            });
-        }
-
-        private void FormLink(Vector2 pos, float w, int count, Action contents, bool inline)
-        {
-            float u = Unit;
-            float width = Math.Min(w, (inline ? 172 : 122) * u);
-            string text = inline ? $"背包证书 × {count}  ›" : $"查看 {count} 张  ›";
-            if (TextLink("SeeForms", text, pos + new Vector2(w - width, 0), new(width, 32 * u)))
-                ImGui.OpenPopup("###GuideForms");
-            ImGui.SetNextWindowSizeConstraints(new(Math.Min(330 * u, w), 0), new(Math.Max(380 * u, w * .8f), 450 * u));
-            if (!ImGui.BeginPopup("###GuideForms")) return;
-            try
-            {
-                contents();
-                if (ImGui.Button("关闭###CloseStableForms") || ImGui.IsKeyPressed(ImGuiKey.Escape)) ImGui.CloseCurrentPopup();
-            }
-            finally { ImGui.EndPopup(); }
-        }
-
-        // Only a verified, immediate pair can supply this comparison. A receipt,
-        // an unapproved retirement and a hypothetical future pairing are distinct.
-        public void PairForecast(PairInfo pair, int forms, Action certificates, Action costAndConsent)
-        {
-            bool stack = Width < 578 * Unit;
-            bool slim = Width < 410 * Unit;
-            float parentsY = slim ? 82 : 46;
-            float statsY = parentsY + (stack ? 116 : 58);
-            float below = statsY + (slim ? 156 : 96);
-            Section("PairForecast", below + (stack ? 464 : 342), () =>
-            {
-                float u = Unit, w = Width;
-                var origin = Cursor;
-                Caption(origin + new Vector2(0, 7 * u), "下一胎预估", w);
-                FormLink(origin + new Vector2(0, slim ? 40 * u : 0), w, forms, certificates, true);
-                void Parent(int index, ParentInfo bird)
+                if (docs.Discard is { } discard)
                 {
-                    float width = stack ? w : (w - 12 * u) / 2;
-                    var p = origin + new Vector2(stack ? 0 : index * (width + 12 * u),
-                        (parentsY + (stack ? index * 58 : 0)) * u);
-                    var box = new Vector2(width, 44 * u);
-                    Solid(p, box, finish.Low);
-                    Border(p, box, u, finish.Trim);
-                    var label = Ellipsis(bird.Label, width - 108 * u);
-                    Print(p + new Vector2(13, 14) * u, label, finish.Sub, relief:false);
-                    var coat = Ellipsis(bird.Coat, 67 * u);
-                    var at = p + new Vector2(width - Measure(coat) - 14 * u, 14 * u);
-                    var chip = at - new Vector2(26, 1) * u;
-                    if (bird.Tint is { } tint) Solid(chip, new(19 * u), tint);
-                    Border(chip, new(19 * u), u, finish.Rim);
-                    Print(at, coat, finish.Aqua, relief:false);
-                    if (ImGui.IsMouseHoveringRect(p, p + box)) ImGui.SetTooltip(bird.Details());
+                    f.Text(docs.Warning ?? "按住 Ctrl 并点击才能丢弃旧证书。", 14, finish.Sun);
+                    f.Button(new("DiscardForms", "按住 Ctrl 丢弃旧证书", ImGui.GetIO().KeyCtrl ? () => { discard(); Dismiss(); } : null, Stop: true));
                 }
-                Parent(0, pair.Father);
-                Parent(1, pair.Mother);
-
-                void Chance(int index, string name, string value)
-                {
-                    float width = slim ? w : (w - 24 * u) / 3;
-                    var pos = origin + new Vector2(slim ? 0 : index * (width + 12 * u),
-                        (statsY + (slim ? index * 52 : 0)) * u);
-                    var box = new Vector2(width, (slim ? 42 : 82) * u);
-                    Solid(pos, box, finish.Low);
-                    Border(pos, box, u, finish.Trim);
-                    float size = slim || width < 134 * u ? 1 : 20f / 16;
-                    float x = slim ? width - 14 * u - Measure(value) : (width - FaceWidth(value, size)) / 2;
-                    Print(pos + new Vector2(x, (slim ? 13 : 18) * u), value, Ink, size, false);
-                    x = slim ? 14 * u : (width - FaceWidth(name, .875f)) / 2;
-                    Print(pos + new Vector2(x, (slim ? 14 : 51) * u), name, finish.Sub, .875f, false);
-                    if (ImGui.IsMouseHoveringRect(pos, pos + box)) ImGui.SetTooltip(pair.Help);
-                }
-                Chance(0, "登记全 4 星", pair.Stars);
-                Chance(1, "命中羽色", pair.Colour);
-                Chance(2, "本胎达标", pair.Success);
-                ImGui.SetCursorScreenPos(origin + new Vector2(0, below * u));
-                costAndConsent();
-            });
+            }, 660, new("BackToStable", "返回培养", Dismiss, true));
         }
     }
 }

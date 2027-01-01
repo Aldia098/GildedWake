@@ -1,4 +1,3 @@
-using Dalamud.Bindings.ImGui;
 using System;
 using System.Numerics;
 
@@ -6,134 +5,149 @@ namespace Saucy;
 
 public partial class PluginUI
 {
-    private enum GameButton { None, StartStop, Enroll, Arrival }
-
-    private readonly record struct ArcadeCard(NavItem Item, bool Armed, bool Playing, bool Started, bool InPlan,
-        bool Fixed, int Games, int MaxGames, string Record, string? Status);
+    private sealed record MachineTune(Pick Difficulty, Flag Bank, Count Step, Count Stop, Action Reset);
+    private readonly record struct Balance(Flag Enabled, Count Amount);
+    private sealed record MachinePlan(Flag Fixed, Count Rounds, Balance Limit, Flag Breaks, Count Play, Count Rest,
+        Flag Bell, string? BreakStatus, MachineTune? Tune, Flag Logout);
+    private sealed record MahjongPlan(Pick Source, Pick Stop, int Mode, Count Amount, Flag Reset);
+    private sealed record TypingPlan(Flag Queue, Flag Fixed, Count Rounds, Flag Open, Count Fast, Count Slow,
+        Count Delay, Flag Cap, string? Owned, string? Warning);
 
     private sealed partial class StarryView
     {
-        private NavItem? arcadeOptions;
-        private NavItem? tuning;
-
-        private int Stepper(string key, Vector2 at, float width, int value, int max)
+        private static void MgpLimit(Form f, Balance balance)
         {
-            float u=Unit;
-            float keyWidth=42*u;
-            var button=new Vector2(keyWidth);
-            var size=new Vector2(width,42*u);
-            Solid(at,size,finish.Low);
-            if (FlatKey(key+"Less","−",at,button)) value--;
-            if (FlatKey(key+"More","＋",at+new Vector2(width-keyWidth,0),button)) value++;
-            var center=at+new Vector2(keyWidth,0);
-            ImGui.SetCursorScreenPos(center);
-            float room=width-2*keyWidth;
-            float inset=MathF.Max(2*u,(room-Measure(value.ToString()))*.5f-4*u);
-            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding,new Vector2(Math.Min(inset,room*.32f),13*u));
-            ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize,0);
-            ImGui.SetNextItemWidth(room);
-            ImGui.InputInt("###GuideNumber"+key,ref value,0,0);
-            ImGui.PopStyleVar(2);
-            return Math.Clamp(value,1,max);
+            f.Check("BalanceStop", "余额达到目标时停止", balance.Enabled);
+            if (balance.Enabled.On) f.NumericField("BalanceTarget", "目标金碟币", balance.Amount);
         }
 
-        public bool MainButton(string id,string title,bool stop=false)
+        public void MachinePage(Session run, MachinePlan plan)
         {
-            var at=Cursor;
-            var size=new Vector2(Width,44*Unit);
-            bool clicked=GoldKey(id,title,at,size,stop);
-            Advance(at,size.Y+3*Unit);
-            return clicked;
-        }
-
-        public GameButton Arcade(ArcadeCard card,Action<bool,int> change,Action limits,Action? adjust)
-        {
-            var result=GameButton.None;
-            string key=ArrivalKey(card.Item)!;
-            bool more=arcadeOptions==card.Item;
-            bool tune=adjust!=null && tuning==card.Item;
-            bool slim=Width<555*Unit;
-            int height=330+(slim?122:0)+(adjust!=null?54:0)+(more?295:0)+(tune?320:0);
-            BesideScene(card.Item,()=>
+            string subtitle = run.Item switch
             {
-                float u=Unit, w=Width;
-                var origin=Cursor;
-                string label=StarNavigation.Find(card.Item).Label;
-                if (!card.Started)
+                NavItem.OutOnALimb => "砍伐树木",
+                NavItem.FinerMiner => "寻找矿脉",
+                NavItem.CuffACur => "把握出拳时机",
+                NavItem.CrystalTowerStriker => "蓄力敲击",
+                NavItem.MonsterToss => "瞄准篮筐",
+                _ => "抓取小球"
+            };
+            bool mining = run.Item == NavItem.FinerMiner;
+            void Tuning(Form f)
+            {
+                if (plan.Tune is not { } tune) return;
+                f.Columns(2, 210, (i, c) =>
                 {
-                    if (ArrivalSwitch(key,card.Armed,card.Playing,label)) result=GameButton.Arrival;
-                }
-                else
+                    if (i == 0) c.Select("Difficulty", "难度", tune.Difficulty, true);
+                    else c.Check("CashOut", "下次翻倍前收手", tune.Bank, height: 41);
+                }, end: true);
+                f.Columns(2, 210, (i, c) =>
                 {
-                    Caption(origin+new Vector2(0,7*u),label,w);
-                    JoinBelow(origin,46*u);
-                    ImGui.TextWrapped(card.Status??"游戏进行中");
-                }
-                var row=Cursor+new Vector2(0,8*u);
-                float half=slim?w:(w-14*u)*.5f;
-                bool fixedGames=card.Fixed;
-                if (Tick("LimitGames","打完指定局数后停止",card.Fixed,
-                        row+new Vector2(0,slim?0:18*u),new(half,42*u))) fixedGames=!fixedGames;
-                int count=card.Games;
-                if (fixedGames)
+                    if (i == 0) c.NumericField("Step", "试探步长", tune.Step, true);
+                    else c.NumericField("BankAfter", mining ? "单局赢几轮后收手" : "再开一轮至少剩余（秒）", tune.Stop, true);
+                });
+                const string reset = "恢复默认步长";
+                string tip = mining ? "步长决定初次判断的命中范围。" : "步长决定寻找最佳落点时，前几次落斧的间隔。";
+                float keyWidth = FaceWidth(reset, 15 / 16f) / Unit + 12;
+                bool wrap = keyWidth + 12 + FaceWidth(tip, 14 / 16f) / Unit > f.W;
+                f.Row(32, (p, s) =>
                 {
-                    var input=row+(slim?new Vector2(0,50*u):new Vector2(half+14*u,0));
-                    Print(input,"游玩局数",finish.Sub,1,false);
-                    count=Stepper("Rounds",input+new Vector2(0,24*u),half,count,card.MaxGames);
-                }
-                else if (!slim) Print(row+new Vector2(half+14*u,31*u),"不限局数",finish.Sub,1,false);
-                if (fixedGames!=card.Fixed || count!=card.Games) change(fixedGames,count);
+                    LinkButton(new("DefaultStep", reset, tune.Reset), p, new(keyWidth * Unit, s.Y), false, 15);
+                    var offset = new Vector2((keyWidth + 12) * Unit, 0);
+                    if (!wrap) LineText(p + offset, s - offset, tip, finish.Sub, 14, shadow: false);
+                });
+                if (wrap) f.Text(tip, 14, before: 4);
+            }
 
-                var fold=row+new Vector2(0,(slim&&fixedGames?130:80)*u);
-                if (Fold("ArcadeLimits","余额与休息",more,fold,w)) arcadeOptions = more ? null : card.Item;
-                if (more)
+            PlaySheet(run, subtitle, StarNavigation.Find(run.Item).Label, f =>
+            {
+                if (run.Arrival.On)
                 {
-                    JoinBelow(fold,54*u);
-                    limits();
-                    fold=Cursor+new Vector2(0,3*u);
+                    Tuning(f);
+                    return;
                 }
-                else fold.Y+=54*u;
-                if (adjust!=null)
+                f.Columns(2, 210, (i, c) =>
                 {
-                    if (Fold("ArcadeTuning","玩法与参数",tune,fold,w)) tuning=tune?null:card.Item;
-                    if (tune)
+                    if (i == 0) c.Check("Limited", "打完指定局数后停止", plan.Fixed, height: 41);
+                    else if (plan.Fixed.On) c.Number("Rounds", "游玩局数", plan.Rounds, true);
+                    else c.Info("停止方式", plan.Limit.Enabled.On ? "达到金碟币目标" : "手动停止");
+                }, end: true);
+                var detail = plan.Limit.Enabled.On ? $"{plan.Limit.Amount.Value:N0} 金碟币" : "";
+                if (plan.Breaks.On)
+                    detail += (detail.Length == 0 ? "" : " · ") + $"{plan.Play.Value} 分钟后休息";
+                f.Foldout("MachineOptions", plan.Tune != null ? "难度、余额与休息" : "余额与休息", detail, body =>
+                {
+                    Tuning(body);
+                    MgpLimit(body, plan.Limit);
+                    body.Check("Breaks", "定时休息", plan.Breaks);
+                    if (plan.Breaks.On)
                     {
-                        JoinBelow(fold,54*u);
-                        adjust();
-                        fold=Cursor+new Vector2(0,3*u);
+                        body.Columns(2, 210, (i, c) =>
+                        {
+                            if (i == 0) c.NumericField("PlayTime", "连续游玩（分钟）", plan.Play, true);
+                            else c.NumericField("RestTime", "休息（分钟）", plan.Rest, true);
+                        });
+                        if (plan.BreakStatus != null) body.Text(plan.BreakStatus, 14);
                     }
-                    else fold.Y+=54*u;
-                }
-                var buttons=fold+new Vector2(0,22*u);
-                float buttonWidth=(w-14*u)/2;
-                if (FlatKey("Enroll",card.InPlan?"查看巡回安排":"加入巡回空档",buttons,new(buttonWidth,46*u)))
-                {
-                    if (card.InPlan) nav.Requested=NavItem.GateRunner;
-                    else result=GameButton.Enroll;
-                }
-                var action=buttons+new Vector2(buttonWidth+14*u,0);
-                if (card.Armed && !card.Started)
-                    Center(action,new(buttonWidth,46*u),card.Playing?"正在执行":"等待你开局",finish.Aqua);
-                else if (GoldKey("PlayArcade",card.Started?"停止游戏":"开始游戏",action,new(buttonWidth,46*u),card.Started))
-                    result=GameButton.StartStop;
-                JoinBelow(buttons,50*u);
-            },height);
-            Section("Record",125,()=>
-            {
-                var origin=Cursor;
-                float w=Width,u=Unit;
-                Caption(origin+new Vector2(0,7*u),"最近记录",w);
-                if (TextLink("AllRecords","全部统计 ›",origin+new Vector2(w-98*u,0),new(98*u,34*u)))
-                    nav.Requested=NavItem.Stats;
-                var pos=origin+new Vector2(0,45*u);
-                Solid(pos,new(w,38*u),finish.Low);
-                Border(pos,new(w,38*u),u,finish.Thin);
-                var note=Ellipsis(card.Record,w-24*u);
-                Print(pos+new Vector2(12,11)*u,note,finish.Sub,1,false);
-                if (note!=card.Record && ImGui.IsMouseHoveringRect(pos,pos+new Vector2(w,38*u))) ImGui.SetTooltip(card.Record);
-                JoinBelow(origin,83*u);
+                    body.Check("Bell", "局间收取并续派原探险（消耗探险币）", plan.Bell);
+                    body.Check("ArcadeSignOut", "单独游玩街机时，完成目标后登出角色", plan.Logout);
+                });
             });
-            return result;
+        }
+
+        public void MahjongPage(Session run, MahjongPlan plan) => PlaySheet(run, "牌桌与匹配", "本次安排", f =>
+        {
+            if (run.Arrival.On) return;
+            f.Columns(2, 210, (i, c) =>
+            {
+                if (i == 0) c.Select("Table", "选择牌桌", plan.Source, true);
+                else c.Select("StopMode", "停止条件", plan.Stop, true);
+            });
+            f.Number("Amount", plan.Mode switch { 1 => "目标第一名次数", 2 => "时长（分钟）", _ => "游玩局数" }, plan.Amount);
+            if (plan.Mode == 2) f.Text("到点后打完当前局。");
+            f.Foldout("Rating", "段位设置", "", body =>
+            {
+                body.Check("ResetRating", "评分低于 1500 时重置段位与评分", plan.Reset);
+                body.Text("启用后会在游戏内重置段位与评分。最高评分会保留。", 14);
+            });
+        });
+
+        public void TypingPage(Session run, TypingPlan plan) => PlaySheet(run, "打字挑战", "本次安排", f =>
+        {
+            void Speed(Form body)
+            {
+                body.Check("OpenOnStart", "开局时自动打开面板", plan.Open);
+                bool auto = !run.Arrival.On && plan.Queue.On;
+                if (auto) body.Check("TypingLimited", "按指定局数停止", plan.Fixed);
+                body.Columns(2, 210, (i, c) =>
+                {
+                    if (i == 0) c.Number("TypingFast", "最快（毫秒）", plan.Fast, true);
+                    else c.Number("TypingSlow", "最慢（毫秒）", plan.Slow, true);
+                });
+                if (plan.Warning != null) body.Text(plan.Warning, 14, finish.Sun);
+                if (run.Arrival.On) return;
+                if (auto) body.Number("RequeueDelay", "场间等待（秒）", plan.Delay);
+                body.Check("Cap", "达到魔光币上限后停止", plan.Cap);
+                if (plan.Owned != null) body.Text(plan.Owned, 14);
+            }
+            if (run.Arrival.On) { Speed(f); return; }
+            f.Columns(2, 210, (i, c) =>
+            {
+                if (i == 0) c.Check("TypingQueue", "结束后自动排下一局", plan.Queue, height: 41);
+                else if (plan.Queue.On && plan.Fixed.On) c.Number("TypingRounds", "游玩局数", plan.Rounds, true);
+                else c.Info("本次目标", plan.Queue.On ? "持续挑战" : "单局挑战");
+            }, end: true);
+            f.Foldout("Typing", "按键与排队", $"{plan.Fast.Value}–{plan.Slow.Value} 毫秒 / 字", Speed);
+        });
+
+        public void ActivityPage(Session run, Flag? movement)
+        {
+            var title = StarNavigation.Find(run.Item).Label;
+            PlaySheet(run, movement == null ? "自动瞄准目标" : movement.Value.On ? "开启自动移动" : "只提供提示", title, f =>
+            {
+                if (movement is { } move)
+                    f.Check("Move", run.Item == NavItem.SliceIsRight ? "自动避开落下的刀刃" : "自动前往推荐安全点", move);
+            });
         }
     }
 }

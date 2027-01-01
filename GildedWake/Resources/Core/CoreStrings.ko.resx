@@ -42,9 +42,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
 
-  <data name="About" xml:space="preserve">
-    <value>정보</value>
-  </data>
   <data name="AirForceOne" xml:space="preserve">
     <value>에어포스 원</value>
   </data>
@@ -60,29 +57,17 @@
   <data name="ChocoboRacing" xml:space="preserve">
     <value>초코보 레이스</value>
   </data>
-  <data name="CollapseMenu" xml:space="preserve">
-    <value>메뉴 접기</value>
-  </data>
   <data name="CuffACur" xml:space="preserve">
     <value>커프 어 커</value>
   </data>
   <data name="Debug" xml:space="preserve">
     <value>디버그</value>
   </data>
-  <data name="DesignedByWah" xml:space="preserve">
-    <value>Wah 제작</value>
-  </data>
   <data name="EnabledX" xml:space="preserve">
     <value>활성화: {0}</value>
   </data>
-  <data name="ExpandMenu" xml:space="preserve">
-    <value>메뉴 펼치기</value>
-  </data>
   <data name="GATERunner" xml:space="preserve">
     <value>GATE 실행</value>
-  </data>
-  <data name="GATES" xml:space="preserve">
-    <value>GATE</value>
   </data>
   <data name="GoldSaucerGate" xml:space="preserve">
     <value>골드 소서 GATE</value>
@@ -99,17 +84,8 @@
   <data name="KeyboundBrawler" xml:space="preserve">
     <value>키바운드 브롤러</value>
   </data>
-  <data name="KoFiToSupportMyGachaAddiction" xml:space="preserve">
-    <value>♥ Ko-fi (가챠 중독 후원)</value>
-  </data>
   <data name="Language" xml:space="preserve">
     <value>언어</value>
-  </data>
-  <data name="MACHINES" xml:space="preserve">
-    <value>머신</value>
-  </data>
-  <data name="Main" xml:space="preserve">
-    <value>메인</value>
   </data>
   <data name="MiniCactpot" xml:space="preserve">
     <value>미니 카택팟</value>
@@ -123,20 +99,8 @@
   <data name="OpensTheSaucyMenu" xml:space="preserve">
     <value>GildedWake 메뉴를 엽니다.</value>
   </data>
-  <data name="OTHERGAMES" xml:space="preserve">
-    <value>기타 게임</value>
-  </data>
   <data name="OutOnALimb" xml:space="preserve">
     <value>아슬아슬 나뭇가지</value>
-  </data>
-  <data name="Play" xml:space="preserve">
-    <value>플레이</value>
-  </data>
-  <data name="RaceAgainstNPCsOrFriends" xml:space="preserve">
-    <value>NPC나 친구와 레이스</value>
-  </data>
-  <data name="NPCTablesOrDutyFinderMatches" xml:space="preserve">
-    <value>NPC 탁자 또는 임무 찾기 대국</value>
   </data>
   <data name="SaucyDToggleDebugPanels" xml:space="preserve">
     <value>/gwake d → 디버그 패널 전환</value>
@@ -168,12 +132,6 @@
   <data name="Stats" xml:space="preserve">
     <value>통계</value>
   </data>
-  <data name="StopAllAutomation" xml:space="preserve">
-    <value>모든 자동화 중지</value>
-  </data>
-  <data name="Timeline" xml:space="preserve">
-    <value>타임라인</value>
-  </data>
   <data name="TripleTriad" xml:space="preserve">
     <value>트리플 트라이어드</value>
   </data>
@@ -182,9 +140,6 @@
   </data>
   <data name="WindBlows" xml:space="preserve">
     <value>바람이 분다</value>
-  </data>
-  <data name="XThisSession" xml:space="preserve">
-    <value>+{0} (이번 세션)</value>
   </data>
   <data name="TheFinerMiner" xml:space="preserve">
     <value>더 파이너 마이너</value>
@@ -201,9 +156,6 @@
   <data name="DomanMahjong" xml:space="preserve">
     <value>도마 마작</value>
   </data>
-  <data name="CACTPOT" xml:space="preserve">
-    <value>카택팟</value>
-  </data>
   <data name="ChocoboBreeding" xml:space="preserve">
     <value>초코보 교배</value>
   </data>
@@ -218,53 +170,5 @@
   </data>
   <data name="PreparingTheZoneMapX" xml:space="preserve">
     <value>지역 지도 준비 중　{0}%</value>
-  </data>
-  <data name="ThemeTooltip" xml:space="preserve">
-    <value>{0} 테마</value>
-  </data>
-  <data name="DalamudThemeTooltip" xml:space="preserve">
-    <value>Dalamud 테마: Dalamud에서 설정한 색상</value>
-  </data>
-  <data name="GATESchedule" xml:space="preserve">
-    <value>GATE 일정</value>
-  </data>
-  <data name="StartGATERunner" xml:space="preserve">
-    <value>GATE 실행 시작</value>
-  </data>
-  <data name="StopGATERunner" xml:space="preserve">
-    <value>GATE 실행 중지</value>
-  </data>
-  <data name="PlaysIt" xml:space="preserve">
-    <value>참가</value>
-  </data>
-  <data name="Skipped" xml:space="preserve">
-    <value>건너뜀</value>
-  </data>
-  <data name="NotSupported" xml:space="preserve">
-    <value>지원 안 함</value>
-  </data>
-  <data name="NeedsBossMod" xml:space="preserve">
-    <value>Automatic avoidance</value>
-  </data>
-  <data name="Minigames" xml:space="preserve">
-    <value>미니게임</value>
-  </data>
-  <data name="ClickToSeeTheCostsAndStart" xml:space="preserve">
-    <value>클릭하면 비용을 확인하고 시작할 수 있습니다</value>
-  </data>
-  <data name="WinYourMissingCardsFromNPCsEverywhere" xml:space="preserve">
-    <value>각지의 NPC에게서 없는 카드를 얻기</value>
-  </data>
-  <data name="PlayTournamentsWhileSignUpIsOpen" xml:space="preserve">
-    <value>접수 중에 토너먼트를 계속 플레이</value>
-  </data>
-  <data name="SignUpAndPlayAllYourCupMatches" xml:space="preserve">
-    <value>신청하고 대회의 모든 경기를 플레이</value>
-  </data>
-  <data name="GATEScheduleHelp" xml:space="preserve">
-    <value>왼쪽 클릭으로 순회 설정을 열고 오른쪽 클릭으로 해당 활동을 확인합니다.</value>
-  </data>
-  <data name="MinigamesHelp" xml:space="preserve">
-    <value>왼쪽 클릭하면 게임이 켜지거나 꺼집니다. 오른쪽 클릭하면 페이지가 열립니다.</value>
   </data>
 </root>

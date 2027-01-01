@@ -71,7 +71,9 @@ public partial class PluginUI
                 var z = grid[i];
                 bool selected = nav.Area == i, over = hover == i, hot = selected || over;
                 float maxWidth = 2 * z.Rx * scale.X;
-                float factor = Math.Clamp(mapSize.X * .0213f / Em, .75f, 1.125f);
+                float factor = WindowWidth <= 590 ? .75f : Narrow
+                    ? Math.Clamp(mapSize.X * .025f / Em, .875f, 17 / 16f)
+                    : Math.Clamp(mapSize.X * .0213f / Em, 13 / 16f, 18 / 16f);
                 if (wide) factor = Math.Min(factor, 1.06f);
                 factor = Math.Min(factor, maxWidth / (Measure(z.Name) + .55f * Em));
                 string caption = factor < .67f ? (i + 1).ToString() : z.Name;
@@ -94,7 +96,10 @@ public partial class PluginUI
                 {
                     float offset = wide ? .02f : z.Id switch
                     {
-                        "race" => .09f, "gate" => -.12f, "arcade" or "triad" or "lotto" => -.04f, _ => .10f
+                        "race" => .09f,
+                        "gate" => -.12f,
+                        "arcade" or "triad" or "lotto" => -.04f,
+                        _ => .10f
                     };
                     float y = Math.Max(10 * u, (z.Y - z.Ry + offset * 2 * z.Ry) * scale.Y);
                     LandmarkMarker(start + new Vector2(z.X * scale.X, y), mapSize.X);
@@ -103,44 +108,58 @@ public partial class PluginUI
             }
         }
 
-        private static float FooterHeight(float w) => Unit * (w < 638 * Unit ? 98 : 67);
+        private float FooterHeight => (WindowWidth <= 590 ? 88 : Narrow ? 65 : 67) * Unit;
 
         // The map never stretches vertically. Leave spare space evenly above and below
         // it, with the event strip at the bottom, as in the preview's .map-holder.
-        public void Guide(List<string> pins, Func<NavItem, bool> enabled, int palette, bool panorama, Func<GuideBird> getBird, Func<string, GuideNote> describe)
+        public void Guide(List<string> pins, Func<NavItem, bool> enabled, int palette, bool panorama, Func<GuideBird> getBird, Func<string, GuideNote> describe, Func<NavItem, bool>? armed = null)
         {
             float u = Unit, w = Width;
             meterPalette = palette;
-            bool wide = panorama && w >= 899 * u;
-            bool stacked = wide || w < 899 * u;
-            float mapW = stacked ? w : MathF.Round(Math.Min(w * (800f / 1166), w - 308 * u));
+            bool wide = panorama && !Narrow;
+            bool stacked = wide || Narrow;
+            bool phone = WindowWidth <= 590;
+            bool small = WindowWidth <= 1024;
+            bool slim = WindowWidth <= 1100;
+            float mapW = stacked ? w : slim ? w - 308 * u : MathF.Round(w * 800 / 1166);
             float mapH = MathF.Round(mapW * (wide ? 200f / 584 : .7f));
             var origin = Cursor;
             float savedHeight = PinBar(pins, origin, w, false);
             var start = origin + new Vector2(0, savedHeight);
-            float available = ImGui.GetContentRegionAvail().Y + Cursor.Y - start.Y - FooterHeight(w);
-            // A wide guide has three rows of links in the busiest district.
+            float available = ImGui.GetContentRegionAvail().Y + Cursor.Y - start.Y - FooterHeight;
             var chosen = Areas[nav.Area];
             int count = chosen.Links.Length;
             bool race = chosen.Id == "race";
-            bool picture = !wide && count < 4;
+
+            // The preview's zoneBox has three responsive arrangements. A medium
+            // window puts links beside the summary, a phone hides the postcard.
+            bool summary = wide || count < 4;
+            bool beside = Narrow && !phone && summary;
+            bool picture = summary && !phone && !wide;
             float panelW = stacked ? w : w - mapW;
-            float pad = (wide ? 18 : panelW < 340 * u ? 16 : 23) * u;
-            float divide = (stacked ? 0 : 2 * u);
+            float pad = (wide ? 18 : phone ? 12 : slim ? 17 : 23) * u;
+            float divide = stacked ? 0 : 2 * u;
             float column = wide ? Math.Clamp(w * .242f, 244 * u, 305 * u) : panelW;
-            float innerW = column - 2 * pad - divide;
-            float titleH = (wide ? 57 : panelW < 340 * u ? 57 : 70) * u;
-            float artH = picture ? MathF.Round(Math.Min(innerW * (race ? .356f : .414f), (race ? 112 : 142) * u)) : 0;
-            float infoH = race ? (wide ? 104 : 130) * u : picture || wide ? 94 * u : 0;
-            float gap = 6 * u;
-            int cols = wide ? Math.Min(count, 3) : 1;
-            int rows = (count + cols - 1) / cols;
-            float rowH = (wide && rows == 3 ? 55 : 63) * u;
-            float listH = rows * (rowH + gap) - gap;
+            float linksW = column - 2 * pad - divide;
+            float innerW = beside ? (linksW - 14 * u) / 2 : linksW;
+            float titleH = (wide ? 57 : phone ? 48 : Stacked ? 55 : Narrow ? 61 : slim ? 59 : 72) * u;
+            float artH = !picture ? 0 : race ? (small ? 82 : 108) * u : MathF.Round(innerW * .7f);
+            float infoH = !summary ? 0 : (wide ? (race ? 104 : 94) : phone ? (race ? 98 : 96)
+                : beside ? (race ? 111 : 112) : slim ? (race ? 121 : 122) : (race ? 132 : 133)) * u;
             float contentH = titleH + artH + infoH;
-            float minimum = wide ? MathF.Max(contentH, listH) + 17 * u : contentH + listH + 15 * u;
-            float sideH = stacked ? Math.Max(minimum, available - mapH) : Math.Max(minimum, Math.Max(mapH, available));
-            var mapArea = new Vector2(mapW, stacked ? mapH : sideH);
+            bool twoAcross = Narrow && !beside && WindowWidth > 475;
+            int cols = wide ? Math.Min(count, 3) : twoAcross ? 2 : 1;
+            int rows = (count + cols - 1) / cols;
+            float gapX = (twoAcross ? (phone ? 9 : 10) : 6) * u;
+            float gapY = (twoAcross ? 0 : phone ? 5 : 6) * u;
+            float rowH = (wide ? (rows == 3 ? 55 : 63) : phone ? 46 : Stacked ? 55 : small ? 57 : slim ? 58 : 63) * u;
+            float listH = rows * rowH + (rows - 1) * gapY;
+            float minH = (wide ? Math.Max(contentH, listH) : beside ? Math.Max(contentH, titleH + listH)
+                : contentH + listH) + (phone ? 12 : wide ? 17 : 15) * u;
+            float sideH = Narrow ? minH : wide ? Math.Max(minH, available - mapH) : Math.Max(minH, Math.Max(mapH, available));
+            // Keep the links at the same Y when the scroll bar appears.
+            float slotHeight = Narrow ? MathF.Round((WindowWidth - 2) * u * .7f) : mapH;
+            var mapArea = new Vector2(mapW, stacked ? Math.Max(mapH, slotHeight) : sideH);
             Solid(start, mapArea, finish.Low);
             float frameGap = MathF.Floor((mapArea.Y - mapH) / 2);
             if (frameGap > 0)
@@ -149,7 +168,7 @@ public partial class PluginUI
                 DotPaper(start + new Vector2(0, frameGap + mapH), new(mapW, frameGap));
             }
             Map(start + new Vector2(0, frameGap), new(mapW, mapH), palette, wide);
-            var panel = start + (stacked ? new Vector2(0, mapH) : new Vector2(mapW, 0));
+            var panel = start + (stacked ? new Vector2(0, mapArea.Y) : new Vector2(mapW, 0));
             Solid(panel, new(panelW, sideH), finish.Card);
             DotPaper(panel, new(panelW, sideH));
             void Rule(float x, float weight, uint color)
@@ -161,11 +180,11 @@ public partial class PluginUI
             Rule(2, 3, stacked ? finish.Trim : finish.Dark);
             if (!stacked) Rule(5, 2, finish.Trim);
             var left = panel + new Vector2(pad + divide, wide ? Math.Max(4 * u, (sideH - contentH) / 2) : 0);
-            var title = left + new Vector2(0, titleH * .5f);
+            var title = left + new Vector2(0, (phone ? 26 : titleH / u * .5f) * u);
             Gem(title - new Vector2(0, 8 * u));
-            float labelScale = innerW < 215 * u ? 1.19f : 1.5f;
+            float labelScale = (Stacked ? 19f : 24f) / 16;
             string name = mapW < 23 * Em ? $"{nav.Area + 1}  {chosen.Name}" : chosen.Name;
-            Print(title + new Vector2(19 * u, -Em * labelScale / 2), Ellipsis(name, (innerW - 19 * u) / labelScale), finish.Sun, labelScale);
+            Print(title + new Vector2(19 * u, -Em * labelScale / 2), Ellipsis(name, (linksW - 19 * u) / labelScale), finish.Sun, labelScale);
             var pos = left + new Vector2(0, titleH);
             if (picture)
             {
@@ -174,13 +193,14 @@ public partial class PluginUI
                 else Painting(chosen.Links[0].Key, pos, bounds);
                 pos.Y += artH;
             }
-            if (race || picture || wide)
+            if (summary)
             {
                 void Pair(float dy, string a, string b, uint c1, uint c2, float scale, float leading = 0)
                 {
                     float inset = race ? 0 : 11 * u;
                     var row = pos + new Vector2(inset, u * dy);
-                    if (!race) Solid(row - new Vector2(inset, 8 * u), new(innerW, 31 * u), finish.Low);
+                    if (!race) Solid(row - new Vector2(inset, (wide ? 8 : 13) * u),
+                        new(innerW, (wide ? 31 : phone ? 40 : 44) * u), finish.Low);
                     float room = innerW - 2 * inset;
                     var value = Ellipsis(b, room * .65f / scale);
                     var valueWidth = FaceWidth(value, scale);
@@ -190,30 +210,33 @@ public partial class PluginUI
                 if (!race)
                 {
                     var note = describe(chosen.Id);
-                    Pair(16, note.First, note.Value, finish.Sub, finish.Aqua, 15f / 16);
-                    Pair(55, note.Other, note.Detail, finish.Sub, finish.Aqua, 15f / 16);
+                    float top = wide ? 16 : phone ? 13 : slim ? 26 : 30;
+                    float scale = (phone ? 13f : wide ? 15f : 16f) / 16;
+                    Pair(top, note.First, note.Value, finish.Sub, finish.Aqua, scale);
+                    Pair(top + (wide ? 39 : phone ? 46 : 54), note.Other, note.Detail, finish.Sub, finish.Aqua, scale);
                 }
                 else
                 {
                     var bird = getBird();
-                    float first = wide ? 3 : 18;
+                    float first = phone ? 2 : wide ? 3 : slim ? 16 : 20;
                     if (bird.Colour is { } color)
                     {
                         var square = pos + new Vector2(0, (first - 2) * u);
                         Solid(square, new(19 * u), color);
                         Border(square, new(19 * u), u, finish.Rail);
                     }
-                    Pair(first, bird.Coat, bird.Rank, Ink, Ink, .94f, bird.Colour.HasValue ? 26 * u : 0);
+                    Pair(first, bird.Coat, bird.Rank, Ink, Ink, (phone ? 13f : 15f) / 16, bird.Colour.HasValue ? 26 * u : 0);
                     if (bird.Experience.Length > 0)
                     {
-                        Pair(first + 30, "等级经验", bird.Experience, Ink, finish.Sun, .875f);
-                        Gauge(pos + new Vector2(0, u * (first + 50)), new(innerW, 13 * u), ExperienceMeter, bird.Done * 100);
-                        Pair(first + 76, bird.Division, bird.Training, finish.Sub, finish.Sub, .875f);
+                        Pair(first + (phone ? 27 : 30), "等级经验", bird.Experience, Ink, finish.Sun, .875f);
+                        Gauge(pos + new Vector2(0, u * (first + (phone ? 46 : 50))), new(innerW, 13 * u), ExperienceMeter, bird.Done * 100);
+                        Pair(first + (phone ? 67 : 76), bird.Division, bird.Training, finish.Sub, finish.Sub, .875f);
                     }
                 }
             }
-            float cellW = wide ? (w - column - 2 * pad - gap * (cols - 1)) / cols : innerW;
-            var from = wide ? panel + new Vector2(column + pad, (sideH - listH) / 2) : left + new Vector2(0, contentH);
+            float cellW = ((wide ? w - column - 2 * pad : innerW) - gapX * (cols - 1)) / cols;
+            var from = wide ? panel + new Vector2(column + pad, (sideH - listH) / 2)
+                : beside ? left + new Vector2(innerW + 14 * u, titleH) : left + new Vector2(0, contentH);
             if (wide)
             {
                 var rule = panel + new Vector2(column, pad);
@@ -224,35 +247,41 @@ public partial class PluginUI
             {
                 var link = chosen.Links[i];
                 var entry = StarNavigation.Find(link.Key);
-                pos = Vector2.Round(from + new Vector2((i % cols) * (cellW + gap), (i / cols) * (rowH + gap)));
-                float starWidth = Math.Min(36 * u, cellW * .2f);
-                var size = new Vector2(cellW - starWidth, rowH);
+                pos = Vector2.Round(from + new Vector2((i % cols) * (cellW + gapX), (i / cols) * (rowH + gapY)));
+                float width = twoAcross && i == count - 1 && i % 2 == 0 ? innerW : cellW;
+                float starWidth = Math.Min((Stacked ? 33 : 37) * u, width * .2f);
+                var size = new Vector2(width - starWidth, rowH);
                 if (Hit("Place" + link.Key, pos, size, out bool over)) nav.Requested = link.Key;
                 if (ImGui.IsItemVisible())
                 {
-                    var bounds = new Vector2(cellW, rowH);
+                    var bounds = new Vector2(width, rowH);
                     bool on = enabled(link.Key);
                     Ticket(pos, bounds, over, on);
                     float offset = wide && count == 1 ? rowH * 2.5f : 0;
                     if (offset > 0)
                         Painting(entry.Key, pos + new Vector2(2, 3) * u, new(offset - 2 * u, rowH - 6 * u));
                     var iconPos = pos + new Vector2(offset, 0);
-                    bool tiny = cellW < 236 * u;
-                    float icon = (tiny ? 31 : 40) * u;
-                    float indent = icon + (tiny ? 13 : 24) * u;
-                    var logo = iconPos + new Vector2((tiny ? 7 : 12) * u, (rowH - icon) * .5f);
+                    bool tiny = width < 236 * u;
+                    float icon = (phone ? 29 : tiny ? 31 : 40) * u;
+                    float indent = icon + (Stacked ? 11 : tiny ? 13 : small ? 19 : 24) * u;
+                    var logo = iconPos + new Vector2((Stacked ? 6 : tiny ? 7 : small ? 9 : 12) * u, (rowH - icon) * .5f);
                     Art(StarNavigation.Symbol(entry), logo, new(icon));
                     float room = size.X - offset - indent - 4 * u;
-                    float textScale = tiny ? .925f : 1.0625f, hintScale = tiny ? .8125f : .875f;
+                    float textScale = (Stacked ? 14f : tiny ? 15f : small ? 16f : 17f) / 16;
+                    float hintScale = (Stacked ? 12f : tiny || Narrow ? 13f : 14f) / 16;
                     string main = Ellipsis(entry.Label, room / textScale);
-                    string hint = Ellipsis(link.Tip, room / hintScale);
-                    Print(iconPos + new Vector2(indent, rowH * .5f - 19 * u), main, over ? finish.Sun : Ink, textScale);
-                    Print(iconPos + new Vector2(indent, rowH * .5f + 6 * u), hint, finish.Sub, hintScale);
-                    if (over && (main != entry.Label || hint != link.Tip)) ImGui.SetTooltip($"{entry.Label}   {link.Tip}");
+                    string tip = armed?.Invoke(link.Key) == true ? "到场自动执行 · 已开启" : link.Tip;
+                    string hint = phone ? "" : Ellipsis(tip, room / hintScale);
+                    Print(iconPos + new Vector2(indent, rowH * .5f - (phone ? 7 : 19) * u), main, over ? finish.Sun : Ink, textScale);
+                    if (!phone) Print(iconPos + new Vector2(indent, rowH * .5f + 6 * u), hint, finish.Sub, hintScale);
+                    if (over && (main != entry.Label || hint != tip)) ImGui.SetTooltip($"{entry.Label}   {tip}");
                 }
                 PinButton(entry, pins, pos + new Vector2(size.X, u), new(starWidth, rowH - 2 * u), false);
             }
-            JoinBelow(origin, savedHeight + (stacked ? mapH : 0) + sideH);
+            float total = (stacked ? mapArea.Y : 0) + sideH;
+            if (available > total)
+                Solid(start + new Vector2(0, total), new(w, available - total), finish.Low);
+            JoinBelow(origin, savedHeight + Math.Max(total, available));
         }
 
         private void Ticket(Vector2 at, Vector2 size, bool over, bool on)
@@ -268,7 +297,7 @@ public partial class PluginUI
         private bool TextLink(string id, string label, Vector2 at, Vector2 size)
         {
             bool click = Hit(id, at, size, out bool hover);
-            float scale = Math.Min(1, size.X / (Measure(label) + 4 * Unit));
+            float scale = Math.Min(LinkFont / 16f, size.X / (Measure(label) + 4 * Unit));
             Print(at + (size - new Vector2(FaceWidth(label, scale), Em * scale)) * .5f, label, hover ? finish.Aqua : Ink, scale);
             return click;
         }
@@ -286,7 +315,7 @@ public partial class PluginUI
             Solid(at, new(2 * u, size.Y - 4 * u), stop ? 0xFF9791u : 0xFFF0AFu);
             Solid(at + new Vector2(0, size.Y - 4 * u), new(size.X, 4 * u), stop ? 0x49202Du : finish.Edge);
             Solid(at + new Vector2(size.X - 2 * u, 2 * u), new(2 * u, size.Y - 6 * u), stop ? 0x49202Du : 0xD89D54);
-            float scale = Math.Min(1.0625f, (size.X - 8 * u) / Math.Max(1, Measure(label)));
+            float scale = Math.Min((Stacked ? 14 : 17) / 16f, (size.X - 8 * u) / Math.Max(1, Measure(label)));
             Print(at + (size - new Vector2(FaceWidth(label, scale), Em * scale)) / 2 - new Vector2(0, u), label,
                 stop ? Ink : 0x311830u, scale, false);
             return click;
@@ -294,28 +323,33 @@ public partial class PluginUI
 
         public void GuideFooter(string heading, string name, string remaining, bool running)
         {
-            float u = Unit, w = Width, h = FooterHeight(w);
+            float u = Unit, w = Width, h = FooterHeight;
             var start = Cursor;
-            bool wrapped = w < 638 * u;
+            bool wrapped = WindowWidth <= 590;
             Solid(start, new(w, h), finish.Inner);
             Solid(start, new(w, 2 * u), finish.Rim);
             Solid(start + new Vector2(0, 2 * u), new(w, 3 * u), finish.Trim);
             Solid(start + new Vector2(0, h - 3 * u), new(w, 3 * u), finish.Base);
-            float pad = (wrapped ? 10 : 18) * u;
+            float pad = (wrapped ? 12 : 18) * u;
             float factor = MathF.Min(u, (w - 2 * pad) / 283);
-            float x = w - (wrapped ? pad : 26 * u) - 283 * factor;
-            var keys = start + new Vector2(x, h - 54 * u);
-            if (TextLink("Schedule", "时间表", keys, new(56 * factor, 41 * u))) nav.Requested = NavItem.Timeline;
-            if (TextLink("Plan", "巡回安排", keys + new Vector2(72 * factor, 0), new(73 * factor, 41 * u)))
+            float primaryWidth = Narrow ? 94 : 122;
+            float x = wrapped ? pad : w - (Narrow ? 19 : 26) * u - (161 + primaryWidth) * factor;
+            float actionH = (wrapped ? 34 : 41) * u;
+            float inset = (wrapped ? 136 : 161) * factor;
+            float actionW = wrapped ? w - x - inset - 26 * u : primaryWidth * factor;
+            var keys = start + new Vector2(x, h - actionH - (wrapped ? 9 : Narrow ? 11 : 13) * u);
+            if (TextLink("Schedule", "时间表", keys, new(56 * factor, actionH))) nav.Requested = NavItem.Timeline;
+            if (TextLink("Plan", "巡回安排", keys + new Vector2((wrapped ? 61 : 72) * factor, 0), new((wrapped ? 68 : 73) * factor, actionH)))
                 nav.Requested = NavItem.GateRunner;
-            if (GoldKey("Tour", running ? "停止巡回" : "开始巡回", keys + new Vector2(161 * factor, 0),
-                new(122 * factor, 41 * u), running)) nav.ToggleTour = true;
+            if (GoldKey("Tour", running ? "停止巡回" : "开始巡回", keys + new Vector2(inset, 0),
+                new(actionW, actionH), running)) nav.ToggleTour = true;
 
             var center = start + new Vector2(pad, (wrapped ? 24 : 33.5f) * u);
             Art("clock", center - new Vector2(0, 13 * u), new(26 * u));
             var p = center + new Vector2(38 * u, 0);
             var room = start.X + (wrapped ? w - pad : x - 8 * u) - p.X;
-            float clockWidth = FaceWidth(remaining, 1.25f);
+            float clockScale = wrapped ? 15f / 16 : 1.25f;
+            float clockWidth = FaceWidth(remaining, clockScale);
             bool caption = room >= (Measure(heading) + 76 * u + clockWidth);
             if (caption)
             {
@@ -325,11 +359,12 @@ public partial class PluginUI
                 room -= used;
             }
             string title = Ellipsis(name, room - clockWidth - 12 * u);
-            Print(p - new Vector2(0, 8 * u), title, Ink);
+            Print(p - new Vector2(0, (wrapped ? 7 : 8) * u), title, Ink, wrapped ? 14f / 16 : 1);
             if (title != name && ImGui.IsMouseHoveringRect(center - new Vector2(0, 15 * u), p + new Vector2(room, 16 * u)))
                 ImGui.SetTooltip(heading + "  " + name);
-            Print(p + new Vector2(Measure(title) + 12 * u, -10 * u), remaining, finish.Sun, 1.25f);
-            Corners(start, new(w, h), 14 * u, 3 * u, top:false);
+            float clockX = wrapped ? room - clockWidth - 14 * u : Measure(title) + 12 * u;
+            Print(p + new Vector2(clockX, -8 * clockScale * u), remaining, finish.Sun, clockScale);
+            Corners(start, new(w, h), 14 * u, 3 * u, top: false);
             JoinBelow(start, h);
         }
     }

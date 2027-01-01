@@ -1,18 +1,16 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Textures;
 using Dalamud.Interface.ManagedFontAtlas;
-using Saucy.ChocoboRacing;
-using Saucy.Framework;
+using Dalamud.Interface.Textures;
 using Dalamud.Interface.Utility.Raii;
-using Saucy.Resources.Triad;
 using Saucy.ChocoboBreeding;
+using Saucy.ChocoboRacing;
 using Saucy.JumboCactpot;
 using Saucy.KeyboundBrawler;
-using RaceChocoboManager = FFXIVClientStructs.FFXIV.Client.Game.RaceChocoboManager;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using RaceChocoboManager = FFXIVClientStructs.FFXIV.Client.Game.RaceChocoboManager;
 
 namespace Saucy;
 
@@ -21,9 +19,8 @@ public unsafe partial class PluginUI
     private readonly StarNavigation _stars = new();
     private readonly Dictionary<string, ISharedImmediateTexture> _starTextures = [];
     private StarryView? _view;
-    private StarryView? ActiveGuide => _useStarry ? _view : null;
     private RaceReading? _guideReading;
-    private bool _useStarry;
+    private bool _sized;
     private bool _scrollTop;
     private IFontHandle? _guideFont;
     private readonly Dictionary<int, IFontHandle> _displayFonts = [];
@@ -68,25 +65,11 @@ public unsafe partial class PluginUI
         _displayFonts.Clear();
     }
 
-    private static bool StarryLanguage => Resources.Localization.Current.TwoLetterISOLanguageName == "zh"
-        && CanDraw("金碟游乐场");
-
-    internal static bool UsingGuide => C.StarryLayout && StarryLanguage;
-
     private void PrepareStarryLayout()
     {
-        // C, the language and the font atlas are not available during PluginUI construction.
-        bool selected = UsingGuide;
-        if (_useStarry == selected) return;
-        EndRibbonWindow();
-        if (selected) Flags |= GuideWindowFlags;
-        else if (_useStarry) Flags &= ~GuideWindowFlags;
-        ResetStarryNavigation();
-        _useStarry = selected;
-        ShowCloseButton = !selected; // Pixel headers provide their own close button, including the ribbon.
-        Size = selected ? new Vector2(1186, 746) * (GuideScale / Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale)
-            : new Vector2(620, 610);
-        Theme.SetPunishLook(selected ? SaucyLook.Starry : SaucyLook.Look);
+        if (_sized) return;
+        Size = new Vector2(1186, 746) * (GuideScale / Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale);
+        _sized = true;
     }
 
     private void ResetStarryNavigation()
@@ -94,50 +77,6 @@ public unsafe partial class PluginUI
         _stars.Minimized = false;
         _stars.Close();
         _scrollTop = true;
-        SaucyWidgets.TabToOpen = null;
-    }
-
-    private static void DrawStarryChoice()
-    {
-        if (!StarryLanguage) return;
-        bool starry = C.StarryLayout;
-        if (ImGui.Checkbox("使用金碟夜航导览图", ref starry))
-        {
-            C.StarryLayout = starry;
-            C.Save();
-        }
-        ImGui.TextDisabled(starry ? "取消勾选可恢复原来的侧栏。" : "勾选后可按区域选择玩法。");
-        if (starry)
-        {
-            bool panoramic = C.PanoramicGuide;
-            if (ImGui.Checkbox("全景横幅（窄窗口自动切换）", ref panoramic))
-            {
-                C.PanoramicGuide = panoramic;
-                C.Save();
-            }
-            bool calm = C.GuideReduceMotion;
-            if (ImGui.Checkbox("减少动态效果（保留实时赛程）", ref calm))
-            {
-                C.GuideReduceMotion = calm;
-                C.Save();
-            }
-            int size = Math.Clamp(C.GuideScale, 0, GuideMetrics.Options.Length - 1);
-            ImGui.SetNextItemWidth(Math.Min(ImGui.GetContentRegionAvail().X * .65f, ImGui.GetFontSize() * 15));
-            if (ImGui.Combo("导览图大小", ref size, GuideMetrics.Options, GuideMetrics.Options.Length))
-            {
-                C.GuideScale = size;
-                C.Save();
-            }
-            int palette = Math.Clamp(C.GuidePalette, 0, 2);
-            string[] choices = ["夜幕金", "孔雀绿", "暮星紫"];
-            ImGui.SetNextItemWidth(Math.Min(ImGui.GetContentRegionAvail().X * .65f, ImGui.GetFontSize() * 15));
-            if (ImGui.Combo("导览图配色", ref palette, choices, choices.Length))
-            {
-                C.GuidePalette = palette;
-                C.Save();
-            }
-        }
-        ImGui.Spacing();
     }
 
     private void PaintStarry(string art, Vector2 min, Vector2 max, uint color, Vector2 uvMin, Vector2 uvMax)
@@ -151,27 +90,6 @@ public unsafe partial class PluginUI
         // The provider owns the shared resource. The wrap is valid only for this frame.
         if (texture.TryGetWrap(out var wrap, out _))
             ImGui.GetWindowDrawList().AddImage(wrap.Handle, min, max, uvMin, uvMax, color);
-    }
-
-    private static GameSwitch? StarSwitch(NavItem item) => item switch
-    {
-        NavItem.Deck => null,
-        NavItem.ChocoboBreeding => BreedingTile.Switch,
-        NavItem.CardTour or NavItem.OpenTournament or NavItem.BattlehallCup => TriadTiles.First(x => x.Item == item).Switch,
-        _ => Pages.First(x => x.Item == item).Switch
-    };
-
-    private static bool StarEnabled(NavItem item) => StarSwitch(item)?.IsOn() == true ||
-        ArrivalKey(item) is { } site && ArrivalSession.Armed(site);
-
-    private static bool ActualRun(Page page)
-    {
-        if (ArrivalKey(page.Item) is { } key)
-        {
-            if (ArrivalRules.Listener(key)) return ArrivalSession.Armed(key) && ArrivalSession.Playing(key);
-            if (ArrivalSession.Playing(key)) return true;
-        }
-        return page.Switch?.IsOn() == true;
     }
 
     private static GuideBird ReadGuideBird()
@@ -216,14 +134,22 @@ public unsafe partial class PluginUI
         };
     }
 
-    private static string DeckTab => $"{TriadStrings.Deck}###SaucyTriadDeck";
-
     private void VisitStar(NavItem item)
     {
         if (item == NavItem.Debug && !C.ShowDebugUi) return;
         ResetStarryNavigation();
-        _selectedNav = _stars.Select(item);
-        if (!_useStarry) SaucyWidgets.TabToOpen = TabFor(item, RaceTab, BreedingTab, TriadPlayTab, DeckTab);
+        deckSnapshot = null;
+        ResetAfterStart();
+        _stars.Select(item);
+    }
+
+    private NavItem InspectProgress()
+    {
+        var current = ReadRibbon(_view!.Race).Item;
+        if (current != NavItem.Home) return current;
+        foreach (var (key, session) in Sessions)
+            if (session.IsOn()) return key;
+        return NavItem.Home;
     }
 
     private void DrawStarry()
@@ -249,33 +175,27 @@ public unsafe partial class PluginUI
         view.RescueEast = RescueSession.East || !RescueSession.Working && RescueWorld.Read().Site == RescueSite.Colossus;
         int palette = Math.Clamp(C.GuidePalette, 0, 2);
         var pins = C.StarryPinned ??= [];
-        bool wasMenu = _stars.Library;
-        bool active = ParkQuest.IsRunning || RetainerBellTrip.IsActive || _banner.ModuleStatus != ModuleDisplayNames.Idle || BreedingTile.Switch!.IsOn()
-            || Pages.Any(ActualRun);
-        view.Header(_banner.Mgp, _banner.SessionDelta, !_stars.Library && _selectedNav == NavItem.Home, active, palette,
-            active ? FormatStatus(_banner) : null);
+        bool active = ParkQuest.IsRunning || RetainerBellTrip.IsActive || _banner.ModuleStatus != ModuleDisplayNames.Idle || HasActiveSession();
+        view.Header(_banner.Mgp, _banner.SessionDelta, _stars.Current == NavItem.Home, active, palette,
+            active ? FormatStatus(_banner) : null, C.SessionStats, InspectProgress);
         if (_stars.CloseWindow) { IsOpen = false; return; }
         if (_stars.Minimized) CaptureRibbonAnchor();
         DrawMapProgress();
-        if (ParkQuest.IsRunning) ImGui.TextWrapped($"任务引导　{ParkQuest.Status}");
-        if (AutoRetainerPause.WaitingForPlayer) ImGui.TextWrapped("请手动处理雇员窗口，退出传唤铃后继续。");
-        var selected = _stars.Selected(_selectedNav);
+        if (ParkQuest.IsRunning) view.StatusLine($"任务引导　{ParkQuest.Status}");
+        if (AutoRetainerPause.WaitingForPlayer) view.StatusLine("请手动处理雇员窗口，退出传唤铃后继续。");
+        var selected = _stars.Current;
         var space = view.PageSpace(selected);
-        using (var body = ImRaii.Child(_stars.Library ? "###StarLibrary" : $"###StarBody{selected}", space, false,
+        using (var body = ImRaii.Child($"###StarBody{selected}", space, false,
                    view.PageFlags(selected)))
         {
             if (body)
             {
-                if (_scrollTop || (!wasMenu && _stars.Library))
+                if (_scrollTop)
                 {
                     ImGui.SetScrollY(0);
                     _scrollTop = false;
                 }
-                if (_stars.Library)
-                {
-                    view.Directory(C.ShowDebugUi, StarEnabled, pins);
-                }
-                else if (_selectedNav == NavItem.Home)
+                if (_stars.Current == NavItem.Home)
                 {
                     var now = GoldSaucerGateTimeline.Now;
                     var next = GoldSaucerGateTimeline.Current(now);
@@ -286,60 +206,28 @@ public unsafe partial class PluginUI
                         _ => "下一场"
                     };
                     long remaining = Math.Max(0, next.EndsAt - now);
-                    view.Guide(pins, StarEnabled, palette, C.PanoramicGuide, ReadGuideBird, DescribeArea);
+                    view.Guide(pins, StarEnabled, palette, C.PanoramicGuide, ReadGuideBird, DescribeArea, IsArmed);
                     view.GuideFooter(phase, next.Gate.Name.Localized, $"{remaining / 60:00}:{remaining % 60:00}",
                         StarEnabled(NavItem.GateRunner));
                 }
                 else
                 {
-                    var page = Pages.First(p => p.Item == _selectedNav);
                     view.Detail(selected, StarEnabled, palette);
-                    DrawGuidePage(page);
+                    DrawGuidePage(selected);
                 }
             }
         }
+        view.Directory(C.ShowDebugUi, StarEnabled, pins);
         // Applying the request after the child is closed prevents a click from reaching a new page.
         if (_stars.Stop) StopEverything();
         else if (_stars.ToggleTour)
         {
-            var tour = Pages.First(static x => x.Item == NavItem.GateRunner).Switch!;
+            var tour = Sessions[NavItem.GateRunner];
             tour.Set(!tour.IsOn());
+            if (_stars.Current == NavItem.Home && tour.IsOn()) VisitStar(NavItem.GateRunner);
         }
         else if (_stars.Requested is { } item) VisitStar(item);
         if (_stars.PinsChanged) C.Save();
-    }
-
-    private void DrawStarControls(Page page)
-    {
-        if (ArrivalKey(page.Item) is { } key)
-        {
-            bool armed = ArrivalSession.Armed(key);
-            bool listener = ArrivalRules.Listener(key);
-            // Keep the stop button accessible when an explicit run is already underway.
-            bool started = !listener && !ArrivalSession.Playing(key) && page.Switch?.IsOn() == true;
-            if (!started)
-            {
-                if (_view!.ArrivalSwitch(key, armed, armed && ArrivalSession.Playing(key), StarNavigation.Find(page.Item).Label))
-                    ArrivalSession.Set(key, !armed);
-                if (listener || armed) return;
-            }
-        }
-        if (page.HeaderSwitch is not { } run) return;
-        bool on = run.IsOn();
-        string label = on ? "停止" : "主动开始";
-        if (_view!.MainButton("Run" + page.Item, $"{label} · {StarNavigation.Find(page.Item).Label}", on))
-        {
-            if (!on) run.CommitDraft?.Invoke();
-            run.Set(!on);
-        }
-        if (run.Help != null) SaucyTheme.TextDisabledWrapped(Loc.T(run.Help));
-        if (on && RunProgress(page.Item) is { } progress)
-        {
-            ImGui.TextUnformatted(progress.Text);
-            _view!.TaskGauge(progress.Done);
-        }
-        else if (!on && page.Subtitle != null) SaucyTheme.TextDisabledWrapped(Loc.T(page.Subtitle));
-        ImGui.Spacing();
     }
 
     private long _printedSecond = -1;
@@ -350,9 +238,7 @@ public unsafe partial class PluginUI
     private GuideBill PrintTourBill()
     {
         var now = GoldSaucerGateTimeline.Now;
-        int mask = 0;
-        for (int i = 0; i < GoldSaucerGateTimeline.GateTypes.Length; i++)
-            if (GoldSaucerGateRunner.IsChosen(GoldSaucerGateTimeline.GateTypes[i])) mask |= 1 << i;
+        int mask = ChosenEvents();
         if (_printedSecond == now && _printedMask == mask) return _printedBill;
         _printedSecond = now;
         _printedMask = mask;
@@ -362,26 +248,18 @@ public unsafe partial class PluginUI
         {
             var next = GoldSaucerGateTimeline.Predict(slot);
             if (!GoldSaucerGateTimeline.IsShown(mask, next)) continue;
-            var key = next.Type switch
-            {
-                Framework.Module.GateType.SliceIsRight => NavItem.SliceIsRight,
-                Framework.Module.GateType.AnyWayTheWindBlows => NavItem.AnyWayTheWindBlows,
-                Framework.Module.GateType.AirForceOne => NavItem.AirForceOne,
-                Framework.Module.GateType.LeapOfFaith => NavItem.LeapOfFaith,
-                Framework.Module.GateType.Cliffhanger => NavItem.Cliffhanger,
-                _ => NavItem.Timeline
-            };
+            var key = EventPage(next.Type);
             return _printedBill = new(key, slot - now);
         }
         return _printedBill = default;
     }
 
-    private void DrawGuidePage(Page page)
+    private void DrawGuidePage(NavItem page)
     {
-        if (page.Item == NavItem.ChocoboRacing)
+        switch (page)
         {
-            if (_stars.Selected(page.Item) == NavItem.ChocoboBreeding)
-            {
+            case NavItem.ChocoboRacing: DrawGuideRace(); return;
+            case NavItem.ChocoboBreeding:
                 if (_view!.Race.InRace)
                 {
                     _view.RaceScene();
@@ -389,66 +267,33 @@ public unsafe partial class PluginUI
                 }
                 DrawStarryStable();
                 return;
-            }
-            if (!ChocoboRacingSession.IsEnabled)
-            {
-                if (BreedingRun.IsRunning || StableErrand.IsRunning || PermissionDiscard.IsRunning ||
-                    GoldSaucerGateRunner.Owns(ModuleNames.ChocoboRacing))
-                    BesideScene(NavItem.ChocoboRacing, DrawChocoboRacingPanel);
-                else DrawStarryRaceSetup();
-                return;
-            }
-            _view!.RaceScene();
-            DrawChocoboRacingPanel();
-            return;
+            case NavItem.Timeline: DrawTimelinePanel(); return;
+            case NavItem.About: _view!.About(static url => ECommons.GenericHelpers.ShellStart(url)); return;
+            case NavItem.Settings: DrawGuideSettings(); return;
+            case NavItem.Stats: DrawStatsTab(); return;
+            case NavItem.KeyboundBrawler: DrawTyping(page); return;
+            case NavItem.Mahjong: DrawMahjong(page); return;
+            case NavItem.MiniCactpot:
+            case NavItem.JumboCactpot: DrawTickets(page); return;
+            case NavItem.SliceIsRight:
+            case NavItem.AnyWayTheWindBlows:
+            case NavItem.AirForceOne: DrawGuideActivity(page); return;
+            case NavItem.LeapOfFaith: DrawLeapPanel(page); return;
+            case NavItem.Cliffhanger: DrawRescuePanel(page); return;
+            case NavItem.CardTour:
+            case NavItem.Deck:
+            case NavItem.OpenTournament:
+            case NavItem.BattlehallCup:
+            case NavItem.TripleTriad: DrawStarryTriad(page); return;
+            case NavItem.GateRunner: DrawStarryTour(); return;
+            case NavItem.Debug: DrawDebugTab(); return;
         }
-        if (page.Item == NavItem.TripleTriad || page.Item == NavItem.Debug)
-        {
-            DrawPanel();
-            return;
-        }
-        if (ArrivalKey(page.Item) is { } site && ArrivalRules.Machine(site)
-            && Enum.TryParse<BetweenGatesActivity>(page.Item.ToString(), out var activity)
+        if (ArrivalKey(page) is { } site && ArrivalRules.Machine(site)
+            && Enum.TryParse<BetweenGatesActivity>(page.ToString(), out var activity)
             && BetweenGatesList.GetMachine(activity) is { } machine)
         {
-            DrawStarryArcade(page, site, activity, machine);
+            DrawStarryArcade(page, machine);
             return;
         }
-        if (page.Item == NavItem.GateRunner)
-        {
-            DrawStarryTour();
-            return;
-        }
-        BesideScene(page.Item, () =>
-        {
-            if (page.Item == NavItem.Settings)
-            {
-                DrawThemeDots(Widgets.TitleWidth("界面配色"));
-                Widgets.Title("界面配色", SaucyTheme.SectionTitle);
-            }
-            DrawStarControls(page);
-            DrawPanel();
-        });
-    }
-
-    private void BesideScene(NavItem key, Action body) => _view!.BesideScene(key, body);
-
-    private void DrawStarryTriad()
-    {
-        var key = _stars.Selected(NavItem.TripleTriad);
-        BesideScene(key, () =>
-        {
-            switch (key)
-            {
-                case NavItem.Deck: TriadSettingsUi.DrawDeck(); break;
-                case NavItem.CardTour: TriadSettingsUi.DrawCardTourBody(); break;
-                case NavItem.OpenTournament: TriadSettingsUi.DrawTournamentBody(); break;
-                case NavItem.BattlehallCup: TriadSettingsUi.DrawBattlehallCupBody(); break;
-                default:
-                    DrawStarControls(Pages.First(static p => p.Item == NavItem.TripleTriad));
-                    TriadSettingsUi.DrawMatchesOnly();
-                    break;
-            }
-        });
     }
 }

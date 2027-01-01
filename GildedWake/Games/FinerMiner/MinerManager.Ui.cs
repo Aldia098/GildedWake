@@ -1,10 +1,8 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility.Raii;
 using ECommons.Automation.UIInput;
 using ECommons.ImGuiMethods;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using Saucy.Framework;
-using Saucy.OutOnALimb;
 using Saucy.Resources.Games;
 using System;
 using System.Linq;
@@ -26,95 +24,7 @@ public unsafe partial class MinerManager
         C.Save();
     }
 
-    public void DrawSettings()
-    {
-        GoldSaucerRunSettingsUi.Draw(
-            GoldSaucerArcadeMachine.Miner,
-            GamesStrings.RunsAutomaticallyWhenEnabledAtTheFinerMinerMachine);
-
-        DrawAdjustments();
-    }
-
-    internal void DrawAdjustments()
-    {
-        var save = false;
-        SaucyTheme.DrawSection(GamesStrings.Options, null, () =>
-        {
-            Widgets.CheckRow(GamesStrings.StopAtNextDoubleDown, ref Exit);
-            SaucyTheme.TextDisabledWrapped(GamesStrings.CashesOutAtTheNextDoubleDownAndDisablesAutomationAfterTheRew);
-            SaucyTheme.TextDisabledWrapped(GamesStrings.DutyFinderReadyAlsoCashesOutButLeavesAutomationEnabled);
-        });
-
-        SaucyTheme.DrawSection(GamesStrings.Tuning, null, () =>
-        {
-            ImGui.SetNextItemWidth(120f);
-            save |= DrawDifficultyCombo();
-            SaucyTheme.TextWarningWrapped(
-                GamesStrings.ThisGameIsHarderThanOutOnALimbSoFailingIsMoreLikelyItRunsUnt);
-
-            ImGui.SetNextItemWidth(120f);
-            save |= ImGui.DragInt(GoldSaucerRunSettingsUi.TuningLabel(GamesStrings.Step), ref Cfg.Step, 0.05f);
-            ImGui.SameLine();
-            if (ImGui.Button($"{GamesStrings.Default}###SaucyMinerStepDefault"))
-            {
-                Cfg.Step = new MinerConfig().Step;
-                save = true;
-            }
-
-            Widgets.HelpMarker(
-                GamesStrings.HowWideTheHitZoneIsAssumedToBeAMissRulesOutHalfThisMuchOnEac);
-
-            ImGui.SetNextItemWidth(120f);
-            Cfg.MaxRoundsPerGame = Math.Max(1, Cfg.MaxRoundsPerGame);
-            if (ImGui.DragInt(GoldSaucerRunSettingsUi.TuningLabel(GamesStrings.CashOutAfterRounds), ref Cfg.MaxRoundsPerGame, 0.05f, 1, 99))
-            {
-                Cfg.MaxRoundsPerGame = Math.Max(1, Cfg.MaxRoundsPerGame);
-                save = true;
-            }
-
-            Widgets.HelpMarker(
-                GamesStrings.DoublesDownUntilThisManyRoundsHaveBeenWonInOneGameThenTakesT);
-        });
-
-        if (save)
-        {
-            C.Save();
-        }
-    }
-
-    private static string DifficultyLabel(LimbDifficulty difficulty) =>
-        difficulty switch
-        {
-            LimbDifficulty.Titan => GamesStrings.Titan,
-            LimbDifficulty.Morbol => GamesStrings.Morbol,
-            LimbDifficulty.Cactuar => GamesStrings.Cactuar,
-            var _ => difficulty.ToString()
-        };
-
-    private bool DrawDifficultyCombo()
-    {
-        using var combo = ImRaii.Combo(
-            $"{GoldSaucerRunSettingsUi.TuningLabel(GamesStrings.Difficulty)}###SaucyMinerDifficulty",
-            DifficultyLabel(Cfg.Difficulty));
-        if (!combo)
-        {
-            return false;
-        }
-
-        var changed = false;
-        foreach (var difficulty in Enum.GetValues<LimbDifficulty>())
-        {
-            if (ImGui.Selectable(
-                    $"{DifficultyLabel(difficulty)}###SaucyMinerDifficulty{difficulty}",
-                    Cfg.Difficulty == difficulty))
-            {
-                Cfg.Difficulty = difficulty;
-                changed = true;
-            }
-        }
-
-        return changed;
-    }
+    internal bool Bank { get => Exit; set => Exit = value; }
 
     public void DrawDebug()
     {

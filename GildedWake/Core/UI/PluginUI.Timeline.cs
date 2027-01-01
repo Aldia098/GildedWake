@@ -1,154 +1,121 @@
-using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility.Raii;
 using Saucy.Resources.Games;
-using Saucy.Resources.Stats;
 using System;
+using System.Diagnostics;
 using System.Globalization;
+using System.IO;
+using System.Linq;
+using GateType = Saucy.Framework.Module.GateType;
+
 namespace Saucy;
 
 public partial class PluginUI
 {
-    private const int TimelineRowsPerPage = 20;
-
-    private int _timelineRowsVisible = TimelineRowsPerPage;
-
-    private void DrawTimelinePanel()
+    private static NavItem EventPage(GateType type) => type switch
     {
-        var now = GoldSaucerGateTimeline.Now;
-        var pinned = GoldSaucerGateTimeline.Current(now);
+        GateType.AirForceOne => NavItem.AirForceOne,
+        GateType.SliceIsRight => NavItem.SliceIsRight,
+        GateType.AnyWayTheWindBlows => NavItem.AnyWayTheWindBlows,
+        GateType.LeapOfFaith => NavItem.LeapOfFaith,
+        GateType.Cliffhanger => NavItem.Cliffhanger,
+        _ => NavItem.Timeline
+    };
 
-        DrawCurrentGate();
-        if (pinned.Gate.Type == Framework.Module.GateType.LeapOfFaith) DrawLeapLink(pinned.Gate.Slot);
-        if (pinned.Gate.Type == Framework.Module.GateType.Cliffhanger) DrawRescueLink(pinned.Gate.Slot);
-        SaucyTheme.DrawSection(StatsStrings.Tournaments, null, () => DrawTournamentTimes(now));
-
-        SaucyTheme.DrawSection(GamesStrings.Options, null, () =>
-        {
-            for (var i = 0; i < GoldSaucerGateTimeline.Names.Length; i++)
-            {
-                var selected = (C.GoldSaucerGates.TimelineGateFilter & (1 << i)) != 0;
-                if (Widgets.CheckRow(GoldSaucerGateTimeline.Names[i].Localized, ref selected))
-                {
-                    C.GoldSaucerGates.TimelineGateFilter ^= 1 << i;
-                    _timelineRowsVisible = TimelineRowsPerPage;
-                    C.Save();
-                }
-            }
-
-            var notify = C.GoldSaucerGates.TimelineNotifyOnEntry;
-            if (Widgets.SwitchRow(GamesStrings.NotifyInChatWhenEntryOpens, ref notify))
-            {
-                C.GoldSaucerGates.TimelineNotifyOnEntry = notify;
-                C.Save();
-            }
-
-            if (notify)
-            {
-                using var _ = ImRaii.PushIndent();
-                var quietInDuty = C.GoldSaucerGates.TimelineQuietInDuty;
-                if (Widgets.CheckRow(GamesStrings.NotWhileInADuty, ref quietInDuty))
-                {
-                    C.GoldSaucerGates.TimelineQuietInDuty = quietInDuty;
-                    C.Save();
-                }
-
-                var sound = C.GoldSaucerGates.TimelineNotifySound;
-                if (Widgets.CheckRow(GamesStrings.AlsoPlayASound, ref sound))
-                {
-                    C.GoldSaucerGates.TimelineNotifySound = sound;
-                    C.Save();
-                }
-
-                if (sound)
-                {
-                    TriadSettingsUi.DrawSoundPicker();
-                }
-            }
-        });
-
-        SaucyTheme.DrawSection(GamesStrings.Upcoming, null, () => DrawUpcomingGates(pinned, now));
-    }
-
-    private static void DrawCurrentGate()
+    private static int MaskOf(NavItem item)
     {
-        var gate = CurrentGate();
-        SaucyTheme.DrawSection(gate.Heading, null, () =>
-        {
-            ImGui.TextWrapped(gate.Name);
-            ImGui.TextDisabled($"{gate.Start} \u2022 {gate.Countdown}");
-            Widgets.Bar(gate.Done, Widgets.Available, Theme.Colors.Accent.Bright);
-        });
-    }
-
-    private static void DrawTournamentTimes(long now)
-    {
-        var (isCupHeld, cupChangesAt) = TriadBattlehallCup.GetSchedule(now);
-        ImGui.TextWrapped(GamesStrings.OpenTournament);
-        ImGui.TextDisabled(TriadOpenTournament.SignUpStatus);
-        ImGui.TextWrapped(GamesStrings.BattlehallCup);
-        ImGui.TextDisabled(Loc.Format(isCupHeld ? GamesStrings.RunsUntilX : GamesStrings.StartX, FormatTimelineStart(cupChangesAt, now)));
-    }
-
-    private static (string Heading, string Name, string Start, string Countdown, float Done) CurrentGate()
-    {
-        var now = GoldSaucerGateTimeline.Now;
-        var pinned = GoldSaucerGateTimeline.Current(now);
-        var remaining = Math.Max(0, pinned.EndsAt - now);
-        var countdown = $"{remaining / 60}:{remaining % 60:D2}";
-        var total = pinned.State switch
-        {
-            TimelineState.Entry => pinned.Gate.EntrySeconds,
-            TimelineState.InProgress => pinned.Gate.InProgressSeconds,
-            _ => GoldSaucerGateTimeline.SlotSeconds
-        };
-        return (
-            pinned.State == TimelineState.Coming ? GamesStrings.ComingUp : GamesStrings.Now,
-            $"{pinned.Gate.Name.Localized} \u2022 {pinned.Gate.Variant.Localized}",
-            FormatTimelineStart(pinned.Gate.Slot, now),
-            pinned.State switch
-            {
-                TimelineState.Entry => Loc.Format(GamesStrings.EntryClosesInX, countdown),
-                TimelineState.InProgress => Loc.Format(GamesStrings.EndsInX, countdown),
-                _ => Loc.Format(GamesStrings.StartsInX, countdown)
-            },
-            1f - (float)remaining / total);
-    }
-
-    private void DrawUpcomingGates(TimelinePinned pinned, long now)
-    {
-        if ((C.GoldSaucerGates.TimelineGateFilter & GoldSaucerGateTimeline.AllGateMask) == 0)
-        {
-            ImGui.TextDisabled(GamesStrings.SelectAtLeastOneGATEAbove);
-            return;
-        }
-
-        var slot = pinned.Gate.Slot + GoldSaucerGateTimeline.SlotSeconds;
-        var shown = 0;
-        while (shown < _timelineRowsVisible)
-        {
-            var gate = GoldSaucerGateTimeline.Predict(slot);
-            if (GoldSaucerGateTimeline.IsShown(C.GoldSaucerGates.TimelineGateFilter, gate))
-            {
-                ImGui.Separator();
-                ImGui.TextWrapped($"{FormatTimelineStart(slot, now)}  {gate.Name.Localized}");
-                ImGui.TextWrapped(gate.Variant.Localized);
-                if (gate.Type == Framework.Module.GateType.LeapOfFaith) DrawLeapLink(gate.Slot);
-                if (gate.Type == Framework.Module.GateType.Cliffhanger) DrawRescueLink(gate.Slot);
-                shown++;
-            }
-
-            slot += GoldSaucerGateTimeline.SlotSeconds;
-        }
-
-        if (ImGui.Button($"{Loc.Format(GamesStrings.ShowXMore, TimelineRowsPerPage)}###SaucyTimelineMore"))
-        {
-            _timelineRowsVisible += TimelineRowsPerPage;
-        }
+        int index = Array.FindIndex(GoldSaucerGateTimeline.GateTypes, t => EventPage(t) == item);
+        return index < 0 ? 0 : 1 << index;
     }
 
     private static string FormatTimelineStart(long slot, long now)
     {
         var local = DateTimeOffset.FromUnixTimeSeconds(slot).ToLocalTime();
-        return slot - now < 86400 ? local.ToString("t", CultureInfo.CurrentCulture) : local.ToString("ddd, MMM d, HH:mm", CultureInfo.CurrentCulture);
+        return slot - now < 86400 ? local.ToString("HH:mm") : local.ToString("M 月 d 日 HH:mm", CultureInfo.CurrentCulture);
+    }
+
+    private long _scheduleSecond = -1;
+    private int _scheduleMask;
+    private readonly ShowTime[] _program = new ShowTime[18];
+
+    private static string Countdown(long seconds)
+    {
+        seconds = Math.Max(0, seconds);
+        return seconds >= 3600 ? $"{seconds / 3600}:{seconds / 60 % 60:00}:{seconds % 60:00}" : $"{seconds / 60:00}:{seconds % 60:00}";
+    }
+
+    // Predict a bounded number of slots, then filter the rows. Never search for a
+    // matching slot in an unbounded loop on the game's drawing thread.
+    private ShowTime[] Schedule()
+    {
+        long now = GoldSaucerGateTimeline.Now;
+        int mask = ChosenEvents();
+        if (_scheduleSecond != now || mask != _scheduleMask)
+        {
+            _scheduleSecond = now;
+            _scheduleMask = mask;
+            var pinned = GoldSaucerGateTimeline.Current(now);
+            for (int i = 0; i < _program.Length; i++)
+            {
+                var gate = i == 0 ? pinned.Gate : GoldSaucerGateTimeline.Predict(pinned.Gate.Slot + i * GoldSaucerGateTimeline.SlotSeconds);
+                bool current = i == 0 && pinned.State != TimelineState.Coming;
+                var clock = Countdown((current ? pinned.EndsAt : gate.Slot) - now);
+                string phase = current ? pinned.State == TimelineState.Entry ? "报名中" : "进行中" : "距离开场";
+                _program[i] = new(EventPage(gate.Type), current ? phase : clock, GoldSaucerGateTimeline.IsShown(mask, gate),
+                    $"{FormatTimelineStart(gate.Slot, now)}  {gate.Variant.Localized} · {phase} {clock}", current);
+            }
+        }
+        return _program;
+    }
+
+    private void DrawTimelinePanel()
+    {
+        var now = GoldSaucerGateTimeline.Now;
+        var cfg = C.GoldSaucerGates;
+        var (held, change) = TriadBattlehallCup.GetSchedule(now);
+        _view!.TimelinePage(new(Schedule(), item => (cfg.TimelineGateFilter & MaskOf(item)) != 0,
+            (item, on) =>
+            {
+                int bit = MaskOf(item);
+                cfg.TimelineGateFilter = on ? cfg.TimelineGateFilter | bit : cfg.TimelineGateFilter & ~bit;
+                C.Save();
+            },
+            () => { cfg.TimelineGateFilter = GoldSaucerGateTimeline.AllGateMask; C.Save(); },
+            Setting(cfg.TimelineNotifyOnEntry, on => cfg.TimelineNotifyOnEntry = on),
+            Setting(cfg.TimelineQuietInDuty, on => cfg.TimelineQuietInDuty = on),
+            Setting(cfg.TimelineNotifySound, on => cfg.TimelineNotifySound = on),
+            cfg.TimelineNotifyOnEntry && cfg.TimelineNotifySound ? GuideSound() : default,
+            OpenSoundFolder, TriadOpenTournament.SignUpStatus,
+            Loc.Format(held ? GamesStrings.RunsUntilX : GamesStrings.StartX, FormatTimelineStart(change, now))));
+    }
+
+    private static int ChosenEvents()
+    {
+        int mask = 0;
+        for (int i = 0; i < GoldSaucerGateTimeline.GateTypes.Length; i++)
+            if (GoldSaucerGateRunner.IsChosen(GoldSaucerGateTimeline.GateTypes[i])) mask |= 1 << i;
+        return mask;
+    }
+
+    private static string SoundsPath => Path.Combine(Svc.PluginInterface.AssemblyLocation.Directory!.FullName, "Sounds");
+    private string[]? _soundList;
+    private long _nextSoundCheck;
+    private Pick GuideSound()
+    {
+        if (_soundList == null || Environment.TickCount64 >= _nextSoundCheck)
+        {
+            _nextSoundCheck = Environment.TickCount64 + 5000;
+            try
+            {
+                _soundList = Directory.Exists(SoundsPath)
+                    ? [.. Directory.GetFiles(SoundsPath, "*.mp3").Select(file => Path.GetFileNameWithoutExtension(file)).Order()] : [];
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _soundList = []; }
+        }
+        return new(C.SelectedSound, _soundList, i => { C.SelectedSound = _soundList[i]; C.Save(); });
+    }
+    private void OpenSoundFolder()
+    {
+        Directory.CreateDirectory(SoundsPath);
+        Process.Start("explorer.exe", SoundsPath);
+        _nextSoundCheck = 0;
     }
 }

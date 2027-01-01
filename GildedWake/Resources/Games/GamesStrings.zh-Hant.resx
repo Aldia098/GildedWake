@@ -41,32 +41,8 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="ActivatesTheVBMAIPresetSoBossModSSliceIsRightModuleCanPathYo" xml:space="preserve">
-    <value>Avoid falling bamboo and charges. Manual movement returns control to you.</value>
-  </data>
-  <data name="AlsoPlayASound" xml:space="preserve">
-    <value>同時播放音效</value>
-  </data>
-  <data name="AlwaysDoubleDownWhileTheMinigameTimerIsAboveThisCashOutWhenT" xml:space="preserve">
-    <value>小遊戲計時高於此值時一律加倍下注。剩餘時間不足以再玩一輪時領取獎勵。</value>
-  </data>
-  <data name="AutomaticMovementBossModVBMAI" xml:space="preserve">
-    <value>Avoid hazards automatically</value>
-  </data>
-  <data name="AutomaticMovement" xml:space="preserve">
-    <value>自動移動</value>
-  </data>
   <data name="BetweenGATEs" xml:space="preserve">
     <value>GATE 之間</value>
-  </data>
-  <data name="Cactuar" xml:space="preserve">
-    <value>仙人掌</value>
-  </data>
-  <data name="CashesOutAtTheNextDoubleDownAndDisablesAutomationAfterTheRew" xml:space="preserve">
-    <value>下次加倍下注時領取獎勵，並在領獎後停用自動化。</value>
-  </data>
-  <data name="CashOutAfterRounds" xml:space="preserve">
-    <value>遊玩幾輪後領獎</value>
   </data>
   <data name="CieldalaesCaveRoute" xml:space="preserve">
     <value>希爾達雷群島：洞窟路線</value>
@@ -80,53 +56,8 @@
   <data name="Cliffhanger" xml:space="preserve">
     <value>懸崖絕境</value>
   </data>
-  <data name="UseSaucyJumboGoOrTalkToTheCactpotCashierYourself" xml:space="preserve">
-    <value>使用 /gwake jumbo go，或自行與仙人彩獎品兌換員對話。GildedWake 會領取獎品，接著帶你前往仙人彩售票員，並處理購票對話與確認。</value>
-  </data>
-  <data name="ComingUp" xml:space="preserve">
-    <value>即將開始</value>
-  </data>
-  <data name="CooldownBetweenRacesSeconds" xml:space="preserve">
-    <value>比賽間隔（秒）</value>
-  </data>
-  <data name="CountWinsOnly" xml:space="preserve">
-    <value>只計勝場</value>
-  </data>
-  <data name="CyclesThroughEnabledGATEsAirForceOneSliceIsRightAndAnyWayThe" xml:space="preserve">
-    <value>依時刻表參加巡迴中勾選的機遇任務。</value>
-  </data>
-  <data name="Daily33Scratcher" xml:space="preserve">
-    <value>每日 3×3 刮刮樂</value>
-  </data>
-  <data name="Default" xml:space="preserve">
-    <value>預設</value>
-  </data>
-  <data name="DelayBeforeNextQueueSeconds" xml:space="preserve">
-    <value>下次排隊前的延遲（秒）</value>
-  </data>
   <data name="Difficulty" xml:space="preserve">
     <value>難度</value>
-  </data>
-  <data name="DodgeTheFallingSlices" xml:space="preserve">
-    <value>躲避落下的刀刃</value>
-  </data>
-  <data name="DoublesDownUntilThisManyRoundsHaveBeenWonInOneGameThenTakesT" xml:space="preserve">
-    <value>在單場遊戲中加倍下注，直到贏得指定輪數後領取獎勵。</value>
-  </data>
-  <data name="DrawsSliceAndAoEMarkersDuringTheGATE" xml:space="preserve">
-    <value>在 GATE 期間顯示刀刃與 AoE 標記。</value>
-  </data>
-  <data name="DutyFinderReadyAlsoCashesOutButLeavesAutomationEnabled" xml:space="preserve">
-    <value>任務搜尋器準備就緒時也會領取獎勵，但會保持自動化啟用。</value>
-  </data>
-  <data name="EnableAutoQueue" xml:space="preserve">
-    <value>啟用自動排隊</value>
-  </data>
-  <data name="EndsInX" xml:space="preserve">
-    <value>結束倒數 {0}</value>
-  </data>
-  <data name="EntryClosesInX" xml:space="preserve">
-    <value>報名截止倒數 {0}</value>
   </data>
   <data name="EventSquare" xml:space="preserve">
     <value>活動廣場</value>
@@ -137,53 +68,14 @@
   <data name="FinishingTheCurrentRound" xml:space="preserve">
     <value>完成目前這一輪</value>
   </data>
-  <data name="High" xml:space="preserve">
-    <value>高</value>
-  </data>
-  <data name="HowWideTheHitZoneIsAssumedToBeAMissRulesOutHalfThisMuchOnEac" xml:space="preserve">
-    <value>GildedWake 搜尋時每一步的大小。若回合結束時都沒有命中，請調低此值。</value>
-  </data>
   <data name="InQueue" xml:space="preserve">
     <value>排隊中</value>
-  </data>
-  <data name="Items" xml:space="preserve">
-    <value>道具</value>
-  </data>
-  <data name="LatencyCompensation" xml:space="preserve">
-    <value>延遲補償</value>
-  </data>
-  <data name="LatencyCompensationHelp" xml:space="preserve">
-    <value>稍早跳向空中寶箱並轉向。延遲較高時請調高。</value>
   </data>
   <data name="LeapOfFaith" xml:space="preserve">
     <value>信仰之躍</value>
   </data>
-  <data name="LeaveATicketBlankToRandomizeThatPurchase" xml:space="preserve">
-    <value>彩票留白即可隨機購買。</value>
-  </data>
-  <data name="Low" xml:space="preserve">
-    <value>低</value>
-  </data>
   <data name="ManualInputDetectedControlPausedX" xml:space="preserve">
     <value>偵測到手動輸入，控制已暫停（{0:F1} 秒）</value>
-  </data>
-  <data name="MappingTheRealmIsRequiredBossModAndAutoRetainerAreOptional" xml:space="preserve">
-    <value>The tour uses built-in navigation. Bell visits are optional.</value>
-  </data>
-  <data name="MaximumTypingTimePerCharacterMs" xml:space="preserve">
-    <value>每個字元的最長輸入時間（毫秒）</value>
-  </data>
-  <data name="Medium" xml:space="preserve">
-    <value>中</value>
-  </data>
-  <data name="MinimumTypingTimePerCharacterMs" xml:space="preserve">
-    <value>每個字元的最短輸入時間（毫秒）</value>
-  </data>
-  <data name="MinSecondsForAnotherRound" xml:space="preserve">
-    <value>再玩一輪所需的最少秒數</value>
-  </data>
-  <data name="Morbol" xml:space="preserve">
-    <value>魔界花</value>
   </data>
   <data name="MoveDown" xml:space="preserve">
     <value>向下移動</value>
@@ -203,65 +95,11 @@
   <data name="NoOutOnALimbMachineNearbyMoveCloserToTheMachine" xml:space="preserve">
     <value>附近沒有孤樹無援機台。請靠近機台。</value>
   </data>
-  <data name="NoPreferredLane" xml:space="preserve">
-    <value>不指定賽道線</value>
-  </data>
-  <data name="NotifyInChatWhenEntryOpens" xml:space="preserve">
-    <value>開放報名時在聊天欄通知</value>
-  </data>
-  <data name="Now" xml:space="preserve">
-    <value>現在</value>
-  </data>
-  <data name="NumberSelection" xml:space="preserve">
-    <value>號碼選擇</value>
-  </data>
-  <data name="OffensiveItems" xml:space="preserve">
-    <value>攻擊道具</value>
-  </data>
-  <data name="OpenWindowWhenAMatchStarts" xml:space="preserve">
-    <value>比賽開始時開啟視窗</value>
-  </data>
-  <data name="OptionalDodgesTheHazardsInSliceIsRight" xml:space="preserve">
-    <value>選用。躲避快刀斬魔中的危險。</value>
-  </data>
-  <data name="OptionalPluginForAutomaticDodgingDuringTheGATEOverlaysStillW" xml:space="preserve">
-    <value>在 GATE 期間自動閃避的選用插件。沒有此插件仍會顯示覆蓋標記。</value>
-  </data>
-  <data name="OptionalPluginForAutomaticMovementToTheSafeSpotOverlaysStill" xml:space="preserve">
-    <value>自動移動至安全點的選用插件。沒有此插件仍會顯示覆蓋標記。</value>
-  </data>
-  <data name="OptionalPluginsForWalkingToTheBrokerAlsoUsedBySaucyJumboGo" xml:space="preserve">
-    <value>選用插件，僅用於移動。安裝後，/gwake jumbo go 可從任何地方帶你前往仙人彩獎品兌換員處，之後 GildedWake 可帶你前往仙人彩大型彩票售票員處。</value>
-  </data>
-  <data name="OptionalPluginsForWalkingToTheEntryNPCAlsoUsedBySaucyBrawlerGo" xml:space="preserve">
-    <value>選用插件，用於走到報名 NPC，/gwake brawler go 也會使用。</value>
-  </data>
-  <data name="Options" xml:space="preserve">
-    <value>選項</value>
-  </data>
   <data name="PathfindsYouOntoTheSafeSpotWhileYouAreOffIt" xml:space="preserve">
     <value>你不在安全點上時，自動尋路前往安全點。</value>
   </data>
-  <data name="PathfindsYouOntoTheStatisticalSafeSpotDuringTheGATE" xml:space="preserve">
-    <value>GATE 期間自動尋路至統計推算的安全點。</value>
-  </data>
   <data name="PlayingGATE" xml:space="preserve">
     <value>正在參加 GATE</value>
-  </data>
-  <data name="PlaysMiniCactpotAutomaticallyWhenYouOpenTheDailyScratcherAtT" xml:space="preserve">
-    <value>在金碟遊樂場開啟每日刮刮樂時，自動遊玩迷你仙人彩。</value>
-  </data>
-  <data name="PredictedGoldSaucerGATESchedule" xml:space="preserve">
-    <value>金碟遊樂場 GATE 預測時間表</value>
-  </data>
-  <data name="PreferredLanes" xml:space="preserve">
-    <value>偏好賽道線</value>
-  </data>
-  <data name="ProvidesTheSliceIsRightBossModuleHazardZonesAndTheVBMAIPrese" xml:space="preserve">
-    <value>Show the danger zones and move to safety when enabled.</value>
-  </data>
-  <data name="PunchTheCactuar" xml:space="preserve">
-    <value>痛擊仙人掌</value>
   </data>
   <data name="Queuing" xml:space="preserve">
     <value>正在申請</value>
@@ -275,26 +113,14 @@
   <data name="RacesLeftThisSessionX" xml:space="preserve">
     <value>本次剩餘比賽：{0}</value>
   </data>
-  <data name="RacesToRun" xml:space="preserve">
-    <value>比賽次數</value>
-  </data>
   <data name="Racing" xml:space="preserve">
     <value>比賽中</value>
   </data>
   <data name="Random" xml:space="preserve">
     <value>隨機</value>
   </data>
-  <data name="RareItems" xml:space="preserve">
-    <value>稀有道具</value>
-  </data>
-  <data name="RequiredTravelsToTheGATEsAndToTheCuffACurAndOutOnALimbMachin" xml:space="preserve">
-    <value>必要。前往 GATE 場地，以及重擊伽美什和孤樹無援機台，並在噴風中的幸存者中走到安全點。</value>
-  </data>
   <data name="ReturningToBetweenGATEActivity" xml:space="preserve">
     <value>正在返回 GATE 間的活動</value>
-  </data>
-  <data name="RideShootingMinigame" xml:space="preserve">
-    <value>騎乘射擊小遊戲</value>
   </data>
   <data name="RoundSquare" xml:space="preserve">
     <value>圓形廣場</value>
@@ -305,59 +131,11 @@
   <data name="Running" xml:space="preserve">
     <value>執行中</value>
   </data>
-  <data name="RunsAutomaticallyWhenEnabledAtTheFinerMinerMachine" xml:space="preserve">
-    <value>在採礦達人機台旁啟用後自動執行。</value>
-  </data>
-  <data name="RunsAutomaticallyWhenEnabledAtTheOutOnALimbMachine" xml:space="preserve">
-    <value>在孤樹無援機台旁啟用後自動執行。</value>
-  </data>
-  <data name="RunsAutomaticallyWhenEnabledPlaysTheAirForceOneRideShootingM" xml:space="preserve">
-    <value>啟用後自動執行，代你遊玩空軍裝甲駕駛員騎乘射擊小遊戲。</value>
-  </data>
-  <data name="SaucyTriesToStayInOrBetweenTheseLanes" xml:space="preserve">
-    <value>GildedWake 會盡量保持在這些賽道線上或其之間。1 號賽道在最左側。</value>
-  </data>
-  <data name="SaucyUsesTheEnabledItemsWhenTheyHelp" xml:space="preserve">
-    <value>GildedWake 會在有用時使用已啟用的道具，例如攻擊道具只在你不是第一名時使用。</value>
-  </data>
-  <data name="SelectAtLeastOneGATEAbove" xml:space="preserve">
-    <value>請至少選擇一項上方的 GATE。</value>
-  </data>
-  <data name="SelfBuffs" xml:space="preserve">
-    <value>自我增益</value>
-  </data>
-  <data name="ShowsTheStatisticalSafeSpotDuringTheGATE" xml:space="preserve">
-    <value>在 GATE 期間顯示統計推算的安全點。</value>
-  </data>
-  <data name="ShowXMore" xml:space="preserve">
-    <value>再顯示 {0} 個</value>
-  </data>
-  <data name="SpacingOfTheFirstSwingsWhenSearchingForTheSweetSpotAfterAClo" xml:space="preserve">
-    <value>最初幾次揮擊的間距。預設值適用於大多數玩家。</value>
-  </data>
-  <data name="SpecificNumbers" xml:space="preserve">
-    <value>指定號碼</value>
-  </data>
-  <data name="StartsInX" xml:space="preserve">
-    <value>開始倒數 {0}</value>
-  </data>
-  <data name="StatisticalSafeSpot" xml:space="preserve">
-    <value>統計推算的安全點</value>
-  </data>
   <data name="Step" xml:space="preserve">
     <value>步進值</value>
   </data>
-  <data name="StopAtNextDoubleDown" xml:space="preserve">
-    <value>下次加倍下注時停止</value>
-  </data>
-  <data name="StopAtTheMGCCapOfX" xml:space="preserve">
-    <value>達到 MGC 上限 {0} 時停止</value>
-  </data>
   <data name="Stopped" xml:space="preserve">
     <value>已停止</value>
-  </data>
-  <data name="SwingTheHatchet" xml:space="preserve">
-    <value>揮斧砍樹</value>
   </data>
   <data name="Sylphstep" xml:space="preserve">
     <value>妖精舞步</value>
@@ -368,23 +146,8 @@
   <data name="TheFallOfBelahDia" xml:space="preserve">
     <value>貝拉哈迪亞的殞落</value>
   </data>
-  <data name="ThisGameIsHarderThanOutOnALimbSoFailingIsMoreLikelyItRunsUnt" xml:space="preserve">
-    <value>這款遊戲比孤樹無援困難，因此更容易失敗。會持續遊玩直到領獎或失敗；在泰坦上，失敗可能比獲勝更常見。</value>
-  </data>
   <data name="ThisGameVersionIsNotSupportedByTheCurrentActionSignature" xml:space="preserve">
     <value>目前的動作特徵碼不支援此遊戲版本。</value>
-  </data>
-  <data name="Ticket1100MGP" xml:space="preserve">
-    <value>彩票 1（100 MGP）</value>
-  </data>
-  <data name="Ticket2150MGP" xml:space="preserve">
-    <value>彩票 2（150 MGP）</value>
-  </data>
-  <data name="Ticket3200MGP" xml:space="preserve">
-    <value>彩票 3（200 MGP）</value>
-  </data>
-  <data name="Titan" xml:space="preserve">
-    <value>泰坦</value>
   </data>
   <data name="Track" xml:space="preserve">
     <value>賽道</value>
@@ -392,35 +155,8 @@
   <data name="TravellingToGATE" xml:space="preserve">
     <value>正在前往 GATE</value>
   </data>
-  <data name="TravelToAndPlaySupportedGATEs" xml:space="preserve">
-    <value>前往並參加支援的 GATE</value>
-  </data>
-  <data name="Tuning" xml:space="preserve">
-    <value>微調</value>
-  </data>
-  <data name="TypingXTakesXToXSeconds" xml:space="preserve">
-    <value>輸入「{0}」需要 {1:0.0} 至 {2:0.0} 秒。</value>
-  </data>
-  <data name="Upcoming" xml:space="preserve">
-    <value>即將到來</value>
-  </data>
-  <data name="UseFixedMatchCountBelowToStopAfterASetNumberOfGames" xml:space="preserve">
-    <value>使用下方的「固定對戰場數」，在完成指定場數後停止。</value>
-  </data>
   <data name="WaitingForTheRaceToStart" xml:space="preserve">
     <value>等待比賽開始</value>
-  </data>
-  <data name="WalkUpToTheOutOnALimbMachineSetHowManyGamesToPlayAndSaucyRun" xml:space="preserve">
-    <value>走到孤樹無援機台旁，設定遊玩場數，GildedWake 就會自動遊玩。</value>
-  </data>
-  <data name="WalksYouToTheJumboCactpotBroker" xml:space="preserve">
-    <value>從任何地方前往仙人彩獎品兌換員處，然後前往仙人彩大型彩票售票員處。</value>
-  </data>
-  <data name="WalksYouToTheKeyboundBrawlerEntryNPC" xml:space="preserve">
-    <value>前往 Keybound Brawler 報名 NPC。</value>
-  </data>
-  <data name="Weekly4DigitRaffle" xml:space="preserve">
-    <value>每週 4 位數抽獎</value>
   </data>
   <data name="WinsLeftThisSessionX" xml:space="preserve">
     <value>本次剩餘勝場：{0}</value>
@@ -431,44 +167,11 @@
   <data name="WonderSquareRoute" xml:space="preserve">
     <value>奇妙廣場路線</value>
   </data>
-  <data name="WordActionMinigame" xml:space="preserve">
-    <value>文字動作小遊戲</value>
-  </data>
   <data name="VisitingASummoningBell" xml:space="preserve">
     <value>正在前往傳喚鈴</value>
   </data>
-  <data name="VisitASummoningBellBetweenGATEsWhenRetainersAreReady" xml:space="preserve">
-    <value>空檔收取並續派原探險（消耗探險幣）</value>
-  </data>
   <data name="BellTripHelp" xml:space="preserve">
     <value>距離下一場至少 10 分鐘時才去傳喚鈴。只續派已完成的原探險，結束後繼續巡迴。請預留探險幣和至少兩格背包空間。</value>
-  </data>
-  <data name="Pacing" xml:space="preserve">
-    <value>節奏</value>
-  </data>
-  <data name="FinalSprintFrom" xml:space="preserve">
-    <value>最終衝刺起點</value>
-  </data>
-  <data name="FinalSprintFromHelp" xml:space="preserve">
-    <value>GildedWake 會分配耐力讓它撐完整場比賽，比賽進行到這裡後全力衝刺。</value>
-  </data>
-  <data name="Abilities" xml:space="preserve">
-    <value>技能</value>
-  </data>
-  <data name="UseAbilities" xml:space="preserve">
-    <value>使用技能</value>
-  </data>
-  <data name="SaucyUsesTheEnabledAbilitiesWhenTheyHelp" xml:space="preserve">
-    <value>GildedWake 會在有用時使用比賽快捷列上已啟用的技能。被動技能會自動生效，不在清單中。</value>
-  </data>
-  <data name="MahjongTableOrMatch" xml:space="preserve">
-    <value>牌桌或對局</value>
-  </data>
-  <data name="MatchesToPlay" xml:space="preserve">
-    <value>對局次數</value>
-  </data>
-  <data name="OnlyFirstPlaceCountsTowardTheNumberOfMatches" xml:space="preserve">
-    <value>只有以第一名結束的對局才計入次數。</value>
   </data>
   <data name="MatchesLeftThisSessionX" xml:space="preserve">
     <value>本次剩餘對局：{0}</value>
@@ -497,32 +200,11 @@
   <data name="NextStep" xml:space="preserve">
     <value>下一步</value>
   </data>
-  <data name="YourChocobo" xml:space="preserve">
-    <value>你的競賽陸行鳥</value>
-  </data>
-  <data name="FormsInYourBags" xml:space="preserve">
-    <value>背包中的登記證</value>
-  </data>
-  <data name="NoRegistrationFormsInYourBags" xml:space="preserve">
-    <value>背包中沒有競賽陸行鳥登記證。</value>
-  </data>
   <data name="ReadingYourChocobo" xml:space="preserve">
     <value>正在讀取你的陸行鳥...</value>
   </data>
   <data name="YourChocoboCannotBeReadDuringADuty" xml:space="preserve">
     <value>在任務中無法讀取陸行鳥資訊。</value>
-  </data>
-  <data name="RankXExpYOfZ" xml:space="preserve">
-    <value>等級 {0}，經驗值 {1}/{2}</value>
-  </data>
-  <data name="PedigreeXRatingYClassZ" xml:space="preserve">
-    <value>血統等級 {0}，評分 {1}，級別 {2}</value>
-  </data>
-  <data name="TrainingSessionsLeftX" xml:space="preserve">
-    <value>剩餘訓練次數：{0}</value>
-  </data>
-  <data name="BreedingCapacityX" xml:space="preserve">
-    <value>可繁殖次數：{0}</value>
   </data>
   <data name="BuyXFromTheFeathertrader" xml:space="preserve">
     <value>先向陸行鳥商人購買{0}。</value>
@@ -605,14 +287,8 @@
   <data name="BuyingAtTheFeathertrader" xml:space="preserve">
     <value>正在陸行鳥商人處購買</value>
   </data>
-  <data name="AnswerTheRetiringQuestionsForMe" xml:space="preserve">
-    <value>替我回答退役時的問題</value>
-  </data>
   <data name="AnswerTheRetiringQuestionsForMeHelp" xml:space="preserve">
     <value>用於單步按鈕：達到等級 40 時，GildedWake 會讓陸行鳥退役，並在牠學會經驗值提升技能時稱讚該技能。此操作無法復原。關閉時，GildedWake 只會打開對話，由你自己回答。自動繁殖一律會自動回答。</value>
-  </data>
-  <data name="BreedToPedigree9Automatically" xml:space="preserve">
-    <value>自動繁殖到血統等級 9</value>
   </data>
   <data name="BreedToPedigree9AutomaticallyHelp" xml:space="preserve">
     <value>GildedWake 會自動完成每一步：購買、登記、學習技能、比賽、退役和繁殖，直到你擁有一隻等級 50 的血統等級 9 陸行鳥。退役無法復原。在任務中會暫停，重新登入後保持關閉。</value>
@@ -623,18 +299,6 @@
   <data name="PausedWhileYouAreInADuty" xml:space="preserve">
     <value>你在任務中，已暫停</value>
   </data>
-  <data name="FeedTrainingAtPedigree9" xml:space="preserve">
-    <value>血統等級 9 時用 3 級飼料訓練：</value>
-  </data>
-  <data name="FeedTrainingAtPedigree9Help" xml:space="preserve">
-    <value>訓練會用在勾選的屬性上，先練最低的，直到練滿。訓練次數只夠練滿大約三項屬性。不勾選則不訓練。</value>
-  </data>
-  <data name="FeedTrainingUpToXMGP" xml:space="preserve">
-    <value>飼料訓練：最多 {0} MGP。</value>
-  </data>
-  <data name="RecommendedAllStatsEvenly" xml:space="preserve">
-    <value>推薦（平均訓練所有屬性）</value>
-  </data>
   <data name="ChocoboRacingBetweenGATEsHelp" xml:space="preserve">
     <value>使用陸行鳥競賽頁面中選擇的賽道。僅在下一場 GATE 至少還有 5 分鐘時排隊，以便及時返回。沒有競賽陸行鳥時會進行下一個遊戲。</value>
   </data>
@@ -644,41 +308,14 @@
   <data name="CompleteTheQuestXToUnlockCovering" xml:space="preserve">
     <value>繁殖需要完成陸行鳥廣場的陸行鳥管理人的任務「{0}」。任意一隻競賽陸行鳥達到等級 40 後即可接取。</value>
   </data>
-  <data name="LetQuestionableDoTheQuest" xml:space="preserve">
-    <value>Start quest guidance</value>
-  </data>
-  <data name="QuestionableIsDoingTheQuest" xml:space="preserve">
-    <value>Guiding the breeding unlock quest</value>
-  </data>
-  <data name="JoinOpenTournaments" xml:space="preserve">
-    <value>參加九宮幻卡公開賽</value>
-  </data>
   <data name="JoinOpenTournamentsHelp" xml:space="preserve">
     <value>每兩小時報名開始後，GildedWake 會先打完目前這一局，然後報名、選擇卡牌、打完三輪比賽並返回。若有機遇任務正在進行且時間充足，會先完成機遇任務。組隊時無法報名。</value>
   </data>
   <data name="AtTheOpenTournament" xml:space="preserve">
     <value>正在參加公開賽</value>
   </data>
-  <data name="GamesBetweenGATEs" xml:space="preserve">
-    <value>GATE 之間進行的遊戲</value>
-  </data>
-  <data name="GamesBetweenGATEsHelp" xml:space="preserve">
-    <value>GildedWake 會進行清單中第一個尚未達成目標、且能在下一場 GATE 或大賽前完成的遊戲。只會在兩局之間切換。每次啟動自動巡迴時，計數都會重新開始。</value>
-  </data>
-  <data name="NoGamesSaucyWaitsBetweenGATEs" xml:space="preserve">
-    <value>沒有遊戲：GATE 之間會原地等待。</value>
-  </data>
-  <data name="AddAGame" xml:space="preserve">
-    <value>新增遊戲</value>
-  </data>
   <data name="GoalZeroMeansNoLimit" xml:space="preserve">
     <value>目標（0 = 不限）</value>
-  </data>
-  <data name="StopAtRankZeroMeansOff" xml:space="preserve">
-    <value>達到競賽等級後停止（0 = 關閉）</value>
-  </data>
-  <data name="UntilIOwnAllOfTheirCards" xml:space="preserve">
-    <value>直到擁有該對手的所有卡片</value>
   </data>
   <data name="ChooseAnOpponent" xml:space="preserve">
     <value>選擇對手</value>
@@ -695,9 +332,6 @@
   <data name="GoingBackToTheGoldSaucer" xml:space="preserve">
     <value>正在返回金碟遊樂場</value>
   </data>
-  <data name="OpenTournament" xml:space="preserve">
-    <value>公開賽</value>
-  </data>
   <data name="NextSignUpAtX" xml:space="preserve">
     <value>下次報名：{0}</value>
   </data>
@@ -707,23 +341,8 @@
   <data name="JumboCactpotBetweenGATEsHelp" xml:space="preserve">
     <value>每週一次，在開獎後：先在兌獎處領取獎金，再用你的 MGP 購買本週的彩券。號碼使用仙人仙彩頁面中的設定。</value>
   </data>
-  <data name="TournamentsNonstopHelp" xml:space="preserve">
-    <value>自動前往公開賽、選卡並對局，報名開放期間會反覆參加。報名每兩小時開放一次，每次 30 分鐘。如果還想在此期間進行 GATE 和其他遊戲，請使用 GATE 自動巡迴：每次報名只參加一場。</value>
-  </data>
-  <data name="PlayTournaments" xml:space="preserve">
-    <value>參加公開賽</value>
-  </data>
   <data name="ChocoboBreedingBetweenGATEsHelp" xml:space="preserve">
     <value>購買、登記、學習技能、比賽、退役和繁殖，直到你擁有一隻等級 50 的血統等級 9 陸行鳥。這會花費 MGP 和金幣，且退役無法復原。等待雛鳥期間會進行下一個遊戲。僅在下一場 GATE 至少還有 5 分鐘時開始。</value>
-  </data>
-  <data name="BattlehallCup" xml:space="preserve">
-    <value>九宮幻卡對戰室大賽</value>
-  </data>
-  <data name="BattlehallCupHelp" xml:space="preserve">
-    <value>前往九宮幻卡對戰室，報名目前的大賽，打完剩餘場次後離開。需要在原始伺服器。因為需要其他玩家，尋找對手可能要花一些時間。</value>
-  </data>
-  <data name="PlayTheCup" xml:space="preserve">
-    <value>參加大賽</value>
   </data>
   <data name="GoingToTheBattlehall" xml:space="preserve">
     <value>正在前往九宮幻卡對戰室</value>
@@ -743,18 +362,6 @@
   <data name="CupProgressXPlayedXWonXPointsXLeft" xml:space="preserve">
     <value>已打 {0} 場，勝 {1} 場，本次 {2} 分，剩餘 {3} 場</value>
   </data>
-  <data name="CardTour" xml:space="preserve">
-    <value>集卡之旅</value>
-  </data>
-  <data name="CardTourHelp" xml:space="preserve">
-    <value>依次前往仍有你缺少卡片的NPC，組建牌組並對局，直到這些卡片掉落。從牌組最弱的NPC開始。總是輸或沒有掉落新卡的NPC會在下一輪再次挑戰。連續三次前往都輸的NPC會被放棄。</value>
-  </data>
-  <data name="StartTheTour" xml:space="preserve">
-    <value>開始旅程</value>
-  </data>
-  <data name="MatchesPerNPCWithoutANewCard" xml:space="preserve">
-    <value>每個NPC無新卡時的對局數</value>
-  </data>
   <data name="ChoosingTheNextNPC" xml:space="preserve">
     <value>正在選擇下一個NPC</value>
   </data>
@@ -770,47 +377,11 @@
   <data name="PlayingAnNPCWhileWaiting" xml:space="preserve">
     <value>等待對手期間與NPC對局</value>
   </data>
-  <data name="PlayNPCsWhileWaiting" xml:space="preserve">
-    <value>等待時與對戰室的NPC對局</value>
-  </data>
-  <data name="PlayNPCsWhileWaitingHelp" xml:space="preserve">
-    <value>實驗性功能。優先與仍有你缺少卡片的NPC對局。找到對手後，GildedWake會立即確認參加，並先打完與NPC的對局。如果大賽對局不等待，則會算作棄權；一天棄權三次會受到任務搜索器懲罰。</value>
-  </data>
-  <data name="CollectThePrize" xml:space="preserve">
-    <value>領取獎品</value>
-  </data>
   <data name="XNoMachineNearbyMoveCloserToIt" xml:space="preserve">
     <value>{0}：附近沒有機台，請靠近機台。</value>
   </data>
-  <data name="PlaysByItselfWhileYouStandAtTheMachine" xml:space="preserve">
-    <value>站在機台前時會自動遊玩。</value>
-  </data>
-  <data name="SwingTheHammer" xml:space="preserve">
-    <value>揮動鎚子</value>
-  </data>
-  <data name="HitTheMovingTarget" xml:space="preserve">
-    <value>命中移動的目標</value>
-  </data>
-  <data name="GrabTheSmallItem" xml:space="preserve">
-    <value>抓住小獎品</value>
-  </data>
-  <data name="StopAfterCurrentTask" xml:space="preserve">
-    <value>完成目前任務後停止</value>
-  </data>
   <data name="StopAfterCurrentTaskHelp" xml:space="preserve">
     <value>GildedWake 會先完成目前的機遇任務、錦標賽、傳喚鈴之行或這一局遊戲，然後停止。</value>
-  </data>
-  <data name="CoveringPermissionsToCompare" xml:space="preserve">
-    <value>每個血統等級比較的配種許可證數量</value>
-  </data>
-  <data name="CoveringPermissionsToCompareHelp" xml:space="preserve">
-    <value>每個血統等級購買這麼多張，並與遺傳星級最好的那張配種。每張花費金碟幣（1級640到9級2,950），並需要一個空背包格。</value>
-  </data>
-  <data name="GatesWhileWaiting" xml:space="preserve">
-    <value>幼鳥成長期間參加GATE</value>
-  </data>
-  <data name="GatesWhileWaitingHelp" xml:space="preserve">
-    <value>依 GATE 巡迴設定參加活動，空檔玩已設定的小遊戲。雛鳥可領取時，結束目前活動後自動去領鳥。關閉後只等雛鳥。</value>
   </data>
   <data name="GoalGateWait" xml:space="preserve">
     <value>雛鳥還需 {0} 分鐘（{1} 可領取）   ·   {2}</value>
@@ -824,18 +395,6 @@
   <data name="GoalGateUnavailable" xml:space="preserve">
     <value>巡迴未啟動，請檢查 GATE 設定。到時仍會去領鳥。</value>
   </data>
-  <data name="DiscardLeftoverPermissions" xml:space="preserve">
-    <value>丟棄剩餘的配種許可證</value>
-  </data>
-  <data name="DiscardLeftoverPermissionsHelp" xml:space="preserve">
-    <value>每次配種後進行。下一隻陸行鳥等級更高，無法使用它們，且無法出售或交易。9級許可證會保留。</value>
-  </data>
-  <data name="NewChocoboName" xml:space="preserve">
-    <value>新陸行鳥的名字</value>
-  </data>
-  <data name="NewChocoboNameHelp" xml:space="preserve">
-    <value>只能使用遊戲列表中的詞。GildedWake登記的每隻陸行鳥都會使用這個名字。</value>
-  </data>
   <data name="SellingSpareTripleTriadCards" xml:space="preserve">
     <value>正在出售多餘的九宮幻卡卡片</value>
   </data>
@@ -845,29 +404,8 @@
   <data name="StartX" xml:space="preserve">
     <value>下次開始：{0}</value>
   </data>
-  <data name="UseVipCards" xml:space="preserve">
-    <value>使用金碟遊樂場 VIP 卡</value>
-  </data>
   <data name="UseVipCardsHelp" xml:space="preserve">
     <value>兩小時內 MGP 獲得量提高 15%。效果結束後，GildedWake 會在兩局之間使用背包裡的下一張卡。部隊的 MGP 加成生效期間不會使用，因為卡會覆蓋該加成。</value>
-  </data>
-  <data name="NotWhileInADuty" xml:space="preserve">
-    <value>副本中不提醒</value>
-  </data>
-  <data name="DiscardOldFormsWhenDone" xml:space="preserve">
-    <value>繁殖完成後丟棄舊的登記文件</value>
-  </data>
-  <data name="DiscardOldFormsWhenDoneHelp" xml:space="preserve">
-    <value>9級陸行鳥培養完成後，丟棄8級及以下的退役登記文件和配種許可證。此操作無法復原。</value>
-  </data>
-  <data name="PlayForASetTime" xml:space="preserve">
-    <value>按時間進行</value>
-  </data>
-  <data name="PlayForASetTimeHelp" xml:space="preserve">
-    <value>取代對局次數。進行中的對局會先打完。</value>
-  </data>
-  <data name="MinutesToPlay" xml:space="preserve">
-    <value>進行時間（分鐘）</value>
   </data>
   <data name="MinutesLeftThisSessionX" xml:space="preserve">
     <value>本次剩餘分鐘：{0}</value>
@@ -878,17 +416,8 @@
   <data name="DiscardOldFormsNowHelp" xml:space="preserve">
     <value>按住Ctrl點擊。丟棄所有8級及以下的退役登記文件和配種許可證。此操作無法復原。</value>
   </data>
-  <data name="ResetLowRating" xml:space="preserve">
-    <value>評分低於1500時重置段位和評分</value>
-  </data>
   <data name="ResetLowRatingHelp" xml:space="preserve">
     <value>在第一場對局前和每場對局後檢查，適用於所有對局類型。段位也會重新開始，最高評分會保留。</value>
-  </data>
-  <data name="UseXAtTheStart" xml:space="preserve">
-    <value>開局立即使用{0}</value>
-  </data>
-  <data name="UseXAtTheStartHelp" xml:space="preserve">
-    <value>關閉時，GildedWake 會留到比賽最後 20% 再用。</value>
   </data>
   <data name="GoalTitle" xml:space="preserve">
     <value>賽鳥培養</value>

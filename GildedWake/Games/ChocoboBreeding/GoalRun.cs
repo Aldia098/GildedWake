@@ -1,8 +1,8 @@
-using System;
-using System.Linq;
 using Saucy.ChocoboRacing;
 using Saucy.IPC;
 using Saucy.Resources.Games;
+using System;
+using System.Linq;
 
 namespace Saucy.ChocoboBreeding;
 
@@ -181,6 +181,7 @@ internal static class GoalRun
     {
         FeedSpent += price;
         SpentMgp += price;
+        C.UpdateStats(s=>s.Record("赛鸟培养 · 饲料",-price));
     }
 
     public static bool CanBuy(BreedingStep step)
@@ -295,6 +296,7 @@ internal static class GoalRun
             case BreedingStepKind.Cover:
                 if (forms.Count(x => x.Kind == FormKind.Proof) != 1) return false;
                 SpentGil += pendingCost;
+                C.UpdateStats(s=>s.Record("赛鸟培养 · 配种",0,-pendingCost));
                 CoversLeft--;
                 return true;
             case BreedingStepKind.Collect:
@@ -303,6 +305,7 @@ internal static class GoalRun
                 if (forms.Count(x => x.Kind == FormKind.Permission) != permissionsBefore + 1 ||
                     forms.Count(x => x.ItemId == RaceChocobo.PermissionId(step.Number, step.Female)) != matchingBoughtBefore + 1) return false;
                 SpentMgp += pendingCost;
+                C.UpdateStats(s=>s.Record("赛鸟培养 · 配种许可证",-pendingCost));
                 PurchasesLeft--;
                 return true;
             default:

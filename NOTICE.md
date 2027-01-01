@@ -13,9 +13,9 @@ Aldia098 维护的非官方开发预览。用于 FF14 金碟游乐场。项目�
 
 | 项目 | 用途与来源 |
 | --- | --- |
-| [Kagekazu / Genesis](https://github.com/Kagekazu/Genesis/tree/30458f45c055a47d691cc00323cd0b94cbff6ee7) | 界面主题和控件。保留[许可](Genesis/LICENSE)，调整了 SaucyLook。 |
-| [OhKannaDuh / Ocelot](https://github.com/OhKannaDuh/Ocelot) 和 [PunishXIV / WrathCombo](https://github.com/PunishXIV/WrathCombo) | Genesis 引用的控件与缓动，见[上游署名](Genesis/THIRD-PARTY.md)。 |
-| [PunishXIV / PunishLib](https://github.com/PunishXIV/PunishLib/tree/96c0cefa8ebf948b3d3d71d85994c61dc8430b5c) | 随源码附带的公共组件，保留[许可](PunishLib/LICENCE.md)。 |
+| [Kagekazu / Genesis](https://github.com/Kagekazu/Genesis/tree/30458f45c055a47d691cc00323cd0b94cbff6ee7) | 保留[许可](Genesis/LICENSE)和窗口主题适配，移除了旧侧栏与控件。 |
+| [OhKannaDuh / Ocelot](https://github.com/OhKannaDuh/Ocelot) 和 [PunishXIV / WrathCombo](https://github.com/PunishXIV/WrathCombo) | 早期 Genesis 引用的控件与缓动，见[上游署名](Genesis/THIRD-PARTY.md)。 |
+| [PunishXIV / PunishLib](https://github.com/PunishXIV/PunishLib/tree/96c0cefa8ebf948b3d3d71d85994c61dc8430b5c) | 曾用于早期界面。0.1.0.5 已移除该依赖，保留原始[许可](PunishLib/LICENCE.md)。 |
 | [NightmareXIV / ECommons](https://github.com/NightmareXIV/ECommons) 和 [naudio / NAudio](https://github.com/naudio/NAudio) | 随包提供公共服务和音频播放库。保留 [ECommons 许可](licenses/ECommons-MIT.md) 和 [NAudio 许可](licenses/NAudio-MIT.md)。 |
 | [oleg-st / ZstdSharp](https://github.com/oleg-st/ZstdSharp/tree/0ee6121aaa173b42e68d3c6c8816a68e910e0557) | 地图缓存压缩，ZstdSharp.Port 0.8.7，见 [MIT 许可](licenses/ZstdSharp-MIT.md)。 |
 | [TakWolf / Fusion Pixel](https://github.com/TakWolf/fusion-pixel-font) | 字体按界面用字制作子集，调整基线和少量符号映射后改名 Guide12。保留 [SIL OFL 1.1](GildedWake/Art/Pixel/LICENSE-FusionPixel.txt)。 |

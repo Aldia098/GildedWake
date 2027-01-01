@@ -1,8 +1,8 @@
-using Dalamud.Bindings.ImGui;
 using Saucy.ChocoboBreeding;
 using Saucy.ChocoboRacing;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using static Saucy.ChocoboBreeding.GoalRun;
 
 namespace Saucy;
@@ -12,15 +12,22 @@ public unsafe partial class PluginUI
     private static string StarPercent(double value) =>
         value is > 0.99995 and < 1 ? ">99.99%" : value.ToString("0.##%");
 
-    private static void DrawStarForecast(BreedingStep? step, int covers, IReadOnlyList<BreedingForm> forms,
-        GoalPlanner.Goal goal)
+    private static ParentInfo GuideParent(BreedingForm parent)
     {
-        if (ChocoboRacingSession.IsEnabled || ChocoboRacingSession.IsInRace) return;
-        if (StarOdds.ForDisplay(step, forms, StarTracker.History, goal) is not { } forecast) return;
-        var label = Text(forecast.NextPair == null ? "StarPrediction" : "StarNext");
-        ImGui.TextColored(HighlightBird, $"{label}    {StarPercent(forecast.Chance)}");
+        var dye = RaceChocobo.FeatherColours.FirstOrDefault(c => c.RowId == parent.Colour);
+        string side = parent.Female ? "母鸟" : "父鸟";
+        return new($"{side}　G{parent.Pedigree} · {BagLabel(parent)}", ColourLabel(parent.Colour),
+            dye.RowId > 0 ? dye.Color & 0xffffffu : null, () => $"{StockLabel(parent)}\n{StockGenes(parent)}".TrimEnd());
+    }
 
-        Widgets.HelpMarker(ForecastHelp(forecast, covers, goal));
+    private static Forecast? ReadOdds(BreedingStep? step, int covers, IReadOnlyList<BreedingForm> forms, GoalPlanner.Goal goal)
+    {
+        if (ChocoboRacingSession.IsEnabled || ChocoboRacingSession.IsInRace ||
+            StarOdds.ForDisplay(step, forms, StarTracker.History, goal) is not { } odds) return null;
+        string hint = ForecastHelp(odds, covers, goal);
+        if (odds.NextPair is not { } pair) return new(null, StarPercent(odds.Chance), hint);
+        return new(new(GuideParent(pair.Father), GuideParent(pair.Mother), StarPercent(pair.Registered),
+            goal.Colour == 0 ? "不限" : StarPercent(pair.Colour), StarPercent(pair.Success), hint), null, null);
     }
 
     private static string ForecastHelp(StarOdds.Forecast forecast, int covers, GoalPlanner.Goal goal)
@@ -39,12 +46,5 @@ public unsafe partial class PluginUI
                 detail += $"\n{Text("StarGroup")} ×{tries}   ·   {Text("StarAny")} {StarPercent(StarOdds.Cumulative(pair.Registered, tries))}";
         }
         return detail;
-    }
-
-    private static void DrawRacerInfo(GoalPlanner.Adult? adult)
-    {
-        if (adult == null) return;
-        var stats = adult.ActualMask < 0 ? "" : $"   ·   {Text("StarActual")} {StarOdds.FullCount(adult.ActualMask)}/5";
-        ImGui.TextWrapped($"{Text("Racer")}   {ColourLabel(adult.Stock.Colour)}   G{adult.Stock.Pedigree}   Lv.{adult.Rank}{stats}   ·   {Loc.Format(Text("Sessions"), RaceChocobo.Sessions)}");
     }
 }

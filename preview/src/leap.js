@@ -1,12 +1,12 @@
 // Only fixture data is used here. The native session obtains the current round from the client.
 const inLeap=r=>!!r?.phase?.startsWith('leap');
-const leapWaiting=r=>['leapReady','leapHold','leapReview'].includes(r.phase);
+const leapWaiting=r=>['leapReady','leapHold','leapReview'].includes(r.phase)||(r.phase==='leapChest'&&!s.leapAutoLeave);
 const leapName=i=>['贝拉哈迪亚的陨落','坠落之城尼姆','妖精领舞步'][Math.floor(i/9)]+' · '+(i%9+1);
 const medalName=t=>['','金','银','铜'][t]+'奖牌';
 function leapView(settings){
  const sample=fixture.leap[s.leapMap];
  const n=upcoming().indexOf(3);
- const options=(onSite()?'':check('leapAutoStart','进场后自动开跑'))+check('leapAutoLeave','完成后自动退出成绩窗口');
+ const options=(onSite()?'':check('leapAutoStart','进场后自动开跑'))+check('leapAutoLeave','到达终点后自动确认并退出');
  return settings+sheet('leap',gateNames[3],'收集奖牌 · 抵达终点',sec(
   heading('自动跳跳乐',siteSwitch()),siteHint()+
   info('距离下场开放','<span data-clock="'+n+'">'+timeText(waitSeconds()+1200*n)+'</span>')+
@@ -43,7 +43,7 @@ function advanceLeap(){
   break;
  case 'leapReady':phase('leapPlan','读取奖牌 · 规划路线',2);break;
  case 'leapPlan':phase('leapRun','自动跳跃 · 收集奖牌',18);break;
- case 'leapRun':phase('leapChest','到达终点 · 开启宝箱',2);break;
+ case 'leapRun':phase('leapChest',s.leapAutoLeave?'到达终点 · 自动确认结束':'到达终点 · 等待手动确认',2);break;
  case 'leapChest':{
    if(!r.awarded){
     r.awarded=true;r.done++;
@@ -80,7 +80,7 @@ function leapMonitor(){
 }
 function liveLeap(){
  const r=s.run,hold=leapWaiting(r),review=r.phase==='leapReview',gave=r.phase==='leapHold';
- const main=hold?btn(gave?'继续自动跳跃':review?'退出成绩窗口':'开始跳跃',gave?'leapContinue':'advance','gold'):btn('快进到下一步','advance','gold');
+ const main=hold?btn(gave?'继续自动跳跃':review?'退出成绩窗口':r.phase==='leapChest'?'确认结束':'开始跳跃',gave?'leapContinue':'advance','gold'):btn('快进到下一步','advance','gold');
  return sheet('leap',gateNames[3],leapName(r.leapIndex),sec(heading((r.paused?'已暂停 · ':'')+r.label,'<small class="sub">加速预演</small>'),
   '<div id="monitor">'+leapMonitor()+'</div>'+
   (r.kind==='gate'?check('after','完成当前任务后结束巡回',r.stopAfter):'')+

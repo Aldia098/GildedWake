@@ -41,9 +41,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="About" xml:space="preserve">
-    <value>Info</value>
-  </data>
   <data name="AirForceOne" xml:space="preserve">
     <value>Luftwaffe, Feuer frei!</value>
   </data>
@@ -59,29 +56,17 @@
   <data name="ChocoboRacing" xml:space="preserve">
     <value>Chocobo-Rennen</value>
   </data>
-  <data name="CollapseMenu" xml:space="preserve">
-    <value>Menü einklappen</value>
-  </data>
   <data name="CuffACur" xml:space="preserve">
     <value>Hau den Gilli</value>
   </data>
   <data name="Debug" xml:space="preserve">
     <value>Debug</value>
   </data>
-  <data name="DesignedByWah" xml:space="preserve">
-    <value>Entworfen von Wah</value>
-  </data>
   <data name="EnabledX" xml:space="preserve">
     <value>Aktiviert: {0}</value>
   </data>
-  <data name="ExpandMenu" xml:space="preserve">
-    <value>Menü ausklappen</value>
-  </data>
   <data name="GATERunner" xml:space="preserve">
     <value>GATE-Automatik</value>
-  </data>
-  <data name="GATES" xml:space="preserve">
-    <value>GATES</value>
   </data>
   <data name="GoldSaucerGate" xml:space="preserve">
     <value>Gold-Saucer-GATE</value>
@@ -98,17 +83,8 @@
   <data name="KeyboundBrawler" xml:space="preserve">
     <value>Tastenschläger</value>
   </data>
-  <data name="KoFiToSupportMyGachaAddiction" xml:space="preserve">
-    <value>♥ Ko-fi (unterstützt meine Gacha-Sucht)</value>
-  </data>
   <data name="Language" xml:space="preserve">
     <value>Sprache</value>
-  </data>
-  <data name="MACHINES" xml:space="preserve">
-    <value>MASCHINEN</value>
-  </data>
-  <data name="Main" xml:space="preserve">
-    <value>Übersicht</value>
   </data>
   <data name="MiniCactpot" xml:space="preserve">
     <value>Mini-Glückskaktor</value>
@@ -122,20 +98,8 @@
   <data name="OpensTheSaucyMenu" xml:space="preserve">
     <value>Öffnet das GildedWake-Menü.</value>
   </data>
-  <data name="OTHERGAMES" xml:space="preserve">
-    <value>ANDERE SPIELE</value>
-  </data>
   <data name="OutOnALimb" xml:space="preserve">
     <value>Axt-im-Wald</value>
-  </data>
-  <data name="Play" xml:space="preserve">
-    <value>Spielen</value>
-  </data>
-  <data name="RaceAgainstNPCsOrFriends" xml:space="preserve">
-    <value>Rennen gegen NPCs oder Freunde</value>
-  </data>
-  <data name="NPCTablesOrDutyFinderMatches" xml:space="preserve">
-    <value>NPC-Tische oder Partien über die Inhaltssuche</value>
   </data>
   <data name="SaucyDToggleDebugPanels" xml:space="preserve">
     <value>/gwake d → Debug-Fenster umschalten</value>
@@ -167,12 +131,6 @@
   <data name="Stats" xml:space="preserve">
     <value>Statistik</value>
   </data>
-  <data name="StopAllAutomation" xml:space="preserve">
-    <value>Alle Automatisierung stoppen</value>
-  </data>
-  <data name="Timeline" xml:space="preserve">
-    <value>Zeitplan</value>
-  </data>
   <data name="TripleTriad" xml:space="preserve">
     <value>Triple Triad</value>
   </data>
@@ -181,9 +139,6 @@
   </data>
   <data name="WindBlows" xml:space="preserve">
     <value>Hungaaa, Hungaaa!</value>
-  </data>
-  <data name="XThisSession" xml:space="preserve">
-    <value>+{0} in dieser Sitzung</value>
   </data>
   <data name="TheFinerMiner" xml:space="preserve">
     <value>Minenmeister</value>
@@ -200,9 +155,6 @@
   <data name="DomanMahjong" xml:space="preserve">
     <value>Domanisches Mahjong</value>
   </data>
-  <data name="CACTPOT" xml:space="preserve">
-    <value>GLÜCKSKAKTOR</value>
-  </data>
   <data name="ChocoboBreeding" xml:space="preserve">
     <value>Chocobo-Zucht</value>
   </data>
@@ -217,53 +169,5 @@
   </data>
   <data name="PreparingTheZoneMapX" xml:space="preserve">
     <value>Gebietskarte wird vorbereitet · {0}%</value>
-  </data>
-  <data name="ThemeTooltip" xml:space="preserve">
-    <value>{0}-Design</value>
-  </data>
-  <data name="DalamudThemeTooltip" xml:space="preserve">
-    <value>Dalamud-Design: deine Farben aus Dalamud</value>
-  </data>
-  <data name="GATESchedule" xml:space="preserve">
-    <value>GATE-Zeitplan</value>
-  </data>
-  <data name="StartGATERunner" xml:space="preserve">
-    <value>GATE-Automatik starten</value>
-  </data>
-  <data name="StopGATERunner" xml:space="preserve">
-    <value>GATE-Automatik stoppen</value>
-  </data>
-  <data name="PlaysIt" xml:space="preserve">
-    <value>Wird gespielt</value>
-  </data>
-  <data name="Skipped" xml:space="preserve">
-    <value>Übersprungen</value>
-  </data>
-  <data name="NotSupported" xml:space="preserve">
-    <value>Nicht unterstützt</value>
-  </data>
-  <data name="NeedsBossMod" xml:space="preserve">
-    <value>Automatic avoidance</value>
-  </data>
-  <data name="Minigames" xml:space="preserve">
-    <value>Minispiele</value>
-  </data>
-  <data name="ClickToSeeTheCostsAndStart" xml:space="preserve">
-    <value>Klicken, um die Kosten zu sehen und zu starten</value>
-  </data>
-  <data name="WinYourMissingCardsFromNPCsEverywhere" xml:space="preserve">
-    <value>fehlende Karten von NPCs überall gewinnen</value>
-  </data>
-  <data name="PlayTournamentsWhileSignUpIsOpen" xml:space="preserve">
-    <value>Turniere spielen, solange die Anmeldung offen ist</value>
-  </data>
-  <data name="SignUpAndPlayAllYourCupMatches" xml:space="preserve">
-    <value>anmelden und alle Turnierpartien spielen</value>
-  </data>
-  <data name="GATEScheduleHelp" xml:space="preserve">
-    <value>Linksklick öffnet die Planung. Rechtsklick öffnet die Aktivität.</value>
-  </data>
-  <data name="MinigamesHelp" xml:space="preserve">
-    <value>Linksklick schaltet ein Spiel ein oder aus. Rechtsklick öffnet die Seite.</value>
   </data>
 </root>

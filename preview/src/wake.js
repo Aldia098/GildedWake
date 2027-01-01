@@ -1,5 +1,5 @@
 // 金碟夜航. The transparent mark uses a 48 px master. The launcher has its own 64 px night tile.
-const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.4',owner:'Aldia098'};
+const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.5',owner:'Aldia098'};
 function wakeArt(framed=false){
  const {c,g,b,l,p,o,star,path,cut}=inkGrid(framed?64:48,framed?64:48);
  const ink='#100e25',plum='#472648',umber='#924237',bronze='#d47938',amber='#ffb54c',
@@ -60,12 +60,12 @@ const wakeCredits=[
  ['PunishXIV','Saucy','金碟玩法基础'],
  ['extrant','SirenBox','Siren · 跳跳乐引擎与 27 关路线'],
  ['rooroodev','ffxivgateschedule','机遇任务时间推算'],
- ['PunishXIV','PunishLib','界面与通用组件'],
+ ['PunishXIV','PunishLib','早期界面组件'],
  ['Kagekazu','Genesis','主题与控件'],
  ['NightmareXIV','ECommons','插件公共库'],
- ['OhKannaDuh','Ocelot','Genesis 中部分控件的原型'],
+ ['OhKannaDuh','Ocelot','早期 Genesis 控件原型'],
  ['naudio','NAudio','提示音播放'],
- ['PunishXIV','WrathCombo','Genesis 中的缓动效果'],
+ ['PunishXIV','WrathCombo','早期 Genesis 缓动效果'],
  ['TakWolf','fusion-pixel-font','像素字体'],
  ['PunishXIV','MappingTheRealm','内置寻路与跨区路线'],
  ['awgil','ffxiv_navmesh','寻路组件的早期基础'],

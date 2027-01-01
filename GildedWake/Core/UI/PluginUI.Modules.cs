@@ -3,23 +3,95 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using Saucy.Arcade;
 using Saucy.JumboCactpot;
 using Saucy.KeyboundBrawler;
+using Saucy.OutOnALimb;
 using Saucy.Resources.Core;
-using Saucy.Resources.Dependencies;
 using Saucy.Resources.Games;
-using Saucy.Resources.Triad;
 using System;
+
 namespace Saucy;
 
 public unsafe partial class PluginUI
 {
-    private void DrawStarryArcade(Page page, string key, BetweenGatesActivity activity, GoldSaucerArcadeMachine machine)
+    private const int MaxCount = 99999;
+
+    private Key SlotAction(NavItem item, int goal, bool arrival)
     {
-        var run = page.Switch!;
-        bool playing = ArrivalSession.Playing(key);
-        bool started = !playing && run.IsOn();
-        bool armed = ArrivalSession.Armed(key);
+        void Itinerary() => _stars.Requested = NavItem.GateRunner;
+        if (arrival || !Enum.TryParse<BetweenGatesActivity>(item.ToString(), out var activity))
+            return new("ManageSlots", "巡回安排", Itinerary, Link: true);
+        var entries = C.GoldSaucerGates.BetweenGatesGames;
+        int count = 0;
+        foreach (var entry in entries) if (entry.Game == activity) ++count;
+        if (GoldSaucerGateRunner.IsRunning || count > 1)
+            return new("ManageSlots", count > 1 ? $"管理巡回 × {count}" : "巡回安排", Itinerary, Link: true);
+        return new("Slot", count == 0 ? "加入巡回空档" : "从巡回移除", () =>
+        {
+            // Never remove a second copy by accident or change a live runner's list.
+            if (GoldSaucerGateRunner.IsRunning) { Itinerary(); return; }
+            int index = entries.FindIndex(entry => entry.Game == activity);
+            if (count == 0 && index < 0) entries.Add(new() { Game = activity, Goal = goal });
+            else if (count == 1 && index >= 0) entries.RemoveAt(index);
+            C.Save();
+        });
+    }
+
+    private Session SessionFor(NavItem page, string label, string record, int goal = 0, string? status = null,
+        string? instructions = null)
+    {
+        var site = ArrivalKey(page)!;
+        var run = Sessions[page];
+        bool armed = ArrivalSession.Armed(site);
+        bool playing = ArrivalSession.Playing(site);
+        bool listener = ArrivalRules.Listener(site);
+        bool running = !listener && !playing && run.IsOn();
+        var flag = new Flag(armed, on => ArrivalSession.Set(site, on));
+        Key primary;
+        if (running)
+        {
+            primary = new("Run", "停止", () => run.Set(false), Stop: true);
+            status ??= RunProgress(page)?.Text;
+        }
+        else if (armed)
+            primary = new("Run", playing ? "停止并接手" : "关闭到场执行", () => ArrivalSession.Set(site, false), Stop: playing);
+        else if (listener)
+            primary = new("Run", label, () => ArrivalSession.Set(site, true), true, Hint: "只在你进场或打开游戏界面后执行。");
+        else primary = new("Run", label, () => run.Set(true), true);
+        return new(page, flag, armed && playing, SlotAction(page, goal, armed), primary, record, status, instructions);
+    }
+
+    private static Balance BalanceOf(MgpStopSettings stop) => new(
+        Setting(stop.Enabled, on => stop.Enabled = on),
+        Limit(stop.Target, 1, MgpStopSettings.MaxMgp, n => stop.Target = n));
+
+    private static MachineTune? ReadTuning(GoldSaucerArcadeMachine machine)
+    {
+        if (machine is not (GoldSaucerArcadeMachine.Limb or GoldSaucerArcadeMachine.Miner)) return null;
+        bool limb = machine == GoldSaucerArcadeMachine.Limb;
+        var tree = P.LimbManager.Cfg;
+        var ore = P.MinerManager.Cfg;
+        LimbDifficulty[] levels = [LimbDifficulty.Cactuar, LimbDifficulty.Morbol, LimbDifficulty.Titan];
+        var level = Array.IndexOf(levels, limb ? tree.LimbDifficulty : ore.Difficulty);
+        var difficulty = Options(level, ["仙人刺", "魔界花", "泰坦"], i =>
+        {
+            if (limb) tree.LimbDifficulty = levels[i];
+            else ore.Difficulty = levels[i];
+        });
+        return new(difficulty,
+            limb ? new(P.LimbManager.Bank, on => P.LimbManager.Bank = on) : new(P.MinerManager.Bank, on => P.MinerManager.Bank = on),
+            limb ? Limit(tree.Step, 1, 100, n => tree.Step = n) : Limit(ore.Step, 1, 100, n => ore.Step = n),
+            limb ? Limit(tree.MinSecondsForAnotherRound, 0, 120, n => tree.MinSecondsForAnotherRound = n)
+                : Limit(ore.MaxRoundsPerGame, 1, 99, n => ore.MaxRoundsPerGame = n),
+            () =>
+            {
+                if (limb) tree.Step = new LimbConfig().Step;
+                else ore.Step = new FinerMiner.MinerConfig().Step;
+                C.Save();
+            });
+    }
+
+    private void DrawStarryArcade(NavItem page, GoldSaucerArcadeMachine machine)
+    {
         var settings = GoldSaucerArcadeRunSession.GetSettings(machine);
-        var queue = C.GoldSaucerGates.BetweenGatesGames;
         var log = C.SessionStats;
         var (games, mgp) = machine switch
         {
@@ -31,334 +103,137 @@ public unsafe partial class PluginUI
             _ => (log.PawGamesPlayed, log.PawMGP)
         };
         var record = games == 0 ? "本次还没有记录。完成游戏后可在这里查看结果。" : $"本次已玩 {games:N0} 局    获得 {mgp:N0} 金碟币";
-        int count = Math.Clamp(settings.MatchCount, 1, GoldSaucerRunSettingsUi.MaxCount);
-        Action? adjustments = machine switch
+        void CountChanged()
         {
-            GoldSaucerArcadeMachine.Limb => P.LimbManager.DrawAdjustments,
-            GoldSaucerArcadeMachine.Miner => P.MinerManager.DrawAdjustments,
-            _ => null
-        };
-        var card = new ArcadeCard(page.Item, armed, playing, started, queue.Exists(e => e.Game == activity),
-            settings.PlayXTimes, count, GoldSaucerRunSettingsUi.MaxCount, record, started ? RunProgress(page.Item)?.Text : null);
-        var result = _view!.Arcade(card,
-            (limited, amount) => GoldSaucerRunSettingsUi.ChangeGuideCount(machine, limited, amount),
-            () => GoldSaucerRunSettingsUi.DrawGuideLimits(machine), adjustments);
-        // Debug tools are additive. Enabling them must not switch the cabinet back to the old layout.
+            if (GoldSaucerArcadeMachineHelper.IsEnabled(machine)) GoldSaucerArcadeRunSession.SyncSessionCount(machine);
+        }
+        var session = SessionFor(page, "开始游戏", record, settings.PlayXTimes ? Math.Max(1, settings.MatchCount) : 0);
+        _view!.MachinePage(session, new(
+            Setting(settings.PlayXTimes, on => { settings.PlayXTimes = on; CountChanged(); }),
+            Limit(settings.MatchCount, 1, MaxCount, n => { settings.MatchCount = n; CountChanged(); }),
+            BalanceOf(settings.MgpStop),
+            Setting(settings.EnableFakeBreak, on =>
+            {
+                settings.EnableFakeBreak = on;
+                if (on) GoldSaucerArcadeFakeBreak.ResetPlayWindow(machine);
+                else GoldSaucerArcadeFakeBreak.Clear(machine);
+            }),
+            Limit(settings.FakeBreakPlayMinutes, 1, 1440, n => settings.FakeBreakPlayMinutes = n),
+            Limit(settings.FakeBreakMinutes, 1, 120, n => settings.FakeBreakMinutes = n),
+            Setting(settings.RetainerBellTrips, on => settings.RetainerBellTrips = on),
+            settings.EnableFakeBreak && GoldSaucerArcadeFakeBreak.TryGetStatusLine(machine, out var msg) ? msg : null,
+            ReadTuning(machine), Setting(C.LogOutAfterArcadeRun, on => C.LogOutAfterArcadeRun = on)));
         if (C.ShowDebugUi && ImGui.CollapsingHeader($"{CoreStrings.Debug}###CabinetDebug{machine}"))
         {
-            _view.Section("CabinetDebug", 285, () =>
+            _view.DebugSection("CabinetDebug", 285, () =>
             {
                 if (machine == GoldSaucerArcadeMachine.Limb) P.LimbManager.DrawDebug();
                 else if (machine == GoldSaucerArcadeMachine.Miner) P.MinerManager.DrawDebug();
                 else ArcadePlayer.Find(machine)?.DrawDebug();
             });
         }
-        switch (result)
-        {
-            case GameButton.Arrival:
-                ArrivalSession.Set(key, !armed);
-                break;
-            case GameButton.StartStop:
-                // The stepper updates both the durable count and the legacy draft. Never
-                // replace a loaded value with a draft that has not been edited this session.
-                if (started || !armed) run.Set(!started);
-                break;
-            case GameButton.Enroll:
-                queue.Add(new() { Game = activity, Goal = settings.PlayXTimes ? count : 0 });
-                C.Save();
-                break;
-        }
     }
 
-    private static void DrawArcadePanel(GoldSaucerArcadeMachine machine)
+    private void DrawGuideActivity(NavItem page)
     {
-        var player = ArcadePlayer.Find(machine)!;
-        if (C.ShowDebugUi)
+        var gates = C.GoldSaucerGates;
+        Flag? move = page switch
         {
-            SaucyWidgets.Tabs($"###Arcade{machine}",
-                ($"{CoreStrings.Main}###SaucyArcadeMain{machine}", player.DrawSettings),
-                ($"{CoreStrings.Debug}###SaucyArcadeDebug{machine}", player.DrawDebug));
-        }
-        else
+            NavItem.SliceIsRight => Setting(gates.SliceIsRightAutoMovement, on => gates.SliceIsRightAutoMovement = on,
+                "识别竹筒与冲撞范围，向附近的安全位置移动。按方向键接管本场。"),
+            NavItem.AnyWayTheWindBlows => Setting(gates.WindBlowsAutoMovement, on => gates.WindBlowsAutoMovement = on,
+                GamesStrings.PathfindsYouOntoTheSafeSpotWhileYouAreOffIt),
+            _ => null
+        };
+        string? hint = page switch
         {
-            player.DrawSettings();
-        }
+            NavItem.SliceIsRight => move!.Value.On ? "自行报名，进场后自动避开落下的刀刃。" : "自行报名，进场后只提示落刀范围。",
+            NavItem.AnyWayTheWindBlows => move!.Value.On ? "自行报名，进场后自动移到安全点。" : "自行报名，进场后只标出安全点。",
+            _ => null
+        };
+        _view!.ActivityPage(SessionFor(page, "进场后执行", "", instructions: hint), move);
     }
 
-    private void DrawLimbPanel()
+    private void DrawTyping(NavItem page)
     {
-        if (C.ShowDebugUi)
-        {
-            SaucyWidgets.Tabs("###Limb",
-                ($"{CoreStrings.Main}###SaucyLimbMain", P.LimbManager.DrawSettings),
-                ($"{CoreStrings.Debug}###SaucyLimbDebug", P.LimbManager.DrawDebug));
-        }
-        else
-        {
-            P.LimbManager.DrawSettings();
-        }
-    }
-
-    private void DrawMinerPanel()
-    {
-        if (C.ShowDebugUi)
-        {
-            SaucyWidgets.Tabs("###Miner",
-                ($"{CoreStrings.Main}###SaucyMinerMain", P.MinerManager.DrawSettings),
-                ($"{CoreStrings.Debug}###SaucyMinerDebug", P.MinerManager.DrawDebug));
-        }
-        else
-        {
-            P.MinerManager.DrawSettings();
-        }
-    }
-
-    private static void DrawSliceIsRightPanel()
-    {
-        SaucyTheme.DrawSection(GamesStrings.Options, null, () =>
-        {
-            ImGui.TextWrapped(GamesStrings.DrawsSliceAndAoEMarkersDuringTheGATE);
-            var autoMove = C.GoldSaucerGates.SliceIsRightAutoMovement;
-            if (Widgets.SwitchRow("自动避让", ref autoMove))
+        var log = C.SessionStats;
+        var record = log.BrawlerGamesPlayed == 0 ? "" :
+            $"本次已玩 {log.BrawlerGamesPlayed:N0} 局    获得 {log.BrawlerMGP:N0} 金碟币、{log.BrawlerMGC:N0} 魔光币";
+        var im = InventoryManager.Instance();
+        var balance = im == null ? null :
+            $"当前魔光币 {im->GetInventoryItemCount(KeyboundBrawlerAutomation.MgcItemId, false, false, false):N0} / {KeyboundBrawlerAutomation.MgcCap:N0}";
+        var queue = KeyboundBrawlerAutomation.KeyboundBrawlerAutoQueue;
+        string? status = Sessions[page].IsOn() && queue ? Loc.T(KeyboundBrawlerAutomation.BrawlerStatus) +
+            (C.KeyboundBrawlerPlayXTimes ? $" · 还剩 {KeyboundBrawlerAutomation.RemainingMatches} 局" : "") : null;
+        _view!.TypingPage(SessionFor(page, "开始挑战", record, status: status), new(
+            new(queue, on => KeyboundBrawlerAutomation.KeyboundBrawlerAutoQueue = on),
+            Setting(C.KeyboundBrawlerPlayXTimes, on => C.KeyboundBrawlerPlayXTimes = on),
+            Limit(C.KeyboundBrawlerMatchCount, 1, MaxCount, n => C.KeyboundBrawlerMatchCount = n),
+            Setting(C.KeyboundBrawlerOpenAutomatically, on => C.KeyboundBrawlerOpenAutomatically = on),
+            Limit(C.KeyboundBrawlerMinMsPerCharacter, 100, 2000, n =>
             {
-                C.GoldSaucerGates.SliceIsRightAutoMovement = autoMove;
-                C.Save();
-            }
-
-            if (autoMove)
-                ImGui.TextWrapped("识别竹筒与冲撞范围，向附近的安全位置移动。按方向键接管本场。");
-        });
-
+                C.KeyboundBrawlerMinMsPerCharacter = n;
+                C.KeyboundBrawlerMaxMsPerCharacter = Math.Clamp(C.KeyboundBrawlerMaxMsPerCharacter, n, 2000);
+            }),
+            Limit(C.KeyboundBrawlerMaxMsPerCharacter, C.KeyboundBrawlerMinMsPerCharacter, 2000, n => C.KeyboundBrawlerMaxMsPerCharacter = n),
+            Limit(C.KeyboundBrawlerRequeueDelaySeconds, 0, MaxCount, n => C.KeyboundBrawlerRequeueDelaySeconds = n),
+            Setting(C.KeyboundBrawlerStopAtMgcCap, on => C.KeyboundBrawlerStopAtMgcCap = on),
+            balance, KeyboundBrawlerAutomation.ScanFailed ? GamesStrings.ThisGameVersionIsNotSupportedByTheCurrentActionSignature : null));
     }
 
-    private static void DrawWindBlowsPanel()
+    private void DrawTickets(NavItem page)
     {
-        SaucyTheme.DrawSection(GamesStrings.Options, null, () =>
+        var gates = C.GoldSaucerGates;
+        var player = Svc.PlayerState.ContentId;
+        if (page == NavItem.MiniCactpot)
         {
-            ImGui.TextWrapped(GamesStrings.ShowsTheStatisticalSafeSpotDuringTheGATE);
-            var autoMove = C.GoldSaucerGates.WindBlowsAutoMovement;
-            if (Widgets.SwitchRow(GamesStrings.AutomaticMovement, ref autoMove))
-            {
-                C.GoldSaucerGates.WindBlowsAutoMovement = autoMove;
-                C.Save();
-            }
-
-            if (autoMove)
-            {
-                ImGui.TextWrapped(GamesStrings.PathfindsYouOntoTheSafeSpotWhileYouAreOffIt);
-            }
-        });
-
-    }
-
-    private static void DrawAirForcePanel() =>
-        SaucyTheme.DrawSection(GamesStrings.Options, null, static () => ImGui.TextWrapped(
-            GamesStrings.RunsAutomaticallyWhenEnabledPlaysTheAirForceOneRideShootingM));
-
-    private static void DrawKeyboundBrawlerPanel()
-    {
-        SaucyTheme.DrawSection(GamesStrings.Options, null, DrawKeyboundBrawlerPanelBody);
-    }
-
-    private static void DrawKeyboundBrawlerPanelBody()
-    {
-        var openAutomatically = C.KeyboundBrawlerOpenAutomatically;
-        if (Widgets.CheckRow(GamesStrings.OpenWindowWhenAMatchStarts, ref openAutomatically))
-        {
-            C.KeyboundBrawlerOpenAutomatically = openAutomatically;
-            C.Save();
-        }
-
-        if (!UsingGuide || !ArrivalSession.Armed(ModuleNames.KeyboundBrawler))
-            DrawKeyboundQueueOptions();
-
-        DrawKeyboundTypingOptions();
-    }
-
-    private static void DrawKeyboundQueueOptions()
-    {
-        var autoQueue = KeyboundBrawlerAutomation.KeyboundBrawlerAutoQueue;
-        if (Widgets.SwitchRow(GamesStrings.EnableAutoQueue, ref autoQueue))
-        {
-            KeyboundBrawlerAutomation.KeyboundBrawlerAutoQueue = autoQueue;
-        }
-
-        if (autoQueue)
-        {
-            ImGui.TextDisabled(Loc.T(KeyboundBrawlerAutomation.BrawlerStatus));
-        }
-
-        DrawKeyboundBrawlerStopConditions();
-
-        var requeueDelay = C.KeyboundBrawlerRequeueDelaySeconds;
-        if (Widgets.NumberRow(GamesStrings.DelayBeforeNextQueueSeconds, ref requeueDelay, 0, GoldSaucerRunSettingsUi.MaxCount))
-        {
-            C.KeyboundBrawlerRequeueDelaySeconds = requeueDelay;
-            C.Save();
-        }
-    }
-
-    private static void DrawKeyboundTypingOptions()
-    {
-        var min = C.KeyboundBrawlerMinMsPerCharacter;
-        if (Widgets.NumberRow(GamesStrings.MinimumTypingTimePerCharacterMs, ref min, 100, 2000))
-        {
-            C.KeyboundBrawlerMinMsPerCharacter = min;
-            C.KeyboundBrawlerMaxMsPerCharacter = Math.Clamp(C.KeyboundBrawlerMaxMsPerCharacter, C.KeyboundBrawlerMinMsPerCharacter, 2000);
-            C.Save();
-        }
-
-        var max = C.KeyboundBrawlerMaxMsPerCharacter;
-        if (Widgets.NumberRow(GamesStrings.MaximumTypingTimePerCharacterMs, ref max, C.KeyboundBrawlerMinMsPerCharacter, 2000))
-        {
-            C.KeyboundBrawlerMaxMsPerCharacter = max;
-            C.Save();
-        }
-
-        if (KeyboundBrawlerAutomation.ScanFailed)
-        {
-            ImGui.TextDisabled(GamesStrings.ThisGameVersionIsNotSupportedByTheCurrentActionSignature);
-        }
-
-        const string phrase = "An Unforgettable Night";
-        ImGui.TextDisabled(Loc.Format(GamesStrings.TypingXTakesXToXSeconds,
-            phrase,
-            C.KeyboundBrawlerMinMsPerCharacter * phrase.Length / 1000f,
-            C.KeyboundBrawlerMaxMsPerCharacter * phrase.Length / 1000f));
-    }
-
-    private static void DrawKeyboundBrawlerStopConditions()
-    {
-        var stopAtCap = C.KeyboundBrawlerStopAtMgcCap;
-        var inventory = InventoryManager.Instance();
-        var owned = inventory == null ? null : $"({inventory->GetInventoryItemCount(KeyboundBrawlerAutomation.MgcItemId, false, false, false)})";
-        if (Widgets.CheckRow(Loc.Format(GamesStrings.StopAtTheMGCCapOfX, KeyboundBrawlerAutomation.MgcCap), ref stopAtCap, warning: owned))
-        {
-            C.KeyboundBrawlerStopAtMgcCap = stopAtCap;
-            C.Save();
-        }
-
-        DrawBrawlerMatchCount();
-        if (C.KeyboundBrawlerPlayXTimes)
-        {
-            ImGui.TextDisabled(Loc.Format(TriadStrings.MatchesLeftThisSessionX, KeyboundBrawlerAutomation.RemainingMatches));
-        }
-    }
-
-    private static void DrawBrawlerMatchCount()
-    {
-        var playXTimes = C.KeyboundBrawlerPlayXTimes;
-        if (Widgets.CheckRow(TriadStrings.FixedMatchCount, ref playXTimes))
-        {
-            C.KeyboundBrawlerPlayXTimes = playXTimes;
-            C.Save();
-        }
-
-        if (!playXTimes)
-        {
+            int seen = MiniCactpot.MiniCactpot.Completed;
+            var record = seen == 0 ? "" : $"本次已刮 {seen} 张";
+            bool done = gates.MiniCactpotDoneUntilUtc.TryGetValue(player, out var until) && DateTime.UtcNow < until;
+            var status = seen > 0 && !C.ScratchAllTickets && ArrivalSession.Armed(ModuleNames.MiniCactpot)
+                ? "本次已刮一张。再次开启后可继续。" : null;
+            _view!.ScratchPage(SessionFor(page, "打开后刮奖", record, status: status),
+                Setting(C.ScratchAllTickets, on => C.ScratchAllTickets = on),
+                done ? "巡回已结束" : "以柜台为准");
             return;
         }
 
-        var count = Math.Max(1, C.KeyboundBrawlerMatchCount);
-        if (Widgets.NumberRow(TriadStrings.HowManyTimes, ref count, 1, GoldSaucerRunSettingsUi.MaxCount))
+        var cfg = C.JumboCactpot;
+        bool specific = cfg.NumberMode == JumboCactpotNumberMode.Specific;
+        string[] digits = new string[cfg.Limit];
+        for (int i = 0; i < digits.Length; ++i)
+            digits[i] = specific ? cfg.GetTicketNumber(i) ?? "" : cfg.TryNumber(i, out int number) ? number.ToString("D4") : "0000";
+        void SetTicket(int i, string text)
         {
-            C.KeyboundBrawlerMatchCount = count;
+            if (i == 0) cfg.Ticket1Number = text;
+            else if (i == 1) cfg.Ticket2Number = text;
+            else cfg.Ticket3Number = text;
+        }
+        void Roll()
+        {
+            cfg.Roll();
+            if (!specific) return;
+            for (int i = 0; i < cfg.Limit; ++i) SetTicket(i, Random.Shared.Next(10000).ToString("D4"));
             C.Save();
         }
+        int submitted = JumboCactpot.JumboCactpot.Submitted;
+        var run = SessionFor(page, "柜台购券", submitted == 0 ? "" : $"本次已提交 {submitted} 张，购券结果以柜台为准。");
+        bool valid = cfg.Valid();
+        if (!valid && !run.Arrival.On)
+            run = run with { Start = run.Start with { Press = null }, Arrival = run.Arrival with { Set = null } };
+        _view!.LotteryPage(run, new(Options(specific ? 1 : 0, ["随机选号", "指定四位号码"],
+            i => cfg.NumberMode = (JumboCactpotNumberMode)i), specific,
+            Limit(cfg.Limit, 1, 3, n => cfg.TicketCount = n), digits,
+            (i, text) => { SetTicket(i, text); C.Save(); }, Roll, valid,
+            gates.JumboCactpotDoneUntilUtc.TryGetValue(player, out var week) && DateTime.UtcNow < week ?
+                "本周巡回已结束。" : null));
     }
 
-    private static void DrawMiniCactpotPanel() =>
-        SaucyTheme.DrawSection(GamesStrings.Options, null, static () => ImGui.TextWrapped(
-            GamesStrings.PlaysMiniCactpotAutomaticallyWhenYouOpenTheDailyScratcherAtT));
-
-    private static void DrawJumboCactpotPanel()
+    private struct BannerInfo
     {
-        SaucyTheme.DrawSection(GamesStrings.Options, null, DrawJumboCactpotPanelBody);
-    }
-
-    private static void DrawJumboCactpotPanelBody()
-    {
-        ImGui.TextWrapped(GamesStrings.UseSaucyJumboGoOrTalkToTheCactpotCashierYourself);
-
-        ImGui.Spacing();
-        ImGui.TextUnformatted(GamesStrings.NumberSelection);
-        var numberMode = C.JumboCactpot.NumberMode;
-        var save = false;
-        if (Widgets.Radio(GamesStrings.Random, numberMode == JumboCactpotNumberMode.Random))
-        {
-            numberMode = JumboCactpotNumberMode.Random;
-            save = true;
-        }
-
-        ImGui.SameLine();
-        if (Widgets.Radio(GamesStrings.SpecificNumbers, numberMode == JumboCactpotNumberMode.Specific))
-        {
-            numberMode = JumboCactpotNumberMode.Specific;
-            save = true;
-        }
-
-        if (save)
-        {
-            C.JumboCactpot.NumberMode = numberMode;
-            C.Save();
-        }
-
-        var specificEnabled = numberMode == JumboCactpotNumberMode.Specific;
-        if (!specificEnabled)
-        {
-            ImGui.BeginDisabled();
-        }
-
-        var ticket1 = C.JumboCactpot.Ticket1Number;
-        var ticket2 = C.JumboCactpot.Ticket2Number;
-        var ticket3 = C.JumboCactpot.Ticket3Number;
-        save |= DrawJumboTicketNumberField(GamesStrings.Ticket1100MGP, ref ticket1);
-        save |= DrawJumboTicketNumberField(GamesStrings.Ticket2150MGP, ref ticket2);
-        save |= DrawJumboTicketNumberField(GamesStrings.Ticket3200MGP, ref ticket3);
-        if (save)
-        {
-            C.JumboCactpot.Ticket1Number = ticket1;
-            C.JumboCactpot.Ticket2Number = ticket2;
-            C.JumboCactpot.Ticket3Number = ticket3;
-        }
-
-        if (!specificEnabled)
-        {
-            ImGui.EndDisabled();
-        }
-
-        if (save)
-        {
-            C.Save();
-        }
-
-        if (specificEnabled)
-        {
-            ImGui.TextDisabled(GamesStrings.LeaveATicketBlankToRandomizeThatPurchase);
-        }
-    }
-
-    private static bool DrawJumboTicketNumberField(string label, ref string value)
-    {
-        var buffer = value ?? string.Empty;
-        if (buffer.Length > 4)
-        {
-            buffer = buffer[..4];
-        }
-
-        if (!ImGui.InputText(label, ref buffer, 4, ImGuiInputTextFlags.CharsDecimal))
-        {
-            return false;
-        }
-
-        buffer = buffer.Trim();
-        if (string.Equals(buffer, value, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        value = buffer;
-        return true;
+        public int Mgp;
+        public int SessionDelta;
+        public string ModuleStatus;
     }
 
     private static BannerInfo BuildBannerInfo()
@@ -407,23 +282,23 @@ public unsafe partial class PluginUI
         {
             status = ModuleDisplayNames.FinerMiner;
         }
-        else if (C.IsModuleEnabled(ModuleNames.SliceIsRight) && (!UsingGuide || ArrivalSession.Playing(ModuleNames.SliceIsRight)))
+        else if (C.IsModuleEnabled(ModuleNames.SliceIsRight) && (ArrivalSession.Playing(ModuleNames.SliceIsRight)))
         {
             status = ModuleDisplayNames.SliceIsRight;
         }
-        else if (C.IsModuleEnabled(ModuleNames.AnyWayTheWindBlows) && (!UsingGuide || ArrivalSession.Playing(ModuleNames.AnyWayTheWindBlows)))
+        else if (C.IsModuleEnabled(ModuleNames.AnyWayTheWindBlows) && (ArrivalSession.Playing(ModuleNames.AnyWayTheWindBlows)))
         {
             status = ModuleDisplayNames.AnyWayTheWindBlows;
         }
-        else if (C.IsModuleEnabled(ModuleNames.AirForceOne) && (!UsingGuide || ArrivalSession.Playing(ModuleNames.AirForceOne)))
+        else if (C.IsModuleEnabled(ModuleNames.AirForceOne) && (ArrivalSession.Playing(ModuleNames.AirForceOne)))
         {
             status = ModuleDisplayNames.AirForceOne;
         }
-        else if (C.IsModuleEnabled(ModuleNames.MiniCactpot) && (!UsingGuide || ArrivalSession.Playing(ModuleNames.MiniCactpot)))
+        else if (C.IsModuleEnabled(ModuleNames.MiniCactpot) && (ArrivalSession.Playing(ModuleNames.MiniCactpot)))
         {
             status = ModuleDisplayNames.MiniCactpot;
         }
-        else if (C.IsModuleEnabled(ModuleNames.JumboCactpot) && (!UsingGuide || ArrivalSession.Playing(ModuleNames.JumboCactpot)))
+        else if (C.IsModuleEnabled(ModuleNames.JumboCactpot) && (ArrivalSession.Playing(ModuleNames.JumboCactpot)))
         {
             status = ModuleDisplayNames.JumboCactpot;
         }
@@ -432,9 +307,7 @@ public unsafe partial class PluginUI
             status = ModuleDisplayNames.Idle;
         }
 
-        var sessionDelta = C.SessionStats.MGPWon + C.SessionStats.CuffMGP + C.SessionStats.LimbMGP + C.SessionStats.MinerMGP +
-                           C.SessionStats.StrikerMGP + C.SessionStats.TossMGP + C.SessionStats.PawMGP +
-                           C.SessionStats.AirForceMGP + C.SessionStats.BrawlerMGP + C.SessionStats.TournamentMGP;
+        var sessionDelta = (int)Math.Clamp(C.SessionStats.Income - C.SessionStats.SpentMgp, int.MinValue, int.MaxValue);
 
         return new()
         {

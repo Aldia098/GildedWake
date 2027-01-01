@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // 2026-12-31. Saucy session adapter for SirenBox/LeapOfFaith by Siren. See NOTICE.md.
-using System;
-using System.Linq;
 using Dalamud.Game.ClientState.Conditions;
 using SirenBox.LeapOfFaith;
+using System;
+using System.Linq;
 
 namespace Saucy;
 
@@ -86,7 +86,7 @@ internal static class LeapSession
             }
             movement = new Movement();
             pilot = new Autopilot(movement);
-            signup = new Signup(pilot, Busy);
+            signup = new Signup(Busy);
             flow = new LeapFlow(mode, Svc.PlayerState.ContentId, latestEntry);
             summary = "";
             missingDataSince = 0;
@@ -140,26 +140,23 @@ internal static class LeapSession
                     Stop(pilot.Completed ? $"已完成 · 奖牌 {pilot.Collected.Count} 枚 · 失误 {pilot.Failures} 次" : "已离开跳跳乐。");
                     return;
                 case LeapAction.Register:
-                    signup.Update(true, false);
+                    signup.Update();
                     if (signup.Exhausted) Stop(signup.Message);
                     return;
                 case LeapAction.OnEntry:
-                    signup.Update(false, false);
+                    signup.OnEntry();
                     pilot.BeginRound();
                     if (LeapFlow.StartOnEntry(flow.Mode, settings.LeapAutoStart))
                         pilot.Start();
                     return;
                 case LeapAction.InCourse:
                     var running = pilot.Active;
-                    pilot.Update();
-                    if (running && !pilot.Active)
-                    {
-                        if (pilot.Completed)
-                            Svc.Chat.Print($"跳跳乐完成 · 奖牌 {pilot.Collected.Count} 枚 · 失误 {pilot.Failures} 次");
-                        else
-                            Svc.Chat.Print(pilot.Message);
-                    }
-                    signup.Update(false, settings.LeapAutoLeave);
+                    var scored = pilot.Completed;
+                    pilot.Update(settings.LeapAutoLeave);
+                    if (!scored && pilot.Completed)
+                        Svc.Chat.Print($"跳跳乐已结算 · 奖牌 {pilot.Collected.Count} 枚 · 失误 {pilot.Failures} 次");
+                    if (running && !pilot.Active && !pilot.Completed)
+                        Svc.Chat.Print(pilot.Message);
                     return;
             }
         }

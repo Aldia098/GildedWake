@@ -13,7 +13,7 @@ public partial class PluginUI
         // on 14-16px menu text, without compositing a second displaced copy of the text.
         public static float InkWeight(int logical) => logical is >= 14 and <= 17 ? 1.45f : 1.32f;
         public static readonly string[] Options = ["按原稿（最高 175%）", "跟随卫月", "100%", "125%", "150%", "175%", "200%"];
-        public static ReadOnlySpan<int> DisplaySizes => [12, 14, 15, 17, 19, 20, 22, 24];
+        public static ReadOnlySpan<int> DisplaySizes => [12, 13, 14, 15, 17, 18, 19, 20, 22, 24];
 
         public static float Scale(float host, int choice)
         {

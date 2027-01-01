@@ -45,57 +45,9 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string _1CachedDeck {
-            get {
-                return ResourceManager.GetString("_1CachedDeck", resourceCulture);
-            }
-        }
-
-        internal static string AcceptsMatchInvitesSelectsADeckAndPlaysThroughRematchesTurnO {
-            get {
-                return ResourceManager.GetString("AcceptsMatchInvitesSelectsADeckAndPlaysThroughRematchesTurnO", resourceCulture);
-            }
-        }
-
-        internal static string All {
-            get {
-                return ResourceManager.GetString("All", resourceCulture);
-            }
-        }
-
-        internal static string AtMatchPrepBuildsADeckFromYourOwnedCardsWhenNoValidCacheOrEx {
-            get {
-                return ResourceManager.GetString("AtMatchPrepBuildsADeckFromYourOwnedCardsWhenNoValidCacheOrEx", resourceCulture);
-            }
-        }
-
-        internal static string AtMatchPrepLoadsAMatchingCachedDeckIntoProfileSlot5WhenOneEx {
-            get {
-                return ResourceManager.GetString("AtMatchPrepLoadsAMatchingCachedDeckIntoProfileSlot5WhenOneEx", resourceCulture);
-            }
-        }
-
-        internal static string AutoPickBestDeck {
-            get {
-                return ResourceManager.GetString("AutoPickBestDeck", resourceCulture);
-            }
-        }
-
         internal static string BuildDeck {
             get {
                 return ResourceManager.GetString("BuildDeck", resourceCulture);
-            }
-        }
-
-        internal static string BuildingDeckForX {
-            get {
-                return ResourceManager.GetString("BuildingDeckForX", resourceCulture);
-            }
-        }
-
-        internal static string BuildOptimizedDeck {
-            get {
-                return ResourceManager.GetString("BuildOptimizedDeck", resourceCulture);
             }
         }
 
@@ -129,12 +81,6 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string CancelsABackgroundDeckBuildAfterThisLongIfTheBuildIsNotFinis {
-            get {
-                return ResourceManager.GetString("CancelsABackgroundDeckBuildAfterThisLongIfTheBuildIsNotFinis", resourceCulture);
-            }
-        }
-
         internal static string CardInfo {
             get {
                 return ResourceManager.GetString("CardInfo", resourceCulture);
@@ -153,33 +99,9 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string CardsOwnedX {
-            get {
-                return ResourceManager.GetString("CardsOwnedX", resourceCulture);
-            }
-        }
-
         internal static string CardX {
             get {
                 return ResourceManager.GetString("CardX", resourceCulture);
-            }
-        }
-
-        internal static string ChallengeAnNPCOnceToLoadYourProfileDecksHere {
-            get {
-                return ResourceManager.GetString("ChallengeAnNPCOnceToLoadYourProfileDecksHere", resourceCulture);
-            }
-        }
-
-        internal static string ChooseWhenSaucyStopsPlayingOnPluginLoadNoOptionIsSelectedAnd {
-            get {
-                return ResourceManager.GetString("ChooseWhenSaucyStopsPlayingOnPluginLoadNoOptionIsSelectedAnd", resourceCulture);
-            }
-        }
-
-        internal static string ClearDeckCacheForThisCharacter {
-            get {
-                return ResourceManager.GetString("ClearDeckCacheForThisCharacter", resourceCulture);
             }
         }
 
@@ -207,63 +129,15 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string DeckX {
-            get {
-                return ResourceManager.GetString("DeckX", resourceCulture);
-            }
-        }
-
-        internal static string DeletesOptimizedDeckCacheJsonForTheLoggedInCharacter {
-            get {
-                return ResourceManager.GetString("DeletesOptimizedDeckCacheJsonForTheLoggedInCharacter", resourceCulture);
-            }
-        }
-
-        internal static string Dependencies {
-            get {
-                return ResourceManager.GetString("Dependencies", resourceCulture);
-            }
-        }
-
-        internal static string DonTStartABackgroundDeckBuildWhenYouTargetAnNPCYouVeAlreadyB {
-            get {
-                return ResourceManager.GetString("DonTStartABackgroundDeckBuildWhenYouTargetAnNPCYouVeAlreadyB", resourceCulture);
-            }
-        }
-
         internal static string EnablesTripleTriadAutomationOnArrival {
             get {
                 return ResourceManager.GetString("EnablesTripleTriadAutomationOnArrival", resourceCulture);
             }
         }
 
-        internal static string FarmAllNPCCardsOnce {
-            get {
-                return ResourceManager.GetString("FarmAllNPCCardsOnce", resourceCulture);
-            }
-        }
-
-        internal static string FixedMatchCount {
-            get {
-                return ResourceManager.GetString("FixedMatchCount", resourceCulture);
-            }
-        }
-
-        internal static string GameRecommended {
-            get {
-                return ResourceManager.GetString("GameRecommended", resourceCulture);
-            }
-        }
-
         internal static string GameStats {
             get {
                 return ResourceManager.GetString("GameStats", resourceCulture);
-            }
-        }
-
-        internal static string GoldSaucerCardSearchPanels {
-            get {
-                return ResourceManager.GetString("GoldSaucerCardSearchPanels", resourceCulture);
             }
         }
 
@@ -276,18 +150,6 @@ namespace Saucy.Resources.Triad {
         internal static string HideCompletedNPCs {
             get {
                 return ResourceManager.GetString("HideCompletedNPCs", resourceCulture);
-            }
-        }
-
-        internal static string HoldCtrlWhileClickingToClearTheCacheForThisCharacter {
-            get {
-                return ResourceManager.GetString("HoldCtrlWhileClickingToClearTheCacheForThisCharacter", resourceCulture);
-            }
-        }
-
-        internal static string HowManyTimes {
-            get {
-                return ResourceManager.GetString("HowManyTimes", resourceCulture);
             }
         }
 
@@ -306,18 +168,6 @@ namespace Saucy.Resources.Triad {
         internal static string InstallOrUpdateMappingTheRealmToTravelToThisNPC {
             get {
                 return ResourceManager.GetString("InstallOrUpdateMappingTheRealmToTravelToThisNPC", resourceCulture);
-            }
-        }
-
-        internal static string InstallQuestionableQstToStartQuestsFromSaucy {
-            get {
-                return ResourceManager.GetString("InstallQuestionableQstToStartQuestsFromSaucy", resourceCulture);
-            }
-        }
-
-        internal static string InstallQuestionableQstToStartThisQuest {
-            get {
-                return ResourceManager.GetString("InstallQuestionableQstToStartThisQuest", resourceCulture);
             }
         }
 
@@ -345,12 +195,6 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string LinuxWineXLCoreSteamDeckDeckBuildsAreCappedToHalfYourLogical {
-            get {
-                return ResourceManager.GetString("LinuxWineXLCoreSteamDeckDeckBuildsAreCappedToHalfYourLogical", resourceCulture);
-            }
-        }
-
         internal static string LoadingCardData {
             get {
                 return ResourceManager.GetString("LoadingCardData", resourceCulture);
@@ -360,18 +204,6 @@ namespace Saucy.Resources.Triad {
         internal static string LoadingNPCData {
             get {
                 return ResourceManager.GetString("LoadingNPCData", resourceCulture);
-            }
-        }
-
-        internal static string LogInToViewCachedDecks {
-            get {
-                return ResourceManager.GetString("LogInToViewCachedDecks", resourceCulture);
-            }
-        }
-
-        internal static string LogOutWhenRunCompletes {
-            get {
-                return ResourceManager.GetString("LogOutWhenRunCompletes", resourceCulture);
             }
         }
 
@@ -387,12 +219,6 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string MatchRegistrationOpen {
-            get {
-                return ResourceManager.GetString("MatchRegistrationOpen", resourceCulture);
-            }
-        }
-
         internal static string MGPPerMatch {
             get {
                 return ResourceManager.GetString("MGPPerMatch", resourceCulture);
@@ -402,30 +228,6 @@ namespace Saucy.Resources.Triad {
         internal static string MGPX {
             get {
                 return ResourceManager.GetString("MGPX", resourceCulture);
-            }
-        }
-
-        internal static string Min {
-            get {
-                return ResourceManager.GetString("Min", resourceCulture);
-            }
-        }
-
-        internal static string MissingCardsOnly {
-            get {
-                return ResourceManager.GetString("MissingCardsOnly", resourceCulture);
-            }
-        }
-
-        internal static string NoCachedDecks {
-            get {
-                return ResourceManager.GetString("NoCachedDecks", resourceCulture);
-            }
-        }
-
-        internal static string NoCachedDecksYet {
-            get {
-                return ResourceManager.GetString("NoCachedDecksYet", resourceCulture);
             }
         }
 
@@ -465,27 +267,9 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string NoOptimizedDecksSavedForThisCharacterYet {
-            get {
-                return ResourceManager.GetString("NoOptimizedDecksSavedForThisCharacterYet", resourceCulture);
-            }
-        }
-
-        internal static string NoStopConditionRunsUntilAutomationIsDisabled {
-            get {
-                return ResourceManager.GetString("NoStopConditionRunsUntilAutomationIsDisabled", resourceCulture);
-            }
-        }
-
         internal static string NotAvailable {
             get {
                 return ResourceManager.GetString("NotAvailable", resourceCulture);
-            }
-        }
-
-        internal static string Notifications {
-            get {
-                return ResourceManager.GetString("Notifications", resourceCulture);
             }
         }
 
@@ -501,12 +285,6 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string NotSupportedInQuestionableYet {
-            get {
-                return ResourceManager.GetString("NotSupportedInQuestionableYet", resourceCulture);
-            }
-        }
-
         internal static string NoUsableDecks {
             get {
                 return ResourceManager.GetString("NoUsableDecks", resourceCulture);
@@ -516,18 +294,6 @@ namespace Saucy.Resources.Triad {
         internal static string NPC {
             get {
                 return ResourceManager.GetString("NPC", resourceCulture);
-            }
-        }
-
-        internal static string NPCOpenMatchRegistrationToListMissingCards {
-            get {
-                return ResourceManager.GetString("NPCOpenMatchRegistrationToListMissingCards", resourceCulture);
-            }
-        }
-
-        internal static string NPCReadingMatchRegistration {
-            get {
-                return ResourceManager.GetString("NPCReadingMatchRegistration", resourceCulture);
             }
         }
 
@@ -555,39 +321,9 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string NPCX2 {
-            get {
-                return ResourceManager.GetString("NPCX2", resourceCulture);
-            }
-        }
-
-        internal static string OpenCardPacksAndSellSpareCards {
-            get {
-                return ResourceManager.GetString("OpenCardPacksAndSellSpareCards", resourceCulture);
-            }
-        }
-
         internal static string OpenCardPacksAndSellSpareCardsHelp {
             get {
                 return ResourceManager.GetString("OpenCardPacksAndSellSpareCardsHelp", resourceCulture);
-            }
-        }
-
-        internal static string OpeningWinChanceX {
-            get {
-                return ResourceManager.GetString("OpeningWinChanceX", resourceCulture);
-            }
-        }
-
-        internal static string OpenSoundFolderDropMP3sHereToAddYourOwn {
-            get {
-                return ResourceManager.GetString("OpenSoundFolderDropMP3sHereToAddYourOwn", resourceCulture);
-            }
-        }
-
-        internal static string OpenWindowWhenChallengingAnNPC {
-            get {
-                return ResourceManager.GetString("OpenWindowWhenChallengingAnNPC", resourceCulture);
             }
         }
 
@@ -603,78 +339,6 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string OptimizerThreads0All {
-            get {
-                return ResourceManager.GetString("OptimizerThreads0All", resourceCulture);
-            }
-        }
-
-        internal static string OptimizerTimeoutMin {
-            get {
-                return ResourceManager.GetString("OptimizerTimeoutMin", resourceCulture);
-            }
-        }
-
-        internal static string OptionalIntegrations {
-            get {
-                return ResourceManager.GetString("OptionalIntegrations", resourceCulture);
-            }
-        }
-
-        internal static string OptionalPluginsForPathingToNPCsOnTheMapTeleportingWhenNeeded {
-            get {
-                return ResourceManager.GetString("OptionalPluginsForPathingToNPCsOnTheMapTeleportingWhenNeeded", resourceCulture);
-            }
-        }
-
-        internal static string ParallelThreadsWhileBuildingAnOptimizedDeck0AllCores {
-            get {
-                return ResourceManager.GetString("ParallelThreadsWhileBuildingAnOptimizedDeck0AllCores", resourceCulture);
-            }
-        }
-
-        internal static string PausedQuestionableIsRunning {
-            get {
-                return ResourceManager.GetString("PausedQuestionableIsRunning", resourceCulture);
-            }
-        }
-
-        internal static string PausesBackgroundDeckBuildsWhileQuestionableQstIsQuestingMatc {
-            get {
-                return ResourceManager.GetString("PausesBackgroundDeckBuildsWhileQuestionableQstIsQuestingMatc", resourceCulture);
-            }
-        }
-
-        internal static string PauseWhileQuestionableIsRunning {
-            get {
-                return ResourceManager.GetString("PauseWhileQuestionableIsRunning", resourceCulture);
-            }
-        }
-
-        internal static string PicksADeckAtDeckSelectDefaultHighestOpeningWinAmongYourProfi {
-            get {
-                return ResourceManager.GetString("PicksADeckAtDeckSelectDefaultHighestOpeningWinAmongYourProfi", resourceCulture);
-            }
-        }
-
-        internal static string PlaySoundWhenRunCompletes {
-            get {
-                return ResourceManager.GetString("PlaySoundWhenRunCompletes", resourceCulture);
-            }
-        }
-
-        internal static string PossibleDecksX {
-            get {
-                return ResourceManager.GetString("PossibleDecksX", resourceCulture);
-            }
-        }
-
-        internal static string PrerequisitesNotMetYetCheckQuestionableQst {
-            get {
-                return ResourceManager.GetString("PrerequisitesNotMetYetCheckQuestionableQst", resourceCulture);
-            }
-        }
-
         internal static string ProfileDeckInSlotXStillGeneratingNew {
             get {
                 return ResourceManager.GetString("ProfileDeckInSlotXStillGeneratingNew", resourceCulture);
@@ -687,36 +351,6 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string ProfileDecksOnly {
-            get {
-                return ResourceManager.GetString("ProfileDecksOnly", resourceCulture);
-            }
-        }
-
-        internal static string ProgressX {
-            get {
-                return ResourceManager.GetString("ProgressX", resourceCulture);
-            }
-        }
-
-        internal static string QuestAlreadyAccepted {
-            get {
-                return ResourceManager.GetString("QuestAlreadyAccepted", resourceCulture);
-            }
-        }
-
-        internal static string QuestionableCouldNotStartX {
-            get {
-                return ResourceManager.GetString("QuestionableCouldNotStartX", resourceCulture);
-            }
-        }
-
-        internal static string QuestUnavailableInQuestionable {
-            get {
-                return ResourceManager.GetString("QuestUnavailableInQuestionable", resourceCulture);
-            }
-        }
-
         internal static string QuestX {
             get {
                 return ResourceManager.GetString("QuestX", resourceCulture);
@@ -726,18 +360,6 @@ namespace Saucy.Resources.Triad {
         internal static string RebuildDeck {
             get {
                 return ResourceManager.GetString("RebuildDeck", resourceCulture);
-            }
-        }
-
-        internal static string RegisterWonCardsAutomatically {
-            get {
-                return ResourceManager.GetString("RegisterWonCardsAutomatically", resourceCulture);
-            }
-        }
-
-        internal static string RegisterWonCardsAutomaticallyHelp {
-            get {
-                return ResourceManager.GetString("RegisterWonCardsAutomaticallyHelp", resourceCulture);
             }
         }
 
@@ -765,39 +387,9 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string RunMode {
-            get {
-                return ResourceManager.GetString("RunMode", resourceCulture);
-            }
-        }
-
         internal static string RunsAFreshBuildAndOverwritesTheDeckInProfileSlot5 {
             get {
                 return ResourceManager.GetString("RunsAFreshBuildAndOverwritesTheDeckInProfileSlot5", resourceCulture);
-            }
-        }
-
-        internal static string SelectDeck {
-            get {
-                return ResourceManager.GetString("SelectDeck", resourceCulture);
-            }
-        }
-
-        internal static string SellSpareCardsNow {
-            get {
-                return ResourceManager.GetString("SellSpareCardsNow", resourceCulture);
-            }
-        }
-
-        internal static string SentXToQuestionable {
-            get {
-                return ResourceManager.GetString("SentXToQuestionable", resourceCulture);
-            }
-        }
-
-        internal static string ShowDeckAutomationMessagesInChat {
-            get {
-                return ResourceManager.GetString("ShowDeckAutomationMessagesInChat", resourceCulture);
             }
         }
 
@@ -813,99 +405,15 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string ShowsASearchableCardListBesideTheGoldSaucerCardUIIncludingEd {
-            get {
-                return ResourceManager.GetString("ShowsASearchableCardListBesideTheGoldSaucerCardUIIncludingEd", resourceCulture);
-            }
-        }
-
-        internal static string ShowsSaucyDeckOptimizerDeckSelectionAndProfileWriteMessagesI {
-            get {
-                return ResourceManager.GetString("ShowsSaucyDeckOptimizerDeckSelectionAndProfileWriteMessagesI", resourceCulture);
-            }
-        }
-
-        internal static string SkipBeatenOrCompletedNPCs {
-            get {
-                return ResourceManager.GetString("SkipBeatenOrCompletedNPCs", resourceCulture);
-            }
-        }
-
         internal static string SkippedNPCBeatenOrAllCardsOwned {
             get {
                 return ResourceManager.GetString("SkippedNPCBeatenOrAllCardsOwned", resourceCulture);
             }
         }
 
-        internal static string StartAMatchWithAnNPCToSeeWhichCardsAreStillMissing {
-            get {
-                return ResourceManager.GetString("StartAMatchWithAnNPCToSeeWhichCardsAreStillMissing", resourceCulture);
-            }
-        }
-
-        internal static string StartTripleTriadUnlockQuestsFromSaucyCardAndNPCSearch {
-            get {
-                return ResourceManager.GetString("StartTripleTriadUnlockQuestsFromSaucyCardAndNPCSearch", resourceCulture);
-            }
-        }
-
-        internal static string StartXWithQuestionable {
-            get {
-                return ResourceManager.GetString("StartXWithQuestionable", resourceCulture);
-            }
-        }
-
-        internal static string StopAfterFirstCardDrop {
-            get {
-                return ResourceManager.GetString("StopAfterFirstCardDrop", resourceCulture);
-            }
-        }
-
-        internal static string StopsRematchingWhileDutyFinderIsReady {
-            get {
-                return ResourceManager.GetString("StopsRematchingWhileDutyFinderIsReady", resourceCulture);
-            }
-        }
-
-        internal static string StopsTheCurrentBackgroundDeckBuild {
-            get {
-                return ResourceManager.GetString("StopsTheCurrentBackgroundDeckBuild", resourceCulture);
-            }
-        }
-
-        internal static string TargetNPCX {
-            get {
-                return ResourceManager.GetString("TargetNPCX", resourceCulture);
-            }
-        }
-
-        internal static string TargetNPCXCalculatingWin {
-            get {
-                return ResourceManager.GetString("TargetNPCXCalculatingWin", resourceCulture);
-            }
-        }
-
-        internal static string TestedX {
-            get {
-                return ResourceManager.GetString("TestedX", resourceCulture);
-            }
-        }
-
         internal static string TheBattlehallIsADutyFinderInstanceSaucyCannotPathThere {
             get {
                 return ResourceManager.GetString("TheBattlehallIsADutyFinderInstanceSaucyCannotPathThere", resourceCulture);
-            }
-        }
-
-        internal static string TimeLeftX {
-            get {
-                return ResourceManager.GetString("TimeLeftX", resourceCulture);
-            }
-        }
-
-        internal static string TravelsToTripleTriadNPCsFromSaucyMapLinksIncludingTeleportsN {
-            get {
-                return ResourceManager.GetString("TravelsToTripleTriadNPCsFromSaucyMapLinksIncludingTeleportsN", resourceCulture);
             }
         }
 
@@ -924,18 +432,6 @@ namespace Saucy.Resources.Triad {
         internal static string UnownedRewardsX {
             get {
                 return ResourceManager.GetString("UnownedRewardsX", resourceCulture);
-            }
-        }
-
-        internal static string UseCachedDeckIfAvailable {
-            get {
-                return ResourceManager.GetString("UseCachedDeckIfAvailable", resourceCulture);
-            }
-        }
-
-        internal static string UsesXOfXLogicalCoresForParallelDeckTests {
-            get {
-                return ResourceManager.GetString("UsesXOfXLogicalCoresForParallelDeckTests", resourceCulture);
             }
         }
 
@@ -963,12 +459,6 @@ namespace Saucy.Resources.Triad {
             }
         }
 
-        internal static string XCachedDecks {
-            get {
-                return ResourceManager.GetString("XCachedDecks", resourceCulture);
-            }
-        }
-
         internal static string XCardX {
             get {
                 return ResourceManager.GetString("XCardX", resourceCulture);
@@ -984,12 +474,6 @@ namespace Saucy.Resources.Triad {
         internal static string XMatchesWXDXLX {
             get {
                 return ResourceManager.GetString("XMatchesWXDXLX", resourceCulture);
-            }
-        }
-
-        internal static string XOpening {
-            get {
-                return ResourceManager.GetString("XOpening", resourceCulture);
             }
         }
 
@@ -1014,24 +498,6 @@ namespace Saucy.Resources.Triad {
         internal static string XWinsXDrawsXLosses {
             get {
                 return ResourceManager.GetString("XWinsXDrawsXLosses", resourceCulture);
-            }
-        }
-
-        internal static string XXX {
-            get {
-                return ResourceManager.GetString("XXX", resourceCulture);
-            }
-        }
-
-        internal static string XXXX {
-            get {
-                return ResourceManager.GetString("XXXX", resourceCulture);
-            }
-        }
-
-        internal static string YouAlreadyHaveEveryCardFromThisNPCUncheckMissingCardsOnlyOrC {
-            get {
-                return ResourceManager.GetString("YouAlreadyHaveEveryCardFromThisNPCUncheckMissingCardsOnlyOrC", resourceCulture);
             }
         }
     }

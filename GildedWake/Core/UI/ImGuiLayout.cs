@@ -41,18 +41,17 @@ internal static class ImGuiLayout
         drawText();
     }
 
-    public static void DrawIconTextRow(FontAwesomeIcon icon, string? tooltip, Action drawText) =>
-        DrawIconTextRow(icon, tooltip, static () => { }, drawText);
-
-    public static void DrawStatusIconText(FontAwesomeIcon icon, Vector4 color, string text)
+    public static void HelpMarker(string text)
     {
+        ImGui.SameLine(0f, ImGui.GetStyle().ItemInnerSpacing.X);
         using (ImRaii.PushFont(UiBuilder.IconFont))
+            ImGui.TextColored(SaucyLook.Muted, FontAwesomeIcon.QuestionCircle.ToIconString());
+        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
         {
-            ImGui.TextColored(color, icon.ToIconString());
+            ImGui.BeginTooltip();
+            using (ImRaii.TextWrapPos(26 * ImGui.GetFontSize())) ImGui.TextUnformatted(text);
+            ImGui.EndTooltip();
         }
-
-        ImGui.SameLine();
-        ImGui.TextColored(SaucyTheme.TextMutedColor, text);
     }
 
     public static PlainTextLinkScope PlainTextLink(Vector4? textColor = null) => new(textColor);

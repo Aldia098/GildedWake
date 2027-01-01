@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 namespace Saucy;
 
 public class Stats
@@ -68,104 +67,45 @@ public class Stats
 
     public int TournamentTopThrees = 0;
 
+    // Keep historical totals as the source of truth. The detail list starts with
+    // real result events after the update and never synthesizes older purchases.
+    public sealed record Change(DateTime Time, string Activity, int Mgp, int Gil);
+    public List<Change> Ledger { get; set; } = [];
+    public long SpentMgp { get; set; }
+    public long SpentGil { get; set; }
+    internal long Income => (long)MGPWon + TournamentMGP + CuffMGP + LimbMGP + MinerMGP +
+        StrikerMGP + TossMGP + PawMGP + AirForceMGP + BrawlerMGP + ChocoboRaceMGP;
+
+    internal void Record(string name, int mgp, int gil = 0)
+    {
+        if (mgp == 0 && gil == 0) return;
+        if (mgp < 0) SpentMgp -= mgp;
+        if (gil < 0) SpentGil -= gil;
+        Ledger.Insert(0, new(DateTime.UtcNow, name, mgp, gil));
+        if (Ledger.Count > 100) Ledger.RemoveRange(100, Ledger.Count - 100);
+    }
+
+    internal void Apply(Action<Stats> update)
+    {
+        var old = (MGPWon, TournamentMGP, CuffMGP, LimbMGP, MinerMGP, StrikerMGP,
+            TossMGP, PawMGP, AirForceMGP, BrawlerMGP, ChocoboRaceMGP);
+        update(this);
+        Record("九宫幻卡", MGPWon - old.MGPWon);
+        Record("公开赛", TournamentMGP - old.TournamentMGP);
+        Record("重击伽美什", CuffMGP - old.CuffMGP);
+        Record("孤树无援", LimbMGP - old.LimbMGP);
+        Record("矿脉探索", MinerMGP - old.MinerMGP);
+        Record("强袭水晶塔", StrikerMGP - old.StrikerMGP);
+        Record("怪物投篮", TossMGP - old.TossMGP);
+        Record("莫古抓球机", PawMGP - old.PawMGP);
+        Record("空军装甲驾驶员", AirForceMGP - old.AirForceMGP);
+        Record("魔光键影", BrawlerMGP - old.BrawlerMGP);
+        Record("陆行鸟竞赛", ChocoboRaceMGP - old.ChocoboRaceMGP);
+    }
+
     public void AddCardDrop(uint cardId)
     {
         CardsDroppedWithSaucy++;
         CardsWon[cardId] = CardsWon.GetValueOrDefault(cardId) + 1;
-    }
-}
-
-public static class StatsBonusHelper
-{
-    public static int ApplyMgpBonus(int numMgp)
-    {
-        double multiplier = 1;
-        var localPlayer = Svc.Objects.LocalPlayer;
-        if (localPlayer == null)
-        {
-            return numMgp;
-        }
-
-        var jackpot = localPlayer.StatusList.FirstOrDefault(x => x.StatusId == 902);
-        if (jackpot != null)
-        {
-            multiplier += (double)jackpot.Param / 100;
-        }
-
-        if (localPlayer.StatusList.Any(x => x.StatusId == 1079))
-        {
-            multiplier += 0.15;
-        }
-
-        return (int)Math.Round(Math.Ceiling(numMgp * multiplier), 0);
-    }
-}
-
-internal static class StatsSessionClock
-{
-    private static DateTime? triadSinceUtc;
-    private static DateTime? cuffSinceUtc;
-    private static DateTime? limbSinceUtc;
-    private static DateTime? minerSinceUtc;
-    private static DateTime? airForceSinceUtc;
-    private static DateTime? brawlerSinceUtc;
-    private static DateTime? chocoboRacingSinceUtc;
-    private static DateTime? mahjongSinceUtc;
-    private static readonly DateTime?[] MachineSinceUtc = new DateTime?[GoldSaucerArcadeMachineHelper.All.Length];
-
-    public static void MarkTriadActive() => Mark(ref triadSinceUtc);
-
-    public static void MarkCuffActive() => Mark(ref cuffSinceUtc);
-
-    public static void MarkLimbActive() => Mark(ref limbSinceUtc);
-
-    public static void MarkMinerActive() => Mark(ref minerSinceUtc);
-
-    public static void MarkAirForceActive() => Mark(ref airForceSinceUtc);
-    public static void MarkBrawlerActive() => Mark(ref brawlerSinceUtc);
-    public static void MarkChocoboRacingActive() => Mark(ref chocoboRacingSinceUtc);
-    public static void MarkMahjongActive() => Mark(ref mahjongSinceUtc);
-
-    public static void MarkMachineActive(GoldSaucerArcadeMachine machine) => Mark(ref MachineSinceUtc[(int)machine]);
-
-    public static void ResetAll()
-    {
-        triadSinceUtc = null;
-        cuffSinceUtc = null;
-        limbSinceUtc = null;
-        minerSinceUtc = null;
-        airForceSinceUtc = null;
-        brawlerSinceUtc = null;
-        chocoboRacingSinceUtc = null;
-        mahjongSinceUtc = null;
-        Array.Clear(MachineSinceUtc);
-    }
-
-    public static double GetTriadElapsedHours() => GetElapsedHours(triadSinceUtc);
-
-    public static double GetCuffElapsedHours() => GetElapsedHours(cuffSinceUtc);
-
-    public static double GetLimbElapsedHours() => GetElapsedHours(limbSinceUtc);
-
-    public static double GetMinerElapsedHours() => GetElapsedHours(minerSinceUtc);
-
-    public static double GetAirForceElapsedHours() => GetElapsedHours(airForceSinceUtc);
-    public static double GetBrawlerElapsedHours() => GetElapsedHours(brawlerSinceUtc);
-    public static double GetChocoboRacingElapsedHours() => GetElapsedHours(chocoboRacingSinceUtc);
-    public static double GetMahjongElapsedHours() => GetElapsedHours(mahjongSinceUtc);
-
-    public static double GetMachineElapsedHours(GoldSaucerArcadeMachine machine) => GetElapsedHours(MachineSinceUtc[(int)machine]);
-
-    private static void Mark(ref DateTime? sinceUtc) => sinceUtc ??= DateTime.UtcNow;
-
-    private static double GetElapsedHours(DateTime? sinceUtc)
-    {
-        var start = sinceUtc ?? C.SessionStartTime;
-        if (start == default || start.Year < 2020 || start > DateTime.UtcNow)
-        {
-            start = DateTime.UtcNow;
-        }
-
-        return Math.Max((DateTime.UtcNow - start).TotalHours, 1.0 / 60.0);
     }
 }

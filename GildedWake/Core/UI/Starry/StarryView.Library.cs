@@ -47,8 +47,19 @@ public partial class PluginUI
         // scroll. The outer frame and both controls stay at the same screen position.
         public void Directory(bool debug, Func<NavItem, bool> enabled, List<string> pins)
         {
+            if (!nav.Library) return;
             float u = Unit;
-            var origin = Cursor;
+            // Layer the directory above the current page without losing its scroll
+            // position. Keep all title controls and the emergency stop reachable.
+            var origin = pageOrigin;
+            if (pageOrigin.Y - frameAt.Y <= 71 * u && frameSize.Y >= 700 * u)
+                origin.Y = frameAt.Y + MathF.Round(55 * u);
+            ImGui.SetCursorScreenPos(origin);
+            using var surface = ImRaii.PushColor(ImGuiCol.ChildBg, Vector4.Zero);
+            using var layer = ImRaii.Child("###StarLibrary", Vector2.Zero, false,
+                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+            if (!layer) return;
+            ShadePage();
             var available = ImGui.GetContentRegionAvail();
             float viewport = available.X / u + 20;
             bool narrow = viewport <= 815;
@@ -75,16 +86,17 @@ public partial class PluginUI
             if (pins.Count != 0) desired += MathF.Ceiling(pins.Count * 160 * u / inner) * 36 * u;
             float h = MathF.Max(1, MathF.Min(available.Y - 18 * u, desired));
             var panel = new Vector2(w, h);
-            var at = Vector2.Round(origin + (available - panel) / 2);
-            DotPaper(origin, available);
-            Fill(origin, available, finish.Dark, 180);
+            var inset = (available - panel) * .5f;
+            var desiredAt = frameAt + (frameSize - panel) * .5f + new Vector2(10 * u);
+            var margin = Vector2.Min(inset, new Vector2(8 * u));
+            var at = Vector2.Round(Vector2.Clamp(desiredAt, origin + margin, origin + available - panel - margin));
             Border(at - new Vector2(7 * u), panel + new Vector2(14 * u), 2 * u, finish.Dark);
             Border(at - new Vector2(5 * u), panel + new Vector2(10 * u), 2 * u, finish.Trim);
             Solid(at - new Vector2(3 * u), panel + new Vector2(6 * u), finish.Base);
             DotPaper(at, panel);
             Border(at, panel, 2 * u, finish.Rim);
             var heading = at + new Vector2(pad, top);
-            if (!shortPanel) Print(heading, "全部功能", Ink, inner < 224 * u ? 1 : 22f / 16, tracking:.03f);
+            if (!shortPanel) Print(heading, "全部功能", Ink, inner < 224 * u ? 1 : 22f / 16, tracking: .03f);
             float closeWidth = (shortPanel ? 34 : 94) * u;
             var close = heading + new Vector2(inner - closeWidth, (shortPanel ? 4 : -6) * u);
             if (Hit("FoldMenu", close, new Vector2(closeWidth, 34 * u), out bool overClose)) nav.Close();

@@ -43,7 +43,6 @@ internal sealed class LeapFlow(LeapMode mode, ulong owner, long latestEntry)
         requested && registrar != 0 && registrar == target;
     public static bool MissedEntry(long observedEnd, long currentEnd, long now) =>
         observedEnd > 0 && (now >= observedEnd || currentEnd > 0 && observedEnd != currentEnd);
-    public static bool MayLeave(bool enabled, bool openedChest, bool ownRound) => enabled && openedChest && ownRound;
     public static bool StartOnEntry(LeapMode mode, bool autoStart) => mode == LeapMode.Here || autoStart;
     public static bool IsCompetitor(string name, bool loaded) => loaded && name is "SirenBox" or "AutoLeap";
 }

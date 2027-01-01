@@ -1,7 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
 namespace Saucy;
 
@@ -9,7 +8,7 @@ public partial class PluginUI
 {
     // Share the exact same font coverage with the offline renderer, including arrows and both stars.
     internal static ReadOnlySpan<ushort> GuideFontRanges =>
-        [0x20,0x024f, 0x2000,0x27ff, 0x3000,0x30ff, 0x4e00,0x9fff, 0xff01,0xffee, 0];
+        [0x20, 0x024f, 0x2000, 0x27ff, 0x3000, 0x30ff, 0x4e00, 0x9fff, 0xff01, 0xffee, 0];
 
     // All positions are in text-relative units. Art is decorative, and every hit area has a label.
     private sealed partial class StarryView(StarNavigation nav, Action<string, Vector2, Vector2, uint, Vector2, Vector2> paint)
@@ -53,6 +52,7 @@ public partial class PluginUI
 
 #if STARRY_TEST
         public Action<string, Vector2, Vector2>? Trace;
+        public Action<string, Vector2, float>? TraceText;
 #endif
         private bool Hit(string id, Vector2 at, Vector2 size, out bool hovered)
         {
@@ -66,15 +66,6 @@ public partial class PluginUI
             return clicked;
         }
 
-        private bool ActionButton(string id, Vector2 at, Vector2 size, string text, bool primary = false, bool danger = false)
-        {
-            var clicked = Hit(id, at, size, out bool hover);
-            Fill(at, size, danger ? (hover ? 0x923A51u : 0x522838u) : primary ? (hover ? 0xFFE396u : Gold) : hover ? Ocean : Panel);
-            Inlay(at, size, danger ? 0xAB6073u : primary ? 0xFFE5A0u : hover ? Mint : Line, false);
-            Fill(at + new Vector2(0, size.Y - 2), new(size.X, 2), primary ? 0xD78438u : Night);
-            Center(at, size, text, primary ? 0x381D12u : danger ? 0xFFAFC1u : Ink);
-            return clicked;
-        }
         private static void Advance(Vector2 start, float height)
         {
             ImGui.SetCursorScreenPos(start);

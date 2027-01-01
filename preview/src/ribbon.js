@@ -48,7 +48,7 @@ function ribbonInfo(){
  }else a.read=remaining+' 秒';
  if(a.id==='bird'&&!a.racing&&k!=='queue'){a.track=effectiveTrack()%4;a.path??=raw;a.racing=true}
  if(a.id==='leap'||a.id==='rescue'||a.id==='colossus')a.path??=raw;
- a.paused=r.paused||['rescueHold','leapHold','leapReady','leapReview'].includes(k);
+ a.paused=r.paused||k==='rescueHold'||leapWaiting(r);
  if(r.paused)a.detail='已暂停';
  if(a.paused&&!r.paused)a.detail=r.label;
  return a

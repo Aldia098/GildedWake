@@ -16,12 +16,15 @@
     <Reference Include="HexaGen.Runtime"><HintPath>$(DALAMUD_HOME)/HexaGen.Runtime.dll</HintPath></Reference>
     <None Include="$(DALAMUD_HOME)/cimgui.dll" Link="cimgui.dll" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../../GildedWake/Core/ModuleNames.cs" />
+    <Compile Include="../../GildedWake/Core/Stats.cs" />
+    <Compile Include="../../GildedWake/Games/JumboCactpot/JumboCactpotSettings.cs" />
     <Compile Include="../../GildedWake/Core/ArrivalRules.cs" />
-    <Compile Include="../../GildedWake/Core/UI/SaucyWidgets.cs" />
     <Compile Include="../../GildedWake/Core/UI/Starry/*.cs" Exclude="../../GildedWake/Core/UI/Starry/PluginUI.Starry.cs"/>
     <None Include="../../GildedWake/Art/Pixel/Guide.ttf" Link="Guide.ttf" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../GildedWake/Art/Pixel/GuideDisplay.ttf" Link="GuideDisplay.ttf" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../preview/src/guide-portrait.png" LogicalName="Starry.portrait.png" />
+    <EmbeddedResource Include="../../GildedWake/Icon.png" LogicalName="Starry.insignia.png" />
+    <EmbeddedResource Include="../../preview/src/leap-samples.json" LogicalName="Starry.leap-samples.json" />
     <EmbeddedResource Include="../../GildedWake/Art/Pixel/*.png" LogicalName="Starry.%(Filename)%(Extension)"/>
   </ItemGroup>
 </Project>

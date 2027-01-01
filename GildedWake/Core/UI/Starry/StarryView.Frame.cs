@@ -121,6 +121,9 @@ public partial class PluginUI
             var shadow = new Vector2(raised ? 2 * u : 0, 2 * u);
             using var face = DisplayFace(text, scale);
             if (face != null) scale = 1;
+#if STARRY_TEST
+            TraceText?.Invoke(text, at, Em * scale);
+#endif
             if (tracking == 0)
             {
                 if (relief) Label(at + shadow, text, finish.Dark, scale);
@@ -169,15 +172,20 @@ public partial class PluginUI
                 moveTo = Vector2.Round(ImGui.GetMousePos() - grabOffset);
         }
 
-        public void Header(int mgp, long extra, bool home, bool active, int palette, string? status = null)
+        public void Header(int mgp, long extra, bool home, bool active, int palette, string? status = null, Stats? session = null, Func<NavItem>? progressPage = null)
         {
+            frameAt = ImGui.GetWindowPos();
+            frameSize = ImGui.GetWindowSize();
+            if (home) lastSheet = null;
             finish = Finishes[Math.Clamp(palette, 0, Finishes.Length - 1)];
             WindowFrame();
             float u = Unit, w = Width;
             var at = Cursor;
-            bool icons = w < u * 735, small = w < u * 520;
-            float h = (small ? 48 : icons ? 54 : 60) * u;
-            float margin = (small ? 8 : 16) * u, gap = (small ? 5 : icons ? 9 : 16) * u;
+            bool compact = w <= 900 * u, icons = w <= 826 * u, small = w <= 590 * u;
+            bool textOnly = w <= 528 * u;
+            float h = (small ? 49 : compact ? 54 : 60) * u;
+            float margin = (small ? 7 : compact ? 10 : 16) * u;
+            float gap = (small ? 5 : compact ? 10 : 16) * u;
             var row = new Vector2(w, h);
             Solid(at, row, finish.Inner);
             Solid(at, new(w, 3 * u), finish.High);
@@ -189,8 +197,8 @@ public partial class PluginUI
                 Solid(rail + new Vector2(side * .75f * w, 0), new(.25f * w, 2 * u), finish.Edge);
                 Solid(rail + new Vector2(side * .88f * w, 0), new(.12f * w, 2 * u), finish.Sun);
             }
-            Corners(at, row, 14 * u, 3 * u, bottom:false);
-            float key = (small ? 28 : 32) * u;
+            Corners(at, row, 14 * u, 3 * u, bottom: false);
+            float key = (small ? 26 : 32) * u;
             float right = w - margin - key;
             Vector2 Point(float x, float height) => at + new Vector2(x, (h - height) * .5f);
             CloseKey(Point(right, key), key);
@@ -232,31 +240,41 @@ public partial class PluginUI
             }
 
             float logo = (small ? 30 : 38) * u;
-            float brand = (small ? 30 : 149) * u;
+            float brand = (textOnly ? 74 : small ? 122 : 149) * u;
             var homeSize = new Vector2(brand, logo);
             if (Hit("Home", Point(margin, logo), homeSize, out bool homeOver)) nav.Requested = NavItem.Home;
-            Art("seal", Point(margin, logo), new(logo));
-            if (!small) Print(Point(margin + 49.5f * u, 22 * u), "金碟夜航", homeOver ? finish.Aqua : Ink, 1.5f, tracking: .04f, raised: true);
+            if (!textOnly) Art("seal", Point(margin, logo), new(logo));
+            float brandX = textOnly ? margin : margin + logo + 11.5f * u;
+            Print(Point(brandX, (small ? 18 : 22) * u), "金碟夜航", homeOver ? finish.Aqua : Ink,
+                small ? 18f / 16 : 1.5f, tracking: small ? 0 : .04f, raised: true);
             if (homeOver && !home) ImGui.SetTooltip("返回导览图");
             float left = margin + brand;
             string balance = $"{mgp:N0}";
-            float digits = FaceWidth(balance, 1.25f);
-            float label = w >= u * 830 ? 48 * u : 0;
+            float balanceSize = small ? 16 : compact ? 17 : 20;
+            float digits = FaceWidth(balance, balanceSize / 16);
+            float label = w > u * 715 ? 48 * u : 0;
             float divider = right - gap;
             float coin = divider - digits - label - (small ? 36 : 51) * u;
-            if (coin >= left + 16 * u)
+            if (w > 455 * u && coin >= left + 16 * u)
             {
                 Solid(Point(divider, 27 * u), new(MathF.Max(1, u), 27 * u), finish.Rail);
                 Art("mgp", Point(coin, 25 * u), new(25 * u));
-                Print(Point(coin + 31 * u, 20 * u), balance, finish.Sun, 1.25f);
+                Print(Point(coin + 31 * u, balanceSize * u), balance, finish.Sun, balanceSize / 16);
                 if (label > 0) Print(Point(coin + 37 * u + digits, 14 * u), "金碟币", finish.Sub, .875f, false);
-                if (ImGui.IsMouseHoveringRect(Point(coin, h), at + new Vector2(divider, h)))
-                    ImGui.SetTooltip($"金碟币 {balance}    本次 {extra:+#,0;-#,0;0}");
+                if (session != null)
+                {
+                    if (Hit("Balance", at + new Vector2(coin, 0), new(divider - coin, h), out bool over))
+                    {
+                        nav.Close();
+                        Present("Snapshot");
+                    }
+                    if (over) ImGui.SetTooltip($"本次 {extra:+#,0;-#,0;0} 金碟币　点击查看明细");
+                }
                 right = coin;
             }
             else if (homeOver && small) ImGui.SetTooltip($"{balance} 金碟币");
             var tag = new Vector2(FaceWidth(BuildLabel, .75f) + 12 * u, 24 * u);
-            if (!small && right - left >= tag.X + 65 * u)
+            if (w > 950 * u && right - left >= tag.X + 65 * u)
             {
                 var loc = Point(left + 16 * u, tag.Y);
                 Solid(loc, tag, finish.Base);
@@ -269,13 +287,18 @@ public partial class PluginUI
                 var p = at + new Vector2(0, h);
                 Solid(p, new(w, 36 * u), finish.High);
                 Solid(p + new Vector2(16, 14) * u, new(8 * u), finish.Aqua);
+                bool overTask = false;
+                if (progressPage != null && Hit("ShowTask", p, new(w - 104 * u, 36 * u), out overTask))
+                    nav.Requested = progressPage();
                 Print(p + new Vector2(33, 10) * u, Ellipsis(string.IsNullOrWhiteSpace(status) || status == "空闲" ? "任务进行中" : status,
-                    w - 132 * u), Ink);
+                    w - 140 * u), overTask ? finish.Aqua : Ink);
+                if (overTask) ImGui.SetTooltip("查看当前任务进度");
                 var stop = p + new Vector2(w - 98 * u, 1 * u);
                 if (Hit("StopAll", stop, new(90 * u, 34 * u), out bool hover)) nav.Stop = true;
                 Center(stop, new(90 * u, 34 * u), "全部停止", hover ? Ink : 0xFF9E91);
                 h += 36 * u;
             }
+            if (session != null) Snapshot(session);
             JoinBelow(at, h);
         }
     }

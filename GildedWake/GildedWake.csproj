@@ -31,7 +31,6 @@
         <PackageReference Include="ECommons" Version="$(ECommonsVersion)" />
         <PackageReference Include="NAudio" Version="2.3.0"/>
         <ProjectReference Include="..\Wayfinding\GildedWake.Navigation.csproj" Aliases="Wayfinding" />
-        <ProjectReference Include="..\PunishLib\PunishLib\PunishLib.csproj"/>
         <PackageReference Update="DotNet.ReproducibleBuilds" Version="2.0.5" />
     </ItemGroup>
 
@@ -43,6 +42,8 @@
         <EmbeddedResource Include="Games\Leap\NOTICE.md;Games\Leap\LICENSE-AGPL-3.0.txt" LogicalName="Saucy.Leap.%(Filename)%(Extension)" />
         <None Include="Games\Leap\NOTICE.md;Games\Leap\LICENSE-AGPL-3.0.txt" CopyToOutputDirectory="PreserveNewest" />
         <EmbeddedResource Include="..\preview\src\guide-portrait.png" LogicalName="Starry.portrait.png" />
+        <EmbeddedResource Include="Icon.png" LogicalName="Starry.insignia.png" />
+        <EmbeddedResource Include="../preview/src/leap-samples.json" LogicalName="Starry.leap-samples.json" />
         <EmbeddedResource Include="Art\Pixel\*.png" LogicalName="Starry.%(Filename)%(Extension)" />
         <EmbeddedResource Include="Art\Pixel\Guide.ttf" LogicalName="Starry.Guide.ttf" />
         <EmbeddedResource Include="Art\Pixel\GuideDisplay.ttf" LogicalName="Starry.GuideDisplay.ttf" />

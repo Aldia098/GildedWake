@@ -1,50 +1,33 @@
-using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using System.Numerics;
 
 namespace Genesis;
 
-// Saucy's own purple and gold.
-public static class SaucyLook
+// Host colours for auxiliary windows, menus and the guide's outer frame.
+internal static class SaucyLook
 {
-    public static readonly Look Look = Make(false);
-    public static readonly Look Starry = Make(true);
+    public static readonly Vector4 Text = Rgb(0xFF, 0xF0, 0xD1);
+    public static readonly Vector4 Muted = Rgb(0xCB, 0xC0, 0xE7);
+    public static readonly (ImGuiCol Key, Vector4 Value)[] Styles = Make();
 
-    private static Look Make(bool starry)
+    private static (ImGuiCol, Vector4)[] Make()
     {
-        var darkest = Rgb(0x13, 0x07, 0x22);
-        var window = Rgb(0x1A, 0x0B, 0x2E);
-        var panel = Rgb(0x2A, 0x11, 0x45);
-        var control = Rgb(0x3D, 0x1B, 0x5C);
-        var controlHover = Rgb(0x4D, 0x24, 0x70);
-        var controlActive = Rgb(0x5D, 0x2D, 0x85);
-        var purple = Rgb(0x7B, 0x2D, 0x8E);
-        var purpleHover = Rgb(0x9B, 0x3F, 0xB0);
-        var purpleActive = Rgb(0xB8, 0x5C, 0xCC);
-        var gold = Rgb(0xD0, 0x9E, 0x43);
-        var goldBright = Rgb(0xE6, 0xB4, 0x58);
-        var pink = Rgb(0xFF, 0x4B, 0x9E);
-        var text = Rgb(0xF4, 0xE4, 0xBC);
-        var muted = Rgb(0xB8, 0xA5, 0x80);
-        if (starry)
-        {
-            darkest = Rgb(0x10, 0x0D, 0x22);
-            window = Rgb(0x19, 0x17, 0x2E);
-            panel = Rgb(0x26, 0x20, 0x40);
-            control = Rgb(0x38, 0x30, 0x55);
-            controlHover = Rgb(0x4E, 0x40, 0x73);
-            controlActive = Rgb(0x60, 0x4C, 0x88);
-            purple = Rgb(0x4C, 0x42, 0x75);
-            purpleHover = Rgb(0x65, 0x54, 0x90);
-            purpleActive = Rgb(0x84, 0x6A, 0xAA);
-            gold = Rgb(0xFF, 0xCD, 0x72);
-            goldBright = Rgb(0xFF, 0xE5, 0x97);
-            pink = Rgb(0x4B, 0x67, 0x80);
-            text = Rgb(0xFF, 0xF0, 0xD1);
-            muted = Rgb(0xCB, 0xC0, 0xE7);
-        }
-        var goldSoft = starry ? Rgb(0x72, 0x61, 0x8E) : gold with { W = 0.5f };
-        return new(
-            new(new(gold, goldBright, goldSoft, text), darkest, text, muted, panel, goldSoft, control, controlHover, controlActive, controlActive),
+        var darkest = Rgb(0x10, 0x0D, 0x22);
+        var window = Rgb(0x19, 0x17, 0x2E);
+        var panel = Rgb(0x26, 0x20, 0x40);
+        var control = Rgb(0x38, 0x30, 0x55);
+        var controlHover = Rgb(0x4E, 0x40, 0x73);
+        var controlActive = Rgb(0x60, 0x4C, 0x88);
+        var purple = Rgb(0x4C, 0x42, 0x75);
+        var purpleHover = Rgb(0x65, 0x54, 0x90);
+        var purpleActive = Rgb(0x84, 0x6A, 0xAA);
+        var gold = Rgb(0xFF, 0xCD, 0x72);
+        var goldBright = Rgb(0xFF, 0xE5, 0x97);
+        var pink = Rgb(0x4B, 0x67, 0x80);
+        var text = Text;
+        var muted = Muted;
+        var goldSoft = Rgb(0x72, 0x61, 0x8E);
+        return
             [
                 (ImGuiCol.Text, text),
                 (ImGuiCol.TextDisabled, muted),
@@ -90,7 +73,7 @@ public static class SaucyLook
                 (ImGuiCol.TabActive, purple),
                 (ImGuiCol.TabUnfocused, panel),
                 (ImGuiCol.TabUnfocusedActive, control),
-            ]);
+            ];
     }
 
     private static Vector4 Rgb(byte r, byte g, byte b) => new(r / 255f, g / 255f, b / 255f, 1f);

@@ -118,17 +118,18 @@ public sealed partial class Saucy
             return;
         }
 
-        AnnounceFinishedRun();
+        AnnounceFinishedRun(arcade:true);
     }
 
-    internal void AnnounceFinishedRun()
+    internal void AnnounceFinishedRun(bool arcade=false)
     {
+        if (!arcade && C.NotifyCardMatches) Svc.Chat.Print("金碟夜航　幻卡任务已完成。");
         if (C.PlaySound)
         {
             PlaySound();
         }
 
-        if (C.LogOutAfterTriadRun)
+        if (arcade ? C.LogOutAfterArcadeRun : C.LogOutAfterTriadRun)
         {
             ScheduleLogout();
         }

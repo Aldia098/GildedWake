@@ -40,13 +40,20 @@ await phase('leapWalk');await click('advance');await phase('leapQueue');await cl
 await p.waitForTimeout(1180);await phase('leapReady');await click('advance');await phase('leapPlan');await click('advance');await phase('leapRun');
 await val("s.run.elapsed=10;tick();animateGuide(true,stageStamp+92*4)");await shot('跳跳乐进度');
 await p.keyboard.press('ArrowUp');await phase('leapHold');await click('leapContinue');await click('giveBack');await phase('leapHold');const at=await val('s.run.elapsed');await p.waitForTimeout(300);assert.equal(at,await val('s.run.elapsed'));
-await click('leapContinue');await click('pause');assert((await state()).run.paused);await click('pause');await click('advance');await phase('leapChest');await click('advance');await phase('leapReview');
+await click('leapContinue');await click('pause');assert((await state()).run.paused);await click('pause');await click('advance');await phase('leapChest');
+assert(await val('leapWaiting(s.run)'));assert((await text()).includes('确认结束'));
+await val('s.run.elapsed=2;tick()');await phase('leapChest');assert.equal(await val('s.results.length'),0);
+await click('advance');await phase('leapReview');
 const balance=await val('s.mgp');assert.equal(await val('s.results.length'),1);assert((await text()).includes('9 / 10'));
 await click('advance');await phase(null);assert.equal(await val('s.mgp'),balance);
 await on('leapAutoStart');await on('leapAutoLeave');await click('start:leapHere');await phase('leapPlan');await click('stop');await phase(null);
 await go('GateRunner');for(let k=0;k<3;k++)await on('gate'+k);
 assert.deepEqual(await val('gateList()'),['虚景跳跳乐大挑战']);
-await click('start:gate');for(let name of ['leapWalk','leapQueue','leapPlan','leapRun','leapChest','leapResult','filler']){await phase(name);await click('advance')}
+await click('start:gate');for(let name of ['leapWalk','leapQueue','leapPlan','leapRun','leapChest','leapResult','filler']){
+ await phase(name);
+ if(name==='leapChest'){assert(!(await val('leapWaiting(s.run)')));assert((await text()).includes('自动确认结束'))}
+ await click('advance')
+}
 await phase('leapWalk');await click('leapSkip');await phase('filler');await click('advance');await phase('leapWalk');
 await on('after');for(let k=0;k<6;k++)await click('advance');await phase(null);
 assert.equal(await val("s.results.filter(row=>row.what===gateNames[3]).length"),3);

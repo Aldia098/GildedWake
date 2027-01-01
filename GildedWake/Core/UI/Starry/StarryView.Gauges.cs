@@ -1,6 +1,6 @@
+using Dalamud.Bindings.ImGui;
 using System;
 using System.Numerics;
-using Dalamud.Bindings.ImGui;
 
 namespace Saucy;
 
@@ -135,64 +135,54 @@ public partial class PluginUI
             Row(EnergyMeter, "体力", stamina);
         }
 
-        public void Experience(string label, float ratio)
+        // Temporary game notices live between the task bar and the scrollable page.
+        public void StatusLine(string message, float? progress = null)
         {
-            ImGui.TextWrapped(label);
-            var start = Cursor;
-            Gauge(start, new(Width, Em * 1.25f), ExperienceMeter, ratio * 100);
-            Advance(start, Em * 1.25f);
+            var at = Cursor;
+            float u = Unit, w = Width;
+            float inset = 14 * u;
+            var lines = Wrap(message, Math.Max(1, (w - 2 * inset) / u), 15);
+            float height = (lines.Length * 22 + 10) * u;
+            var size = new Vector2(w, height + (progress.HasValue ? 20 * u : 0));
+            Solid(at, size, finish.Low);
+            WriteLines(at + new Vector2(inset, 0), new Vector2(w - 2 * inset, height), lines, 15, 22, finish.Aqua);
+            if (progress is { } ratio)
+                Gauge(at + new Vector2(inset, height), new(Math.Max(1, w - 2 * inset), Em), TaskMeter, ratio * 100);
+            JoinBelow(at, size.Y);
         }
 
-        public void TaskGauge(float ratio)
-        {
-            var start = Cursor;
-            Gauge(start, new(Width, Em), TaskMeter, ratio * 100);
-            Advance(start, Em);
-        }
+        public float StatHeight(float width) => width < 236 ? 60 : WindowWidth <= 580 || width < 340 ? 40 : 23;
 
-        public void Attribute(int i, string name, string stars, int current, int maximum, bool passport = false)
+        public void Attribute(int i, BirdAttribute stat, Vector2 pos, float width)
         {
+            float u = Unit;
             int kind = FirstStat + i;
-            string value = $"{current} / {maximum}";
-            float pct = maximum > 0 ? current * 100f / maximum : 0;
+            float pct = stat.Max > 0 ? stat.Value * 100f / stat.Max : 0;
             if (priorStat[i] != pct)
             {
                 statTime[i] = !Calm && priorStat[i] >= 0 && pct > priorStat[i] ? Clock : -10000;
                 priorStat[i] = pct;
             }
-            var pos = Cursor;
-            float w = Width, e = Em, valueW = Measure(value), text = e * 1.49f;
-            float labelWidth = Math.Max(e * 4.25f, Measure(name));
-            float starsWidth = Math.Max(4.1f * e, Measure(stars));
-            float left = text + labelWidth + starsWidth + e;
-            float right = w - Math.Max(5.6f * e, valueW) - (passport ? .4f : .58f) * e;
-            bool compact = right - left < 7.5f * e;
-            float starsAt = text + labelWidth + e * .5f;
-            bool noBadge = w < starsAt + starsWidth + valueW + e * .4f;
-            if (noBadge)
-            {
-                text = 0;
-                starsAt = Math.Min(labelWidth + .3f * e, w - valueW - starsWidth - .34f * e);
-            }
-            else BadgeIcon(pos, 1.18f * e, kind, pct);
-            float y = .08f * e;
-            bool stacked = starsAt - text < 2.8f * e;
-            if (stacked) starsAt = 0;
-            string stat = Ellipsis(name, stacked ? w - valueW - .5f * e : starsAt - text);
-            Print(pos + new Vector2(text, y), stat, Ink, passport ? 15f / 16 : 1, false);
-            Print(pos + new Vector2(starsAt, y + (stacked ? e * 1.1f : 0)), stars, Gold, passport ? 14f / 16 : 1, false);
-            if (passport)
-            {
-                string rest = $"/ {maximum}";
-                float rightText = w - FaceWidth(rest, 14f / 16);
-                Print(pos + new Vector2(rightText - Measure(current.ToString()) - .5f * e, y), current.ToString(), Ink);
-                Print(pos + new Vector2(rightText, y + Unit), rest, finish.Sub, 14f / 16, false);
-            }
-            else Label(pos + new Vector2(w - valueW, y), value, Ink);
-            float line = compact ? (stacked ? 2.4f : 1.4f) * e : 0;
-            Gauge(pos + new Vector2(compact ? 0 : left, line), new(compact ? w : right - left, e * 1.125f),
+
+            bool small = WindowWidth <= 1024;
+            float height = StatHeight(width / u);
+            bool below = height > 23, stackStars = height > 40;
+            int size = small ? 14 : 15;
+            float text = 24 * u;
+            float stars = (below ? 88 : small ? 90 : 101) * u;
+            var line = new Vector2(width, (below ? 21 : 23) * u);
+            BadgeIcon(pos + new Vector2(0, 2 * u), 18 * u, kind, pct);
+            LineText(pos + new Vector2(text, 0), new(stars - text, line.Y), stat.Name, Ink, size, shadow: false);
+            LineText(pos + (stackStars ? new Vector2(0, 20 * u) : new Vector2(stars, 0)),
+                new(65 * u, line.Y), stat.Stars, Gold, 14, shadow: false);
+            string rest = $"/ {stat.Max}";
+            float tail = FaceWidth(rest, (size - 1) / 16f);
+            LineText(pos, line, rest, finish.Sub, size - 1, 1, false);
+            LineText(pos, new(width - tail - 7 * u, line.Y), stat.Value.ToString(), Ink, size + 1, 1, false);
+            float left = below ? 0 : (small ? 157 : 177) * u;
+            float right = below ? width : width - (small ? 83 : 95) * u;
+            Gauge(pos + new Vector2(left, (below ? height - 16 : 2.5f) * u), new(right - left, (below ? 16 : 18) * u),
                 kind, pct, Clock - statTime[i]);
-            Advance(pos, line + e * 1.5f);
         }
     }
 }

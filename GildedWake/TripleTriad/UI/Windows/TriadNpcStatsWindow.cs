@@ -58,9 +58,9 @@ public class TriadNpcStatsWindow : ThemedWindow, IDisposable
 
     protected override void DrawContent()
     {
-        var colorName = SaucyTheme.SectionTitle;
-        var colorValue = SaucyTheme.BodyText;
-        var colorGray = SaucyTheme.TextMutedColor;
+        var colorName = SaucyLook.Text;
+        var colorValue = SaucyLook.Text;
+        var colorGray = SaucyLook.Muted;
 
         if (npcInfo != null)
         {
@@ -120,7 +120,7 @@ public class TriadNpcStatsWindow : ThemedWindow, IDisposable
             if (StatTracker.GetAverageRewardPerMatchDesc(C.TriadCollection, npcInfo, out var avgMgpPerMatch))
             {
                 ImGui.TextColored(colorValue, $"{avgMgpPerMatch:0.#}");
-                Widgets.HelpMarker(TriadStrings.IncludesMGPFromSellingCards);
+                ImGuiLayout.HelpMarker(TriadStrings.IncludesMGPFromSellingCards);
             }
             else
             {

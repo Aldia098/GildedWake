@@ -41,9 +41,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="About" xml:space="preserve">
-    <value>关于</value>
-  </data>
   <data name="AirForceOne" xml:space="preserve">
     <value>空军装甲驾驶员</value>
   </data>
@@ -59,29 +56,17 @@
   <data name="ChocoboRacing" xml:space="preserve">
     <value>陆行鸟竞赛</value>
   </data>
-  <data name="CollapseMenu" xml:space="preserve">
-    <value>收起菜单</value>
-  </data>
   <data name="CuffACur" xml:space="preserve">
     <value>重击伽美什</value>
   </data>
   <data name="Debug" xml:space="preserve">
     <value>调试</value>
   </data>
-  <data name="DesignedByWah" xml:space="preserve">
-    <value>由 Wah 设计</value>
-  </data>
   <data name="EnabledX" xml:space="preserve">
     <value>已启用：{0}</value>
   </data>
-  <data name="ExpandMenu" xml:space="preserve">
-    <value>展开菜单</value>
-  </data>
   <data name="GATERunner" xml:space="preserve">
     <value>自动机遇任务</value>
-  </data>
-  <data name="GATES" xml:space="preserve">
-    <value>机遇任务</value>
   </data>
   <data name="GoldSaucerGate" xml:space="preserve">
     <value>金碟机遇任务</value>
@@ -98,17 +83,8 @@
     <data name="KeyboundBrawler" xml:space="preserve">
     <value>魔光键影</value>
   </data>
-  <data name="KoFiToSupportMyGachaAddiction" xml:space="preserve">
-    <value>♥ Ko-fi（支持一下我的抽卡瘾）</value>
-  </data>
   <data name="Language" xml:space="preserve">
     <value>语言</value>
-  </data>
-  <data name="MACHINES" xml:space="preserve">
-    <value>街机</value>
-  </data>
-  <data name="Main" xml:space="preserve">
-    <value>主设置</value>
   </data>
   <data name="MiniCactpot" xml:space="preserve">
     <value>仙人微彩</value>
@@ -122,20 +98,8 @@
   <data name="OpensTheSaucyMenu" xml:space="preserve">
     <value>打开 GildedWake 菜单。</value>
   </data>
-  <data name="OTHERGAMES" xml:space="preserve">
-    <value>其他游戏</value>
-  </data>
   <data name="OutOnALimb" xml:space="preserve">
     <value>孤树无援</value>
-  </data>
-  <data name="Play" xml:space="preserve">
-    <value>对局</value>
-  </data>
-  <data name="RaceAgainstNPCsOrFriends" xml:space="preserve">
-    <value>与NPC或好友比赛</value>
-  </data>
-  <data name="NPCTablesOrDutyFinderMatches" xml:space="preserve">
-    <value>NPC 牌桌或任务搜索器对局</value>
   </data>
   <data name="SaucyDToggleDebugPanels" xml:space="preserve">
     <value>/gwake d → 切换调试面板</value>
@@ -167,12 +131,6 @@
   <data name="Stats" xml:space="preserve">
     <value>统计</value>
   </data>
-  <data name="StopAllAutomation" xml:space="preserve">
-    <value>停止所有自动化</value>
-  </data>
-  <data name="Timeline" xml:space="preserve">
-    <value>时间表</value>
-  </data>
   <data name="TripleTriad" xml:space="preserve">
     <value>九宫幻卡</value>
   </data>
@@ -181,9 +139,6 @@
   </data>
   <data name="WindBlows" xml:space="preserve">
     <value>喷风中的幸存者</value>
-  </data>
-  <data name="XThisSession" xml:space="preserve">
-    <value>本次会话 +{0}</value>
   </data>
   <data name="TripleTriadSolver" xml:space="preserve">
     <value>九宫幻卡求解器</value>
@@ -197,62 +152,11 @@
   <data name="DomanMahjong" xml:space="preserve">
     <value>多玛方城战</value>
   </data>
-  <data name="CACTPOT" xml:space="preserve">
-    <value>仙人彩</value>
-  </data>
   <data name="ChocoboBreeding" xml:space="preserve">
     <value>陆行鸟繁殖</value>
   </data>
   <data name="PreparingTheZoneMapX" xml:space="preserve">
     <value>正在准备当前区域的地图　{0}%</value>
-  </data>
-  <data name="ThemeTooltip" xml:space="preserve">
-    <value>{0} 主题</value>
-  </data>
-  <data name="DalamudThemeTooltip" xml:space="preserve">
-    <value>Dalamud 主题：使用你在 Dalamud 中设置的颜色</value>
-  </data>
-  <data name="GATESchedule" xml:space="preserve">
-    <value>机遇任务时间表</value>
-  </data>
-  <data name="StartGATERunner" xml:space="preserve">
-    <value>启动自动机遇任务</value>
-  </data>
-  <data name="StopGATERunner" xml:space="preserve">
-    <value>停止自动机遇任务</value>
-  </data>
-  <data name="PlaysIt" xml:space="preserve">
-    <value>参加</value>
-  </data>
-  <data name="Skipped" xml:space="preserve">
-    <value>跳过</value>
-  </data>
-  <data name="NotSupported" xml:space="preserve">
-    <value>不支持</value>
-  </data>
-  <data name="NeedsBossMod" xml:space="preserve">
-    <value>自动避让</value>
-  </data>
-  <data name="Minigames" xml:space="preserve">
-    <value>小游戏</value>
-  </data>
-  <data name="ClickToSeeTheCostsAndStart" xml:space="preserve">
-    <value>点击查看费用并开始</value>
-  </data>
-  <data name="WinYourMissingCardsFromNPCsEverywhere" xml:space="preserve">
-    <value>从各地NPC处赢取缺少的卡片</value>
-  </data>
-  <data name="PlayTournamentsWhileSignUpIsOpen" xml:space="preserve">
-    <value>在报名期间持续参加公开赛</value>
-  </data>
-  <data name="SignUpAndPlayAllYourCupMatches" xml:space="preserve">
-    <value>报名并打完所有大赛对局</value>
-  </data>
-  <data name="GATEScheduleHelp" xml:space="preserve">
-    <value>左键打开巡回安排，右键查看单项活动。</value>
-  </data>
-  <data name="MinigamesHelp" xml:space="preserve">
-    <value>左键点击开启或关闭游戏。右键点击打开其页面。</value>
   </data>
   <data name="TheFinerMiner" xml:space="preserve">
     <value>矿脉掘金</value>

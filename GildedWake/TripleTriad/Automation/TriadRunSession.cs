@@ -1,7 +1,6 @@
 using Dalamud.Game.ClientState.Conditions;
 using ECommons.Automation;
 using Saucy.Framework;
-using Saucy.IPC;
 using Saucy.OtherGames;
 using Saucy.Resources.Chat;
 using System;
@@ -46,6 +45,35 @@ internal static class TriadRunSession
 
     public static void ResetRunModeForPluginLoad() =>
         ApplyRunMode(TriadRunMode.None, persist: false);
+
+    public static void SetEnabled(bool enabled)
+    {
+        if (enabled && !TriadBattleHall.IsMatchedTerritory(Svc.ClientState.TerritoryType) &&
+            !TriadUiState.IsAutomationFlowActive() && !TriadNpcProximity.IsRelevantTriadNpcNearby())
+        {
+            DuoLog.Warning(TriadNpcProximity.DescribeNoNpcNearby());
+            return;
+        }
+
+        if (!enabled)
+        {
+            TriadCardTour.Stop();
+            TriadBattlehallCup.Stop();
+        }
+
+        ModuleEnabled = enabled;
+        if (enabled)
+        {
+            GoldSaucerArcadeMachineHelper.DisableConflictingModules();
+            BeginAutomationSession();
+            TriadCardFarmSession.SyncDisplay(TriadRunTarget.Resolve());
+            TriadAutomator.RunModule();
+        }
+        else
+        {
+            TriadCardFarmSession.DeactivateSession(clearProgress: true);
+        }
+    }
 
     public static void ApplyRunMode(
         TriadRunMode mode,

@@ -26,10 +26,11 @@ internal static class MiniCactpotErrand
 
     public static bool IsBusy { get; private set; }
 
-    public static bool IsFinished => tickets >= TicketsPerDay || refusals >= MaxRefusals;
+    public static bool IsFinished => tickets >= (C.ScratchAllTickets ? TicketsPerDay : 1) || refusals >= MaxRefusals;
 
     public static void Begin()
     {
+        MiniCactpot.ResetBatch();
         tickets = 0;
         refusals = 0;
         isBoardOpen = false;

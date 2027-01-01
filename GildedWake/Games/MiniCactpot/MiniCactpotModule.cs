@@ -27,11 +27,17 @@ public unsafe class MiniCactpot : Module
     private readonly TimedFlowWindow ticketFlow = new(TimeSpan.FromSeconds(30));
     private DateTime? lotteryBoardReadyUtc;
     private bool wasTargetingBroker;
+    private bool sawResult;
+    internal static int Completed { get; private set; }
+    private static bool SingleDone => !C.ScratchAllTickets && Completed > 0;
+    internal static void ResetBatch() => Completed = 0;
 
     public override string Name => "Mini Cactpot";
 
     public override void Enable()
     {
+        ResetBatch();
+        sawResult = false;
         ObjectHelper.SetTrackedObjects(CactpotNpcs.MiniScope, [CactpotNpcs.MiniBrokerBaseId], logLabel: CactpotNpcs.MiniScope);
 
         Svc.AddonLifecycle.UnregisterListener(OnLotterySetup);
@@ -65,6 +71,8 @@ public unsafe class MiniCactpot : Module
 
     private void OnPreFinalize(AddonEvent type, AddonArgs args)
     {
+        if (sawResult) ++Completed;
+        sawResult = false;
         ticketFlow.Mark();
         MinigameInputPacing.Reset(ref lotteryBoardReadyUtc);
     }
@@ -89,10 +97,13 @@ public unsafe class MiniCactpot : Module
         }
 
         TryAdvanceDialogue();
-        HandleYesno();
-        HandleBrokerSelectString();
+        if (!SingleDone)
+        {
+            HandleYesno();
+            HandleBrokerSelectString();
+        }
 
-        if (InSaucer && IsInTicketFlow() && ObjectHelper.IsTargeting(CactpotNpcs.MiniScope) && TryGetLotteryAddon(out var addon))
+        if (!SingleDone && InSaucer && IsInTicketFlow() && ObjectHelper.IsTargeting(CactpotNpcs.MiniScope) && TryGetLotteryAddon(out var addon))
         {
             ProcessAddon(addon);
         }
@@ -215,6 +226,7 @@ public unsafe class MiniCactpot : Module
 
         if (stage == 5)
         {
+            sawResult = true;
             if (EzThrottler.Throttle("MiniCactpotClose", MinigameInputPacing.ClickIntervalMs))
             {
                 TryClickConfirmButton(expectedStage: 5);

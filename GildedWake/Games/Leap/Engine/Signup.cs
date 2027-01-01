@@ -1,24 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adapted 2026-12-31 from SirenBox v0.2.1.2 by Siren. See ../NOTICE.md.
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using Task = System.Threading.Tasks.Task;
-using System.IO;
-using System.Diagnostics;
-using Saucy.IPC;
-using LeapFlow = Saucy.LeapFlow;
-using ObjectHelper = Saucy.Framework.ObjectHelper;
-using System.Numerics;
 using Dalamud.Game.ClientState.Conditions;
-using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.GoldSaucer;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using Saucy.IPC;
+using System;
+using System.Diagnostics;
+using System.Linq;
+using System.Numerics;
 using GameObject = FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject;
+using LeapFlow = Saucy.LeapFlow;
+using ObjectHelper = Saucy.Framework.ObjectHelper;
+using Task = System.Threading.Tasks.Task;
 
 namespace SirenBox.LeapOfFaith;
 
@@ -30,9 +26,9 @@ public enum SignupPhase
     Queued,
 }
 
-/// <summary>跳跳乐机遇开放后，走到 NPC 那里报名并确认进场；跑完再点成绩窗口的「退出」。</summary>
+/// <summary>跳跳乐机遇开放后，走到 NPC 那里报名并确认进场。</summary>
 /// <remarks>机遇类型、截止时间和地点都从客户端自己的机遇数据里读，不依赖语言，也不写死 NPC。</remarks>
-public sealed unsafe class Signup(Autopilot autopilot, Func<bool> othersBusy)
+public sealed unsafe class Signup(Func<bool> othersBusy)
 {
     private const uint GoldSaucer = 144;
     private const float TalkDistance = 3.5f;
@@ -46,15 +42,12 @@ public sealed unsafe class Signup(Autopilot autopilot, Func<bool> othersBusy)
     private const double TalkTimeout = 20;
     private const double QueueTimeout = 50;
     private const double ClickInterval = 0.4;
-    private const double LeaveDelay = 3;
     private const float MovedDistance = 0.5f;
     private const int MaxAttempts = 3;
-    private const uint LeaveButton = 49;
 
     private readonly Stopwatch phaseClock = Stopwatch.StartNew();
     private readonly Stopwatch stepClock = new();
     private readonly Stopwatch clickClock = Stopwatch.StartNew();
-    private readonly Stopwatch resultClock = new();
     private int gate;
     private int attempts;
     private bool walking;
@@ -79,26 +72,14 @@ public sealed unsafe class Signup(Autopilot autopilot, Func<bool> othersBusy)
             GiveUp("已停止，这次机遇不再报名");
     }
 
-    public void Update(bool allowEntry, bool allowExit)
+    public void OnEntry()
     {
-        LeaveWhenDone(allowExit);
-        if (CourseReader.IsLeapTerritory(Svc.ClientState.TerritoryType))
-        {
-            StopWalking();
-            if (Phase != SignupPhase.Waiting)
-                Enter(SignupPhase.Waiting, "已进场");
-            return;
-        }
-        if (!allowEntry)
-        {
-            if (Phase != SignupPhase.Waiting)
-                Stop();
+        StopWalking();
+        Enter(SignupPhase.Waiting, "已进场");
+    }
 
-            if (Phase == SignupPhase.Waiting) Message = "等待进场";
-            return;
-        }
-
-
+    public void Update()
+    {
         if (Svc.Objects.LocalPlayer is not { } player || Svc.Condition[ConditionFlag.BetweenAreas])
             return;
 
@@ -338,26 +319,6 @@ public sealed unsafe class Signup(Autopilot autopilot, Func<bool> othersBusy)
         return true;
     }
 
-    /// <summary>成绩窗口要等 60 秒才自动退出，自动跑完的局直接点「退出」。</summary>
-    private void LeaveWhenDone(bool allowExit)
-    {
-        if (!LeapFlow.MayLeave(allowExit, autopilot.Completed, autopilot.Phase == LeapPhase.Finished && autopilot.Route != null))
-        {
-            resultClock.Reset();
-            return;
-        }
-        var result = Visible<AtkUnitBase>("MountainClimbingResult");
-        if (result == null)
-        {
-            resultClock.Reset();
-            return;
-        }
-
-        resultClock.Start();
-        if (resultClock.Elapsed.TotalSeconds > LeaveDelay)
-            Click(result, result->GetComponentButtonById(LeaveButton), "退出成绩窗口");
-    }
-
     private static Vector3? Destination(GFateDirector* director) => Npc(director)?.Position ?? Marker(director);
 
     /// <summary>负责这次机遇的 NPC：它挂的事件就是机遇本身。走近之前客户端可能还没生成它。</summary>
@@ -422,23 +383,12 @@ public sealed unsafe class Signup(Autopilot autopilot, Func<bool> othersBusy)
         return addon != null && addon->IsVisible && addon->IsReady ? (T*)addon : null;
     }
 
-    /// <summary>触发按钮自己注册的点击事件，和鼠标点它一样。</summary>
     private void Click(AtkUnitBase* addon, AtkComponentButton* button, string what)
     {
-        if (button == null || !button->IsEnabled || clickClock.Elapsed.TotalSeconds < ClickInterval)
+        if (clickClock.Elapsed.TotalSeconds < ClickInterval || !LeapButton.TryClick(addon, button))
             return;
-
-        var node = button->AtkComponentBase.OwnerNode;
-        for (var item = node == null ? null : node->AtkResNode.AtkEventManager.Event; item != null; item = item->NextEvent)
-        {
-            if (item->State.EventType != AtkEventType.ButtonClick)
-                continue;
-
-            clickClock.Restart();
-            Journal.Write($"点按钮：{what}");
-            addon->ReceiveEvent(AtkEventType.ButtonClick, (int)item->Param, item);
-            return;
-        }
+        clickClock.Restart();
+        Journal.Write($"点按钮：{what}");
     }
 
     private void Advance(AddonTalk* talk)

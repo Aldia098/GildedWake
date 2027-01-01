@@ -40,7 +40,9 @@ public unsafe class JumboCactpot : Module
     private bool cashierRewardOpen;
     private DateTime? inputAddonSeenUtc;
     private DateTime? inputConfirmedUtc;
-    private int ticketPurchaseIndex;
+    internal static int Submitted { get; private set; }
+    private bool awaitingConfirmation;
+    private static bool AtLimit => Submitted >= C.JumboCactpot.Limit;
     private DateTime? rewardAddonSeenUtc;
     private bool wasBetweenAreas;
 
@@ -70,7 +72,8 @@ public unsafe class JumboCactpot : Module
         wasBetweenAreas = Svc.Condition[ConditionFlag.BetweenAreas];
         ResetCashierHandoff();
         ticketFlow.Clear();
-        ticketPurchaseIndex = 0;
+        Submitted = 0;
+        awaitingConfirmation = false;
         JumboCactpotBrokerPath.Reset();
         JumboCactpotBrokerPath.CancelCashierTalk();
     }
@@ -95,9 +98,11 @@ public unsafe class JumboCactpot : Module
         rewardAddonSeenUtc = null;
         inputAddonSeenUtc = null;
         inputConfirmedUtc = null;
-        ticketPurchaseIndex = 0;
+        Submitted = 0;
+        awaitingConfirmation = false;
         ticketFlow.Clear();
         ResetCashierHandoff();
+        C.JumboCactpot.Roll();
         CactpotSessionActivity.ResetJumbo();
         wasBetweenAreas = false;
     }
@@ -231,10 +236,12 @@ public unsafe class JumboCactpot : Module
         JumboCactpotBrokerPath.Reset();
         ResetCashierHandoff();
         ticketFlow.Clear();
-        ticketPurchaseIndex = 0;
+        Submitted = 0;
+        awaitingConfirmation = false;
         rewardAddonSeenUtc = null;
         inputAddonSeenUtc = null;
         inputConfirmedUtc = null;
+        C.JumboCactpot.Roll();
         CactpotSessionActivity.ResetJumbo();
         Log("Jumbo session abandoned (zone/teleport).");
     }
@@ -457,7 +464,8 @@ public unsafe class JumboCactpot : Module
         }
 
         brokerPathArmed = true;
-        ticketPurchaseIndex = 0;
+        Submitted = 0;
+        awaitingConfirmation = false;
         JumboCactpotBrokerPath.Request();
         Log("Cashier done; pathing to Jumbo broker once.");
     }
@@ -503,24 +511,12 @@ public unsafe class JumboCactpot : Module
 
         ticketFlow.Mark();
 
-        var number = TryGetSpecificTicketNumber(out var specificNumber) ? specificNumber : Random.Shared.Next(10000);
+        if (!C.JumboCactpot.Valid() || !C.JumboCactpot.TryNumber(Submitted, out var number)) return;
+        awaitingConfirmation = true;
+        Submitted++;
         addon->FireCallbackInt(number);
         inputConfirmedUtc = DateTime.UtcNow;
-        ticketPurchaseIndex++;
-        Log($"Ticket {ticketPurchaseIndex}: buying number {number:D4}.");
-    }
-
-    private bool TryGetSpecificTicketNumber(out int number)
-    {
-        number = 0;
-        if (C.JumboCactpot.NumberMode != JumboCactpotNumberMode.Specific)
-        {
-            return false;
-        }
-
-        return JumboCactpotSettings.TryParseTicketNumber(
-            C.JumboCactpot.GetTicketNumber(ticketPurchaseIndex),
-            out number);
+        Log($"Ticket {Submitted}: submitting number {number:D4}.");
     }
 
     private void HandleBrokerMenu()
@@ -542,6 +538,13 @@ public unsafe class JumboCactpot : Module
         }
 
         ticketFlow.Mark();
+        awaitingConfirmation = false;
+        if (AtLimit || !C.JumboCactpot.Valid())
+        {
+            // Verified broker menu only. Finish the visit instead of opening another ticket.
+            SelectStringHelper.TrySelectEntry(menu, CactpotDialogueHelper.JumboBrokerEntryCount - 1);
+            return;
+        }
         if (SelectStringHelper.TrySelectEntry(menu, BrokerPurchaseEntryIndex))
         {
             Log($"Broker SelectString entry {BrokerPurchaseEntryIndex} selected.");
@@ -584,7 +587,7 @@ public unsafe class JumboCactpot : Module
 
     private void HandleYesno()
     {
-        if (!InSaucer)
+        if (!InSaucer || (!awaitingConfirmation && (AtLimit || !C.JumboCactpot.Valid())))
         {
             return;
         }
@@ -596,6 +599,7 @@ public unsafe class JumboCactpot : Module
                 "JumboCactpotYes",
                 MinigameInputPacing.ClickIntervalMs))
         {
+            awaitingConfirmation = false;
             ticketFlow.Mark();
         }
     }

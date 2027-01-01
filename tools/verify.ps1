@@ -45,8 +45,9 @@ try {
         throw 'Unexpected plugin identity or version.'
     }
     # The visual test harness uses the same native view classes as the plugin.
-    $testAssembly = [System.Reflection.AssemblyName]::GetAssemblyName((Resolve-Path 'tests/Starry/bin/Release/net10.0-windows/Starry.dll').Path)
-    if ($testAssembly.Version -ne $assembly.GetName().Version) { throw 'Native UI tests are on a different build.' }
+    $testDll = (Resolve-Path 'tests/Starry/bin/Release/net10.0-windows/Starry.dll').Path
+    $testAssembly = [System.Reflection.Assembly]::Load([IO.File]::ReadAllBytes($testDll))
+    if ($testAssembly.GetName().Version -ne $assembly.GetName().Version) { throw 'Native UI tests are on a different build.' }
     $font = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path 'preview/src/Guide.woff').Path))
     foreach ($layout in '像素导览','全景横幅') {
         $html = Get-Content "preview/金碟夜航-$layout.html" -Raw -Encoding UTF8
@@ -55,8 +56,26 @@ try {
         }
     }
     $resources = $assembly.GetManifestResourceNames()
+    # Compare the exact graphics and jump fixtures rendered by the offline
+    # tests to those in the shipped DLL, including the new header emblem.
+    $images = @($resources -like 'Starry.*.png') + 'Starry.leap-samples.json'
+    if (Compare-Object ($images -like '*.png') ($testAssembly.GetManifestResourceNames() -like 'Starry.*.png') -CaseSensitive) {
+        throw 'The plugin and the UI tests do not contain the same images.'
+    }
+    foreach ($name in $images) {
+        $live = $assembly.GetManifestResourceStream($name)
+        $reference = $testAssembly.GetManifestResourceStream($name)
+        try {
+            if (!$live -or !$reference -or (Get-FileHash -InputStream $live).Hash -ne (Get-FileHash -InputStream $reference).Hash) {
+                throw "Image or fixture mismatch in plugin and test harness: $name"
+            }
+        } finally {
+            if ($live) { $live.Dispose() }
+            if ($reference) { $reference.Dispose() }
+        }
+    }
     foreach ($expectation in @(
-        @('Starry.*.png',132), @('Saucy.Leap.*.nav',27), @('Saucy.Rescue.*.nav',4),
+        @('Starry.*.png',133), @('Starry.insignia.png',1), @('Starry.leap-samples.json',1), @('Saucy.Leap.*.nav',27), @('Saucy.Rescue.*.nav',4),
         @('Saucy.Resources.*.resources',7), @('Starry.Guide.ttf',1)
     )) {
         if (@($resources -like $expectation[0]).Count -ne $expectation[1]) {
@@ -69,7 +88,7 @@ try {
         foreach ($file in @('GildedWake.dll','GildedWake.json','GildedWake.Navigation.dll','ZstdSharp.dll',
                'licenses/MappingTheRealm-AGPL.md','licenses/Questionable-AGPL.md','licenses/BossMod-BSD-3-Clause.md',
                'licenses/AutoRetainer-BSD-3-Clause.md','licenses/NAudio-MIT.md','licenses/ECommons-MIT.md',
-               'licenses/ZstdSharp-MIT.md','ECommons.dll','PunishLib.dll','NAudio.dll',
+               'licenses/ZstdSharp-MIT.md','ECommons.dll','NAudio.dll',
                'zh-Hans/GildedWake.resources.dll','licenses/LICENSE','licenses/LICENSE-FusionPixel.txt',
                'licenses/NOTICE.md','licenses/Saucy-BSD-3-Clause.md','licenses/THIRD-PARTY.md',
                'licenses/Genesis-LICENSE.txt','licenses/PunishLib-LICENCE.md','Games/Leap/NOTICE.md',

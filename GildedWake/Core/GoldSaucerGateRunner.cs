@@ -4,8 +4,8 @@ using ECommons.GameHelpers;
 using Saucy.ChocoboBreeding;
 using Saucy.ChocoboRacing;
 using Saucy.Framework;
-using Saucy.JumboCactpot;
 using Saucy.IPC;
+using Saucy.JumboCactpot;
 using Saucy.Mahjong;
 using Saucy.MiniCactpot;
 using Saucy.Resources.Chat;
@@ -765,9 +765,6 @@ internal static unsafe partial class GoldSaucerGateRunner
         gate == Module.GateType.AirForceOne
             ? !Svc.Condition[ConditionFlag.BoundByDuty95]
             : !GateDirector.IsPlayerOnStage();
-
-    public static bool CanEverPlay(Module.GateType type) =>
-        type is Module.GateType.Cliffhanger or Module.GateType.LeapOfFaith or Module.GateType.AirForceOne or Module.GateType.SliceIsRight or Module.GateType.AnyWayTheWindBlows;
 
     private static bool IsSupported(Module.GateType type) => !tournamentsOnly && IsChosen(type);
 

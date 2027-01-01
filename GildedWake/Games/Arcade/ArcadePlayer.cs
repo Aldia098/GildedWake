@@ -248,9 +248,6 @@ internal abstract unsafe class ArcadePlayer(GoldSaucerArcadeMachine machine, uin
         C.Save();
     }
 
-    public void DrawSettings() =>
-        GoldSaucerRunSettingsUi.Draw(machine, GamesStrings.PlaysByItselfWhileYouStandAtTheMachine);
-
     public void DrawDebug()
     {
         ImGuiEx.Text($"Module enabled: {IsEnabled}");

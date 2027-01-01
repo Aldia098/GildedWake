@@ -11,8 +11,6 @@ public static class ModuleDisplayNames
     public const string MooglesPaw = "The Moogle's Paw";
     public const string SliceIsRight = "Slice is Right";
 
-    public const string WindBlows = "Wind Blows";
-
     public const string AnyWayTheWindBlows = "Any Way the Wind Blows";
     public const string AirForceOne = "Air Force One";
     public const string TripleTriad = "Triple Triad";

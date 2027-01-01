@@ -3,7 +3,6 @@ using ECommons;
 using ECommons.Configuration;
 using ECommons.SimpleGui;
 using NAudio.Wave;
-using PunishLib;
 using Saucy.FinerMiner;
 using Saucy.Framework;
 using Saucy.IPC;
@@ -87,7 +86,6 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
     {
         ECommonsMain.Init(pluginInterface, this, Module.DalamudReflector);
         _ecommonsReady = true;
-        PunishLibMain.Init(pluginInterface, "GildedWake", new AboutPlugin());
         EzConfig.Migrate<Configuration>();
         C = EzConfig.Init<Configuration>();
         C.MigrateToBackgroundCpuCores();
@@ -108,9 +106,6 @@ public sealed partial class Saucy(IDalamudPluginInterface pluginInterface) : IAs
         }
 
         Resources.Localization.Init();
-        Theme.SetPunishLook(SaucyLook.Look);
-        Theme.LoadTitleFont(Svc.PluginInterface.UiBuilder);
-        Theme.Choice = C.SelectedTheme ?? (C.UseDalamudTheme ? ThemeChoice.Dalamud : ThemeChoice.Punish);
         if (movedToRaceRewards)
         {
             if (Svc.ClientState.IsLoggedIn)

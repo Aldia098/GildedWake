@@ -77,8 +77,6 @@ public partial class TriadSession
     public bool HasOptimizedDeckApplied { get; private set; }
 
     public int OptimizedDeckSlotId => HasOptimizedDeckApplied ? _optimizerTargetDeckId : -1;
-    public bool HasErrors => status != Status.NoErrors;
-
     private static string GetSaucyDeckName(TriadNpc npc) => $"{npc.Name} (GildedWake)";
 
     public string GetExpectedSaucyDeckName() =>

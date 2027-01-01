@@ -13,7 +13,16 @@ internal static class CnPackageData
         using var zip = ZipFile.OpenRead(file);
         using var binary = new MemoryStream();
         using (var input = zip.GetEntry("GildedWake.dll")!.Open()) input.CopyTo(binary);
-        using var stream = Assembly.Load(binary.ToArray()).GetManifestResourceStream("GildedWake.Quests.json")!;
+        var plugin = Assembly.Load(binary.ToArray());
+        var courses = data.GetExcelSheet<ContentFinderCondition>()!
+            .Where(row => row.Name.ToString() == "虚景跳跳乐大挑战").ToArray();
+        var nav = plugin.GetManifestResourceNames().Where(name => name.StartsWith("Saucy.Leap.") && name.EndsWith(".nav")).ToHashSet();
+        if (courses.Length != 27 || !nav.SetEquals(courses.Select(row => $"Saucy.Leap.leap{row.RowId}.nav")) ||
+            !courses.Select(row => row.TerritoryType.RowId).ToHashSet().SetEquals([792u, 899u, 1098u]))
+            throw new InvalidDataException("CN Leap of Faith name or course set changed");
+        Console.WriteLine($"CN jump course title and all {courses.Length} packaged routes match.");
+
+        using var stream = plugin.GetManifestResourceStream("GildedWake.Quests.json")!;
         var pack = QuestRoute.Read(stream);
         var expected = data.GetExcelSheet<TripleTriad>()!.SelectMany(row => row.PreviousQuest.Select(quest => quest.RowId))
             .Where(id => id != 0).Select(id => id & 65535).Append(576u).ToHashSet();

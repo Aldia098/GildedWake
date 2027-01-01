@@ -15,7 +15,7 @@ internal sealed partial class Package : AssemblyLoadContext, IDisposable
     private readonly string? extracted;
     private static readonly HashSet<string> Binaries = new(StringComparer.OrdinalIgnoreCase)
     {
-        "GildedWake", "GildedWake.Navigation", "PunishLib", "ECommons", "ZstdSharp", "NAudio",
+        "GildedWake", "GildedWake.Navigation", "ECommons", "ZstdSharp", "NAudio",
         "NAudio.Asio", "NAudio.Core", "NAudio.Midi", "NAudio.Wasapi", "NAudio.WinForms", "NAudio.WinMM"
     };
 
@@ -35,7 +35,7 @@ internal sealed partial class Package : AssemblyLoadContext, IDisposable
             var bytes = stream.ToArray();
             if (extracted != null && !bytes.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(extracted, path))))
                 throw new InvalidDataException($"Extracted file mismatch {path}");
-            if (path is "GildedWake.dll" or "GildedWake.Navigation.dll" or "PunishLib.dll")
+            if (path is "GildedWake.dll" or "GildedWake.Navigation.dll")
             {
                 string profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
                 if (profile.Length > 0 && (bytes.AsSpan().IndexOf(System.Text.Encoding.UTF8.GetBytes(profile + "\\")) >= 0 ||
@@ -72,6 +72,35 @@ internal sealed partial class Package : AssemblyLoadContext, IDisposable
     }
 
     private Assembly Module(string name) => LoadFromAssemblyName(new AssemblyName(name));
+
+    // Check the shipping DLL as well as the renderer used in the interaction tests.
+    // A second settings panel or stale entry switch can hide behind a working guide.
+    private static void CheckGuide(Assembly plugin)
+    {
+        string[] removed = ["Saucy.PluginUI+Page", "Saucy.SaucyTheme", "Saucy.SaucyWidgets",
+            "Genesis.SideMenu", "Genesis.ThemeChoice", "Saucy.TripleTriad.TriadSettingsUi"];
+        foreach (var name in removed)
+            if (plugin.GetType(name) != null) throw new InvalidDataException($"Legacy UI shipped: {name}");
+
+        var config = plugin.GetType("Saucy.Configuration", true)!;
+        foreach (var name in new[] { "StarryLayout", "MenuCollapsed", "UseDalamudTheme", "SelectedTheme" })
+            if (config.GetMember(name, Members).Length != 0)
+                throw new InvalidDataException($"Obsolete layout option shipped: {name}");
+
+        var ui = plugin.GetType("Saucy.PluginUI", true)!;
+        if (ui.GetMethod("DrawGuidePage", Members) == null || ui.GetProperty("UsingGuide", Members) != null)
+            throw new InvalidDataException("Expected one guide routing path");
+
+        var view = ui.GetNestedType("StarryView", BindingFlags.NonPublic)!;
+        var renderers = view.GetMethods(Members).Select(m => m.Name).ToHashSet();
+        string[] required = ["SettingsPage", "TimelinePage", "TourPage", "ActivityPage", "ClimbPage",
+            "RaceDesk", "RaceOptionsPage", "StableDesk", "DocumentsPage", "MachinePage", "TypingPage",
+            "MahjongPage", "ScratchPage", "LotteryPage", "DuelPage", "DeckPage", "CardEvent",
+            "About", "Directory", "StatsPage"];
+        foreach (var method in required)
+            if (!renderers.Contains(method)) throw new InvalidDataException($"Guide renderer missing: {method}");
+        Console.WriteLine("Single guide UI, module renderers and retired layout switches verified.");
+    }
 
     public Assembly CheckPlugin()
     {
@@ -117,6 +146,7 @@ internal sealed partial class Package : AssemblyLoadContext, IDisposable
         }
         if (!entrypoints.SequenceEqual(["GildedWake/Saucy.Saucy"]))
             throw new InvalidDataException("Unexpected plugin entries: " + string.Join(", ", entrypoints));
+        CheckGuide(plugin);
         Console.WriteLine($"Loaded {Binaries.Count} packed libraries, one API 15 plugin, version {plugin.GetName().Version}.");
         CheckCompression();
         return plugin;

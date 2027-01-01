@@ -90,12 +90,6 @@
           "ECommons": "[3.2.1.31, )",
           "ZstdSharp.Port": "[0.8.7, )"
         }
-      },
-      "punishlib": {
-        "type": "Project",
-        "dependencies": {
-          "ECommons": "[3.2.1.31, )"
-        }
       }
     }
   }

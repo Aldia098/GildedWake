@@ -30,7 +30,7 @@ Check(LeapFlow.OwnsDialogue(true, 42, 42) && !LeapFlow.OwnsDialogue(false, 42, 4
 Check(!LeapFlow.MissedEntry(0,0,10) && !LeapFlow.MissedEntry(0,100,10) &&
     !LeapFlow.MissedEntry(100,100,99) && !LeapFlow.MissedEntry(100,0,99) &&
     LeapFlow.MissedEntry(100,0,100) && LeapFlow.MissedEntry(100,200,25), "one waiting request, one GATE");
-for(int bits=0;bits<8;bits++) Check(LeapFlow.MayLeave((bits&1)!=0,(bits&2)!=0,(bits&4)!=0)==(bits==7), "result ownership");
+FinishChecks.Run(Check);
 foreach (var mode in Enum.GetValues<LeapMode>())
 {
     var flow = new LeapFlow(mode, 1, 200);

@@ -1,7 +1,6 @@
+using Dalamud.Bindings.ImGui;
 using System;
 using System.Numerics;
-using Dalamud.Bindings.ImGui;
-using Dalamud.Interface.Utility.Raii;
 
 namespace Saucy;
 
@@ -92,7 +91,7 @@ public partial class PluginUI
                     Fill(p + new Vector2(x * 6, 0), new(2, 8), color);
                 }
         }
-        private static readonly int[] Boundary = [0,1];
+        private static readonly int[] Boundary = [0, 1];
 
         private static void DotPaper(Vector2 origin, Vector2 size)
         {
@@ -127,125 +126,46 @@ public partial class PluginUI
 
         public GuideBill TourBill;
 
-        public void BesideScene(NavItem key, Action body, float height = 0, string? subtitle = null)
+        private void Promenade(Vector2 pos, Vector2 size, float space)
         {
-            var available = ImGui.GetContentRegionAvail();
-            var origin = Cursor;
-            float u = Unit;
-            bool compact = available.X < Em * 52 || available.Y < Em * 13 && height == 0;
-            float width = compact ? available.X : MathF.Round(Math.Min((key == NavItem.GateRunner ? 232 : 330) * u, available.X * .29f));
-            float room = height > 0 ? height * u : Math.Max(available.Y - 6 * u, 200 * u);
-            Poster(key, width, compact, room, subtitle);
-            if (compact)
-            {
-                float used = Cursor.Y - origin.Y + 8 * u;
-                float stack = height > 0 ? room : Math.Max(228 * u, room - used);
-                PanelBody(key.ToString(), origin + new Vector2(0, used), new(available.X, stack), body);
-                room = used + stack;
-            }
-            else
-            {
-                float left = width + 16 * u;
-                PanelBody(key.ToString(), origin + new Vector2(left, 0), new(available.X - left, room), body);
-            }
-            JoinBelow(origin, room + (height > 0 ? 16 * u : 0));
-        }
-
-        // Keep the main picture at 10:7. On short windows, the decorative layers go first.
-        private void Poster(NavItem key, float width, bool compact, float room, string? subtitleText)
-        {
-            var pos = Cursor;
-            float e = Em;
-            string label = StarNavigation.Find(key).Label;
-            string sub = subtitleText ?? (key == NavItem.ChocoboRacing ? Race.Title : TagLine(key));
-            if (compact)
-            {
-                float h = Math.Min(6.25f * e, width * .52f);
-                var picture = new Vector2(Math.Min(h * 160 / 112, width * .48f), h);
-                Painting(key, pos, picture);
-                var right = pos + new Vector2(picture.X, 0);
-                var bounds = new Vector2(width - picture.X, h);
-                PanelFrame(right, bounds, true);
-                bool subtitle = sub.Length > 0 && bounds.X > Measure(sub) + e;
-                Center(right, bounds - new Vector2(0, subtitle ? 1.5f * e : 0), label, finish.Sun);
-                if (subtitle) Center(right + new Vector2(0, 1.5f * e), bounds - new Vector2(0, 1.5f * e), sub, finish.Sub);
-                Advance(pos, h);
-                return;
-            }
-
-            float height = MathF.Floor(room);
-            float inset = MathF.Round(11 * Unit);
-            float imageWidth = MathF.Floor(Math.Min(width - 2 * inset, (height - 2 * inset - 2.5f * e) / .7f));
-            float imageHeight = MathF.Round((imageWidth - 4) * .7f) + 4;
-            var pictureAt = pos + new Vector2(MathF.Floor((width - imageWidth) / 2), inset);
-            var size = new Vector2(width, height);
-            PanelFrame(pos, size, true);
-            Painting(key, pictureAt, new(imageWidth, imageHeight));
-
-            var caption = pos + new Vector2(inset, inset + imageHeight);
-            float rest = height - inset * 2 - imageHeight;
-            float inner = width - 2 * inset;
-            bool ticket = key == NavItem.GateRunner && rest >= e * 6.35f;
-            float ticketHeight = ticket ? e * 3.85f : 0;
-            float textHeight = MathF.Min(rest - ticketHeight, e * 5.5f);
-            float textScale = MathF.Min(1.25f, (inner - 16 * Unit) / Measure(label));
-            bool twoLines = sub.Length != 0 && textHeight >= 3.4f * e;
-            float free = (inner - FaceWidth(label, textScale)) * .5f;
-            float mid = (textHeight - (twoLines ? 1.5f * e : 0)) / 2 + 4 * Unit;
-            Print(caption + new Vector2(free, mid - e * textScale / 2), label, finish.Sun, textScale);
-            if (twoLines)
-            {
-                var subLabel = Ellipsis(sub, inner - 8 * Unit);
-                Print(caption + new Vector2((inner - FaceWidth(subLabel, 15f / 16)) / 2, mid + 17 * Unit), subLabel, finish.Sub, 15f / 16, false);
-            }
-            if (free > e * 1.6f)
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    float x = MathF.Round(inner * .5f + side * (inner * .5f - free + e * .85f));
-                    var a = caption + new Vector2(x, MathF.Round(mid));
-                    Solid(a - new Vector2(side == 1 ? 0 : 17, 1) * Unit, new Vector2(17, 2) * Unit, finish.Trim);
-                    Solid(a - new Vector2(1, 5) * Unit, new Vector2(2, 10) * Unit, finish.Sun);
-                    Solid(a - new Vector2(3, 1) * Unit, new Vector2(6, 2) * Unit, finish.Sun);
-                }
-            if (ticket) DrawTourBill(caption + new Vector2(0, textHeight), inner, ticketHeight);
-            float space = rest - textHeight - ticketHeight + 5 * Unit;
-            if (space > 2.3f * e)
-            {
-                // Only the night skyline can be clipped, never the primary scene or caption.
-                float skyWidth = width - 12 * Unit;
-                float skyHeight = skyWidth * 2;
-                var bottom = pos + new Vector2(6 * Unit, height - 7 * Unit);
-                var top = bottom - new Vector2(0, MathF.Floor(Math.Min(skyHeight, space)));
-                var drawList = ImGui.GetWindowDrawList();
-                drawList.PushClipRect(top, bottom + new Vector2(skyWidth, 0), true);
-                Art("promenade", bottom - new Vector2(0, skyHeight), new(skyWidth, skyHeight), 214,
-                    Calm ? 0 : (int)(Clock / 184 % 24));
-                // Fade the upper edge as the panel moves across balloons and lights.
-                float step = MathF.Max(1, MathF.Floor(Math.Min(2.4f * e, space * .27f) / 10));
-                for (int band = 0; band < 10; ++band)
-                    Fill(top + new Vector2(0, band * step), new(skyWidth, step), finish.Card, (byte)(255 - 25 * band));
-                drawList.PopClipRect();
-            }
-            // Register the full left column for clipping and wheel scrolling.
-            ImGui.SetCursorScreenPos(pos);
-            ImGui.Dummy(size);
+            float width = size.X, height = size.Y, e = Em;
+            // Only the night skyline can be clipped, never the primary scene or caption.
+            float skyWidth = width - 12 * Unit;
+            float skyHeight = skyWidth * 2;
+            var bottom = pos + new Vector2(6 * Unit, height - 7 * Unit);
+            var top = bottom - new Vector2(0, MathF.Floor(Math.Min(skyHeight, space)));
+            var drawList = ImGui.GetWindowDrawList();
+            drawList.PushClipRect(top, bottom + new Vector2(skyWidth, 0), true);
+            Art("promenade", bottom - new Vector2(0, skyHeight), new(skyWidth, skyHeight), 214,
+                Calm ? 0 : (int)(Clock / 184 % 24));
+            // Fade the upper edge as the panel moves across balloons and lights.
+            float step = MathF.Max(1, MathF.Floor(Math.Min(2.4f * e, space * .27f) / 10));
+            for (int band = 0; band < 10; ++band)
+                Fill(top + new Vector2(0, band * step), new(skyWidth, step), finish.Card, (byte)(255 - 25 * band));
+            drawList.PopClipRect();
         }
 
         private void DrawTourBill(Vector2 at, float w, float height)
         {
             float e = Em;
-            for (float x = 0; x < w - 6; x += 11) Fill(at + new Vector2(x, 0), new(6, 2), Line);
             if (TourBill.Item is not { } item)
             {
                 Center(at, new(w, height), "两小时内暂无可参加场次", Muted);
                 return;
             }
             string stamp = TourBill.Countdown;
-            Label(at + new Vector2(0, e * .5f), "下一场", Muted);
-            Label(at + new Vector2(w - Measure(stamp), e * .5f), stamp, Gold);
             var entry = StarNavigation.Find(item);
-            Art(StarNavigation.Symbol(entry), at + new Vector2(0, e * 1.85f), new(e * 1.85f));
-            Label(at + new Vector2(2.2f, 2.3f) * e, Ellipsis(entry.Label, w - e * 2.2f), Mint);
+            float u = Unit, pad = Narrow ? 0 : 5 * u;
+            bool across = height < 50 * u;
+            float first = across ? 120 * u : w - 2 * pad;
+            at.X += pad;
+            var labelSize = new Vector2(first, across ? height : 22 * u);
+            LineText(at, labelSize, "下一场", finish.Sub, 14, shadow: false);
+            LineText(at, labelSize, stamp, finish.Sun, 18, 1);
+            var icon = at + new Vector2(across ? first + 16 * u : 0, across ? (height - 32 * u) / 2 : 25 * u);
+            Art(StarNavigation.Symbol(entry), icon, new(32 * u));
+            LineText(icon + new Vector2(41 * u, 0), new(at.X + w - 2 * pad - icon.X - 41 * u, 32 * u), entry.Label,
+                finish.Aqua, Narrow ? 14 : 16);
         }
 
         private void RaceStrip(Vector2 at, Vector2 size, bool labels)
@@ -290,7 +210,7 @@ public partial class PluginUI
         {
             var corner = Cursor;
             var h = Math.Clamp(Width * 58f / 480, 6.6f * Em, 10.2f * Em);
-            RaceStrip(corner, new(Width,h), true);
+            RaceStrip(corner, new(Width, h), true);
             Advance(corner, h + 3);
         }
     }

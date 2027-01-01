@@ -119,18 +119,32 @@ public partial class PluginUI
 
         public void LiveMeters(int place, float position, float stamina)
         {
-            void Row(int kind, string label, float value)
+            // Training shows a compact readout directly under the course.
+            float u = Unit, pad = SheetPad;
+            var at = Cursor;
+            var strip = new Form(this, Width / u - 2 * pad, 6);
+            RaceMeters(strip, place, position, stamina);
+            strip.Draw(at + new Vector2(pad * u, 0));
+            Advance(at, strip.H * u);
+        }
+
+        // The active race and the training page both use the form's content
+        // rectangle. A window cursor loses the inset after the first row.
+        private void RaceMeters(Form form, int place, float position, float stamina)
+        {
+            void Row(int kind, string label, float raw) => form.Row(48, (at, size) =>
             {
-                var e = Em; var start = Cursor; float width = Width;
-                string pct = $"{Limit(value):0}%";
-                var tone = MeterInk[MeterTint(kind, value)];
-                BadgeIcon(start, e * 1.25f, kind, value);
-                Label(start + new Vector2(e * 1.6f, e * .1f), Ellipsis(label, width - Measure(pct) - e * 2),
+                float u = Unit, value = Limit(raw);
+                string pct = $"{value:0}%";
+                float right = size.X - Measure(pct);
+                uint tone = MeterInk[MeterTint(kind, value)];
+                BadgeIcon(at, 20 * u, kind, value);
+                Label(at + new Vector2(26, 2) * u, Ellipsis(label, right - 32 * u),
                     kind == EnergyMeter && value <= 30 ? tone : Ink);
-                Label(start + new Vector2(width - Measure(pct), e * .1f), pct, tone);
-                Gauge(start + new Vector2(0, e * 1.51f), new(width, 1.5f * e), kind, value);
-                Advance(start, e * 3.14f);
-            }
+                Label(at + new Vector2(right, 2 * u), pct, tone);
+                Gauge(at + new Vector2(0, 24 * u), new(size.X, 24 * u), kind, value);
+            });
+
             Row(RouteMeter, $"赛程   ·   第 {place} 名", position);
             Row(EnergyMeter, "体力", stamina);
         }

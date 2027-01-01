@@ -136,7 +136,7 @@ public partial class PluginUI
                         if (!openRows.Add(more)) openRows.Remove(more);
                     }
                     LineText(p, box, OpenRow(more) ? "▾" : "›", finish.Aqua, 18);
-                    LineText(p + new Vector2(19 * u, 0), box, "其他项目与组件", over ? Ink : finish.Sub, 15);
+                    LineText(p + new Vector2(19 * u, 0), box, "其他项目与组件", over ? finish.Aqua : finish.Sub, 15);
                 });
                 if (OpenRow(more)) CreditGrid(f, 2, WakeCredits.Length - 2, visit);
                 var note = Wrap("这是非官方项目，使用本项目无需购买激活码。请留意冒名收费。", f.W - 101, 15);

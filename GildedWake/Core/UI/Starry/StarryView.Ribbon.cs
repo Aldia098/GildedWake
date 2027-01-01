@@ -245,19 +245,28 @@ public partial class PluginUI
                 Draw(race ? $"breeze{land}" : land is 3 or 5 or 6 or 11 ? "mini-night" : "mini-sky", f, sx, 0, 480, 64);
                 if (race)
                 {
+                    // Round only once, in screen pixels. Moving a whole source texel
+                    // at a time jumps 3–4 screen pixels and changes the sprite width.
+                    void Moving(string id, int frame, float x, int y, int sw, int sh)
+                    {
+                        float top = MathF.Round(y * dy);
+                        Art(id, p + new Vector2(x, top),
+                            new(MathF.Round(sw * dx), MathF.Round((y + sh) * dy) - top), frame: frame);
+                    }
                     void Rail(string id, float speed)
                     {
-                        int offset = Calm ? 0 : (int)MathF.Round(ratio * speed % 240);
-                        for (int x = -offset; x < w; x += 240) Draw(id, -1, x, 0, 240, 64);
+                        float tile = MathF.Max(1, MathF.Round(240 * dx));
+                        float offset = Calm ? 0 : MathF.Round(ratio * speed * tile / 240) % tile;
+                        for (float x = -offset; x < visible; x += tile) Moving(id, -1, x, 0, 240, 64);
                     }
                     if (!Race.Random) Rail($"mini-rail{land}", 624);
                     Rail("mini-floor", 1440);
                     Draw($"start-flag{land}", f, 0, 0, 40, 64);
                     Draw($"finish-flag{land}", f, w - 40, 0, 40, 64);
-                    int x = (int)GuideRace.Left(w, 78, ratio * 100, w - 40 + 40 * GuideRace.MastOffset, 40);
+                    float x = MathF.Round(GuideRace.Left(w, 78, ratio * 100, w - 40 + 40 * GuideRace.MastOffset, 40) * dx);
                     int stride = StrideFrame;
-                    if (!Calm && Race.Running && ratio is > .58f and < 1) Draw("mini-dust", stride, x - 52, 0, 92, 64);
-                    Draw("runner", stride, x, 2, 78, 58);
+                    if (!Calm && Race.Running && ratio is > .58f and < 1) Moving("mini-dust", stride, x - MathF.Round(52 * dx), 0, 92, 64);
+                    Moving("runner", stride, x, 2, 78, 58);
                 }
                 else if (art is "leap" or "rescue" or "colossus")
                 {
@@ -312,6 +321,8 @@ public partial class PluginUI
             Fill(p, new(w, h), Night);
             float dragWidth = RibbonHeader(state, balance, p, w, top);
             var sceneHeight = Math.Max(1, h - top - bar);
+            if (state.Art == "bird")
+                state = state with { Progress = RaceDistance(state.Fraction, state.Held) };
             RibbonScene(state, scene, w, sceneHeight);
             var baseLine = p + new Vector2(0, h - bar);
             float u = Unit;

@@ -28,19 +28,33 @@ public partial class PluginUI
                 }
         }
 
-        private void Tile(Vector2 at, Vector2 size, bool over, bool selected = false)
+        private void Tile(Vector2 at, Vector2 size, bool over, bool selected = false, bool cabinet = false)
         {
             float u = Unit;
+            if (over || selected)
+            {
+                Solid(at, size, finish.Base);
+                Fill(at, size, finish.Aqua, 31);
+                if (cabinet)
+                {
+                    DotPaper(at, size, true);
+                    if (selected)
+                    {
+                        var corner = at + new Vector2(6 * u);
+                        Solid(corner, new Vector2(9, 3) * u, finish.Aqua);
+                        Solid(corner, new Vector2(6, 6) * u, finish.Aqua);
+                        Solid(corner, new Vector2(3, 9) * u, finish.Aqua);
+                    }
+                }
+                Solid(at + new Vector2(0, size.Y - 4 * u), new(size.X, 4 * u), finish.Dark);
+                Border(at, size, 2 * u, finish.Aqua);
+                return;
+            }
             Solid(at, size, finish.Dark);
-            Solid(at, size - new Vector2(2 * u), over ? finish.Trim : finish.High);
+            Solid(at, size - new Vector2(2, 3) * u, cabinet ? finish.Card : finish.High);
+            if (cabinet) DotPaper(at, size, true);
             Solid(at, new(size.X, 2 * u), finish.Rail);
             Solid(at, new(2 * u, size.Y), finish.Rail);
-            if (selected)
-            {
-                Fill(at + new Vector2(2 * u), size - new Vector2(4 * u), finish.Low, 144);
-                Fill(at + new Vector2(2 * u), size - new Vector2(4 * u), finish.Aqua, 24);
-            }
-            if (over || selected) Border(at, size, 2 * u, over ? finish.Sun : finish.Aqua);
         }
 
 #if STARRY_TEST
@@ -104,8 +118,8 @@ public partial class PluginUI
             if (!shortPanel) Print(heading, "全部功能", Ink, inner < 224 * u ? 1 : 22f / 16, tracking: .03f);
             float closeWidth = (shortPanel ? 34 : 94) * u;
             var close = heading + new Vector2(inner - closeWidth, (shortPanel ? 4 : -6) * u);
-            if (Hit("FoldMenu", close, new Vector2(closeWidth, 34 * u), out bool overClose)) nav.Close();
-            uint dismiss = overClose ? finish.Sun : finish.Sub;
+            if (ButtonHit("FoldMenu", ref close, new Vector2(closeWidth, 34 * u), out bool overClose)) nav.Close();
+            uint dismiss = overClose ? finish.Aqua : finish.Sub;
             if (!shortPanel) Print(close + new Vector2(7, 9) * u, "收起菜单", dismiss, 15f / 16);
             else if (overClose) ImGui.SetTooltip("收起菜单");
             float crossX = shortPanel ? 11 : 80;
@@ -182,17 +196,23 @@ public partial class PluginUI
                 bool running = enabled(entry.Key);
                 float extra = StarNavigation.AreaOf(entry.Key) >= 0 ? Math.Min(37 * u, col * .22f) : 0;
                 var dims = new Vector2(col - extra, h);
-                if (Hit("Entry" + entry.Key, cell, dims, out bool hover)) nav.Requested = entry.Key;
+                var target = cell;
+                if (ButtonHit("Entry" + entry.Key, ref cell, dims, out bool hover)) nav.Requested = entry.Key;
                 if (ImGui.IsItemVisible())
                 {
-                    Tile(cell, new(col, h), hover);
+                    Tile(target, new(col, h), false);
+                    if (hover)
+                    {
+                        Solid(cell, dims, finish.Inner);
+                        Border(cell, dims, 2 * u, finish.Sun);
+                    }
                     HoverArt(StarNavigation.Symbol(entry), cell + new Vector2(7, 6) * u, new(32 * u), hover);
                     var label = Ellipsis(entry.Label, (dims.X - (running ? 60 : 49) * u) * 16 / 15);
                     Print(cell + new Vector2(46, 15) * u, label, hover ? finish.Sun : Ink, 15f / 16);
                     if (hover && label != entry.Label) ImGui.SetTooltip(entry.Label);
                     if (running) Solid(cell + new Vector2(dims.X - 12 * u, 18 * u), new(7 * u), finish.Aqua);
                 }
-                if (extra > 0) PinButton(entry, pins, cell + new Vector2(dims.X, 2 * u), new(extra - 2 * u, h - 4 * u), true);
+                if (extra > 0) PinButton(entry, pins, target + new Vector2(dims.X, 2 * u), new(extra - 2 * u, h - 4 * u), true);
                 if (++index == cols) { index = 0; pos.Y += h + gap; }
             }
             if (index > 0) pos.Y += h + gap;

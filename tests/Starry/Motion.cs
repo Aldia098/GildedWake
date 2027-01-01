@@ -22,7 +22,7 @@ public unsafe partial class PluginUI
             var p = box.At + box.Size / 2;
             io.AddMousePosEvent(p.X, p.Y);
         }
-        void Hover(string id, string art, bool cabinet = false)
+        void Hover(string id, string art, bool cabinet = false, bool stationary = false)
         {
             Away();
             var box = clicks[id];
@@ -37,7 +37,7 @@ public unsafe partial class PluginUI
                 check(clicks[id] == box, "moving click area " + id);
                 if (i is 0 or 15 or 27 or 36 or 43)
                 {
-                    int expected = i == 15 ? -4 : i == 27 ? 1 : 0;
+                    int expected = stationary ? 0 : i == 15 ? -4 : i == 27 ? 1 : 0;
                     if (i != 0 && cabinet) expected -= 4;
                     check(dy == expected, $"{id} frame {i} moved {dy}, expected {expected}");
                 }
@@ -88,7 +88,8 @@ public unsafe partial class PluginUI
         page(NavItem.SliceIsRight);
         Hover("NearCliffhanger", "rescue");
         page(NavItem.GateRunner);
-        Hover("ChooseSliceIsRight", "slice");
+        foreach (var id in clicks.Keys.Where(id => id.StartsWith("Choose")).ToArray())
+                Hover(id, StarNavigation.Find(Enum.Parse<NavItem>(id[6..])).Art, stationary: true);
         view.Calm = true;
         page(NavItem.MiniCactpot);
         check(images.Any(i => i.Art == "stage-scratch"), "daily scratch image");
@@ -104,6 +105,6 @@ public unsafe partial class PluginUI
         }
         sample.Numbers.Remove("tickets");
         nav.Area = previous;
-        Console.WriteLine("Motion: 24 lottery frames, 1–3 ticket totals, zone entrance, 8 hover targets, fixed hit areas, hold, exit, reduced motion.");
+        Console.WriteLine("Motion: 24 lottery frames, 1–3 ticket totals, zone entrance, 7 animated targets and fixed checkboxes, fixed hit areas, hold, exit, reduced motion.");
     }
 }

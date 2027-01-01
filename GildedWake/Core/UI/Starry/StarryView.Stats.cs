@@ -102,9 +102,9 @@ public partial class PluginUI
                     if (!slim) LineText(p, new(s.X - w, s.Y), help, finish.Sub, 14, 0, false);
                     if (!slim) p.X += s.X - w;
                     bool allow = ImGui.GetIO().KeyCtrl && (rows.Length > 0 || stats.Ledger.Count > 0);
-                    if (Hit("ResetStats", p, new(w, s.Y), out bool over) && allow) book.Reset(lifetime);
-                    LineText(p, new(w, s.Y), "重置" + Scopes[scope], allow ? over ? finish.Sun : Ink : finish.Rim, Compact ? 14 : 15, .5f);
-                    if (over) ImGui.SetTooltip("按住 Ctrl 点击，只重置" + Scopes[scope] + "统计。");
+                    if (ButtonHit("ResetStats", ref p, new(w, s.Y), out bool over, allow)) book.Reset(lifetime);
+                    LineText(p, new(w, s.Y), "重置" + Scopes[scope], allow ? over ? finish.Aqua : Ink : finish.Rim, Compact ? 14 : 15, .5f);
+                    if (ImGui.IsItemHovered()) ImGui.SetTooltip("按住 Ctrl 点击，只重置" + Scopes[scope] + "统计。");
                 }, slim ? 9 : null);
             });
 
@@ -120,7 +120,7 @@ public partial class PluginUI
                     c.Row(54, (p, s) =>
                     {
                         bool expanded = OpenRow(id);
-                        if (Hit(id, p, s, out bool over))
+                        if (ButtonHit(id, ref p, s, out bool over))
                         {
                             if (expanded) openRows.Remove(id);
                             else openRows.Add(id);

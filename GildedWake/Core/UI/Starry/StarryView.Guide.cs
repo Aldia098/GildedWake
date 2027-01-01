@@ -1,5 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.Numerics;
 
@@ -35,7 +36,7 @@ public partial class PluginUI
         {
             float u = Math.Clamp(width / 400, Unit, 2 * Unit);
             int phase = Calm ? 0 : 3 - Math.Abs((int)(Clock / 300 % 6) - 3);
-            var at = Vector2.Round(center - new Vector2(6, 3 + .8f * phase) * u);
+            var at = Vector2.Round(center - new Vector2(6, 3) * u - new Vector2(0, phase * 5 * Unit / 3));
             for (int i = 0; i < 5; i++)
             {
                 int inset = i switch { 0 or 1 => 0, 2 => 2, 3 => 4, _ => 5 };
@@ -47,6 +48,9 @@ public partial class PluginUI
             Solid(at + new Vector2(4, 6) * u, new Vector2(4, 2) * u, 0xE6833C);
             Solid(at + new Vector2(5, 8) * u, new Vector2(2, 2) * u, 0xE6833C);
         }
+
+        private static readonly Vector2[] LightRing = Enumerable.Range(0, 32)
+            .Select(i => new Vector2(MathF.Cos(i * MathF.Tau / 32), MathF.Sin(i * MathF.Tau / 32))).ToArray();
 
         private void Map(Vector2 start, Vector2 mapSize, int palette, bool wide)
         {
@@ -65,7 +69,19 @@ public partial class PluginUI
                 var a = start + new Vector2(z.X - z.Rx, z.Y - z.Ry) * scale;
                 var size = new Vector2(2 * z.Rx, 2 * z.Ry) * scale;
                 if (Hit("Zone" + z.Id, a, size, out bool over)) nav.Area = i;
-                if (over) hover = i;
+                if (over)
+                {
+                    hover = i;
+                    // The original map lights the hovered landmark under its label.
+                    var centre = a + size * .5f;
+                    var draw = ImGui.GetWindowDrawList();
+                    for (int ring = 9; ring > 0; ring--)
+                    {
+                        var radius = size * (ring / 18f);
+                        foreach (var point in LightRing) draw.PathLineTo(centre + radius * point);
+                        draw.PathFillConvex(Shade(0xFFFBB5, 4));
+                    }
+                }
             }
             for (int i = 0; i < grid.Length; i++)
             {
@@ -254,7 +270,8 @@ public partial class PluginUI
                 float width = twoAcross && i == count - 1 && i % 2 == 0 ? innerW : cellW;
                 float starWidth = Math.Min((Stacked ? 33 : 37) * u, width * .2f);
                 var size = new Vector2(width - starWidth, rowH);
-                if (Hit("Place" + link.Key, pos, size, out bool over)) nav.Requested = link.Key;
+                var target = pos;
+                if (ButtonHit("Place" + link.Key, ref pos, size, out bool over)) nav.Requested = link.Key;
                 float shift = SeatOffset(chosen.Id, i);
                 if (ImGui.IsItemVisible())
                 {
@@ -280,9 +297,8 @@ public partial class PluginUI
                     Print(iconPos + new Vector2(indent, rowH * .5f - (phone ? 7 : 19) * u), main, over ? finish.Sun : Ink, textScale);
                     if (!phone) Print(iconPos + new Vector2(indent, rowH * .5f + 6 * u), hint, finish.Sub, hintScale);
                     if (over && (main != entry.Label || hint != tip)) ImGui.SetTooltip($"{entry.Label}   {tip}");
-                    pos.X -= shift;
                 }
-                PinButton(entry, pins, pos + new Vector2(size.X, u), new(starWidth, rowH - 2 * u), false, shift);
+                PinButton(entry, pins, target + new Vector2(size.X, u), new(starWidth, rowH - 2 * u), false, shift);
             }
             float total = (stacked ? mapArea.Y : 0) + sideH;
             stackedOverflow = InlineFooter && total > available;
@@ -303,28 +319,26 @@ public partial class PluginUI
 
         private bool TextLink(string id, string label, Vector2 at, Vector2 size)
         {
-            bool click = Hit(id, at, size, out bool hover);
+            bool click = ButtonHit(id, ref at, size, out bool hover);
             float scale = Math.Min(LinkFont / 16f, size.X / (Measure(label) + 4 * Unit));
             Print(at + (size - new Vector2(FaceWidth(label, scale), Em * scale)) * .5f, label, hover ? finish.Aqua : Ink, scale);
             return click;
         }
 
-        private bool GoldKey(string id, string label, Vector2 at, Vector2 size, bool stop)
+        private bool GoldKey(string id, string label, Vector2 at, Vector2 size, bool stop, bool enabled = true)
         {
-            bool click = Hit(id, at, size, out bool hover);
+            bool click = ButtonHit(id, ref at, size, out bool hover, enabled);
             float u = Unit;
-            bool down = ImGui.IsItemActive();
-            if (down) at.Y += 2 * u;
             Solid(at + new Vector2(0, 3 * u), size, finish.Dark);
-            Solid(at, size, stop ? (hover ? 0xA73953u : 0x742D42u) : hover ? 0xFFE89Du : finish.Sun);
-            Solid(at + new Vector2(0, .5f * size.Y), new(size.X, .5f * size.Y), stop ? 0x69273Bu : hover ? finish.Sun : 0xF1BC68);
-            Solid(at, new(size.X, 2 * u), stop ? 0xFF9791u : 0xFFF0AFu);
-            Solid(at, new(2 * u, size.Y - 4 * u), stop ? 0xFF9791u : 0xFFF0AFu);
-            Solid(at + new Vector2(0, size.Y - 4 * u), new(size.X, 4 * u), stop ? 0x49202Du : finish.Edge);
+            Solid(at, size, stop ? (hover ? 0xA73953u : 0x742D42u) : hover ? 0xFFE998u : finish.Sun);
+            Solid(at + new Vector2(0, .5f * size.Y), new(size.X, .5f * size.Y), stop ? 0x69273Bu : hover ? 0xFFD678u : 0xF1BC68);
+            Solid(at, new(size.X, 2 * u), stop ? 0xFF9791u : hover ? 0xFFFBD9u : 0xFFF0AFu);
+            Solid(at, new(2 * u, size.Y - 4 * u), stop ? 0xFF9791u : hover ? 0xFFFBD9u : 0xFFF0AFu);
+            Solid(at + new Vector2(0, size.Y - 4 * u), new(size.X, 4 * u), stop ? 0x49202Du : hover ? 0xD8944Cu : finish.Edge);
             Solid(at + new Vector2(size.X - 2 * u, 2 * u), new(2 * u, size.Y - 6 * u), stop ? 0x49202Du : 0xD89D54);
             float scale = Math.Min((Stacked ? 14 : 17) / 16f, (size.X - 8 * u) / Math.Max(1, Measure(label)));
             Print(at + (size - new Vector2(FaceWidth(label, scale), Em * scale)) / 2 - new Vector2(0, u), label,
-                stop ? Ink : 0x311830u, scale, false);
+                stop ? Ink : hover ? 0x231430u : 0x321B30u, scale, false);
             return click;
         }
 

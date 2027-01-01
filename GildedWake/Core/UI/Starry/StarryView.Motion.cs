@@ -65,11 +65,12 @@ public partial class PluginUI
 
         private float SeatOffset(string zone, int index)
         {
-            if (Calm) return 0;
             int frame = ImGui.GetFrameCount();
-            if (enteringArea != zone || frame - guideFrame > 1) areaStart = Clock;
+            if (Calm) areaStart = Clock - 250;
+            else if (enteringArea != zone || frame - guideFrame > 1) areaStart = Clock;
             enteringArea = zone;
             guideFrame = frame;
+            if (Calm) return 0;
             int delay = Math.Min(80, index * 30);
             return MathF.Round(6 * Unit * (1 - Steps(Clock - areaStart - delay, 170)));
         }
@@ -98,6 +99,18 @@ public partial class PluginUI
                 switchFrom = value;
             }
             return value;
+        }
+
+        private void ActivityLight(Vector2 at)
+        {
+            float u = Unit;
+            float phase = Calm ? 0 : .5f - .5f * MathF.Cos(Clock % 2300 / 2300f * 2 * MathF.PI);
+            for (int i = 5; i >= 1; --i)
+            {
+                float edge = MathF.Round((1 + phase * .5f) * i * u);
+                Fill(at - new Vector2(edge), new(10 * u + edge * 2), 0x60FFDC, (byte)(6 + phase * 9));
+            }
+            Solid(at, new(10 * u), 0x76FBD4);
         }
 
         private float Pulse()

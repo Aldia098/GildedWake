@@ -184,10 +184,10 @@ public partial class PluginUI
             at = Vector2.Round(at);
             size = Vector2.Round(size);
             bool close = id == "CloseWindow", restore = id == "Restore";
-            bool clicked = Hit(id, at, size, out bool over);
+            bool clicked = ButtonHit(id, ref at, size, out bool over, travel: 1);
             float u = Unit;
-            uint color = over ? close ? 0xFF9588u : finish.Sun : Ink;
-            uint bg = over ? close ? 0x522838u : finish.High : finish.Base;
+            uint color = over ? close ? 0xFF9E91u : finish.Sun : Ink;
+            uint bg = over ? close ? 0x533748u : finish.High : finish.Base;
             Solid(at + new Vector2(0, 2 * u), size, finish.Dark);
             Solid(at, size, bg);
             Solid(at + new Vector2(0, 2 * u), new(size.X, 2 * u), finish.High);
@@ -272,10 +272,12 @@ public partial class PluginUI
                 float width = (icons ? small ? 28 : 34 : logicalWidth) * u;
                 right -= gap + width;
                 var start = Point(right, 34 * u);
-                bool clicked = Hit(id, start, new(width, 34 * u), out bool over);
+                var origin = start;
+                bool clicked = ButtonHit(id, ref start, new(width, 34 * u), out bool over);
+                var offset = start - origin;
                 uint color = over ? finish.Sun : Ink;
                 float iconSize = (art == null ? 16 : 24) * u;
-                var sprite = Point(right + (icons ? (width - iconSize) / 2 : 5 * u), iconSize);
+                var sprite = Point(right + (icons ? (width - iconSize) / 2 : 5 * u), iconSize) + offset;
                 if (art == null)
                 {
                     for (int i = -1; i <= 1; i++)
@@ -286,7 +288,7 @@ public partial class PluginUI
                 {
                     if (over) ImGui.SetTooltip(text);
                 }
-                else Print(Point(right + 12 * u + iconSize, Em), text, color);
+                else Print(Point(right + 12 * u + iconSize, Em) + offset, text, color);
                 return clicked;
             }
             if (NavKey("Settings", "设置", "gear", 74)) nav.Requested = NavItem.Settings;
@@ -300,10 +302,11 @@ public partial class PluginUI
             float logo = (small ? 30 : 38) * u;
             float brand = (textOnly ? 74 : small ? 122 : 149) * u;
             var homeSize = new Vector2(brand, logo);
-            if (Hit("Home", Point(margin, logo), homeSize, out bool homeOver)) nav.Requested = NavItem.Home;
-            if (!textOnly) HoverArt("seal", Point(margin, logo), new(logo), homeOver);
+            var homeAt = Point(margin, logo);
+            if (ButtonHit("Home", ref homeAt, homeSize, out bool homeOver)) nav.Requested = NavItem.Home;
+            if (!textOnly) HoverArt("seal", homeAt, new(logo), homeOver);
             float brandX = textOnly ? margin : margin + logo + 11.5f * u;
-            Print(Point(brandX, (small ? 18 : 22) * u), "金碟夜航", homeOver ? finish.Aqua : Ink,
+            Print(Point(brandX, (small ? 18 : 22) * u) + (homeAt - Point(margin, logo)), "金碟夜航", homeOver ? finish.Sun : Ink,
                 small ? 18f / 16 : 1.5f, tracking: small ? 0 : .04f, raised: true);
             if (homeOver && !home) ImGui.SetTooltip("返回导览图");
             float left = margin + brand;
@@ -328,7 +331,7 @@ public partial class PluginUI
                     }
                     if (coinOver) ImGui.SetTooltip($"本次 {extra:+#,0;-#,0;0} 金碟币　点击查看明细");
                 }
-                HoverArt("mgp", Point(coin, 25 * u), new(25 * u), coinOver);
+                Art("mgp", Point(coin, 25 * u), new(25 * u));
                 right = coin;
             }
             else if (homeOver && small) ImGui.SetTooltip($"{balance} 金碟币");
@@ -345,7 +348,7 @@ public partial class PluginUI
             {
                 var p = at + new Vector2(0, h);
                 Solid(p, new(w, 36 * u), finish.High);
-                Solid(p + new Vector2(16, 14) * u, new(8 * u), finish.Aqua);
+                ActivityLight(p + new Vector2(15, 13) * u);
                 bool overTask = false;
                 if (progressPage != null && Hit("ShowTask", p, new(w - 104 * u, 36 * u), out overTask))
                     nav.Requested = progressPage();
@@ -353,7 +356,7 @@ public partial class PluginUI
                     w - 140 * u), overTask ? finish.Aqua : Ink);
                 if (overTask) ImGui.SetTooltip("查看当前任务进度");
                 var stop = p + new Vector2(w - 98 * u, 1 * u);
-                if (Hit("StopAll", stop, new(90 * u, 34 * u), out bool hover)) nav.Stop = true;
+                if (ButtonHit("StopAll", ref stop, new(90 * u, 34 * u), out bool hover)) nav.Stop = true;
                 Center(stop, new(90 * u, 34 * u), "全部停止", hover ? Ink : 0xFF9E91);
                 h += 36 * u;
             }

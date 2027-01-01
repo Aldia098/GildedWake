@@ -49,7 +49,7 @@ public partial class PluginUI
         {
             float end = MathF.Floor(Math.Min(pole - size * .63f, width - size * 74 / 78 - 2));
             float start = MathF.Min(end, MathF.Round(MathF.Max(width * .018f, flagWidth * 31 / FlagPixels - size * .14f)));
-            return start + MathF.Round((end - start) * Math.Clamp(float.IsFinite(progress) ? progress : 0f, 0, 100) / 100);
+            return start + (end - start) * Math.Clamp(float.IsFinite(progress) ? progress : 0f, 0, 100) / 100;
         }
     }
 
@@ -62,12 +62,65 @@ public partial class PluginUI
     private sealed partial class StarryView
     {
         public GuideRace Race { get; set; }
+
+        // Delay the drawing by at most one short telemetry interval. Interpolate only
+        // between observed positions; never predict the next packet or a finish.
+        // Numeric readouts and the race controller always use the raw measurements.
+        private int paintedCourse = -1;
+        private double sampleAt, slideDuration, drawAt;
+        private float slideFrom, slideTo, paintedDistance;
+        private float RaceDistance(float fraction, bool held = false)
+        {
+            double now = ImGui.GetTime();
+            bool reset = Calm || !Race.InRace || Race.Ended || paintedCourse != Race.Scene ||
+                now - drawAt > .5 || fraction <= 0 || fraction >= 1 || fraction < slideTo || fraction - slideTo > .03f;
+            paintedCourse = Race.Scene;
+            drawAt = now;
+            if (reset || held || !Race.Running)
+            {
+                // A missing reading preserves the last painted position, including
+                // an unfinished slide. A new course or result takes effect at once.
+                if (reset || fraction != slideTo) paintedDistance = fraction;
+                sampleAt = now;
+                slideDuration = 0;
+                slideTo = fraction;
+                return slideFrom = paintedDistance;
+            }
+            double elapsed = now - sampleAt;
+            if (slideDuration > 0)
+                paintedDistance = float.Lerp(slideFrom, slideTo, (float)Math.Clamp(elapsed / slideDuration, 0, 1));
+            // When the HUD comes back it can report the same target as before
+            // the interruption. Finish that suspended move even at a standstill.
+            bool resumed = slideDuration == 0 && paintedDistance != slideTo;
+            if (fraction != slideTo || resumed)
+            {
+                slideFrom = paintedDistance;
+                slideTo = fraction;
+                slideDuration = resumed ? .1 : Math.Clamp(elapsed, .001, .35);
+                sampleAt = now;
+            }
+            return paintedDistance;
+        }
         public bool Calm { get; set; }
         private static long Clock => (long)(ImGui.GetTime() * 1000);
-        private int StageFrame => Calm ? 0 : (int)(Clock / 92 % 24);
+        // animateGuide leaves the canvases behind a dialog at their last pose.
+        // The dialog itself, the live meters and the compact ribbon keep their clocks.
+        private long? heldScene;
+        private long SceneClock
+        {
+            get
+            {
+                if (!nav.Minimized && (nav.Library || activeDialog != null))
+                    return heldScene ??= Clock;
+                heldScene = null;
+                return Clock;
+            }
+        }
+
+        private int StageFrame => Calm ? 0 : (int)(SceneClock / 92 % 24);
         private int StrideFrame => Race.Running
-            ? Calm ? 11 : (int)(Clock / 53 % 12)
-            : Calm ? 12 : 12 + (int)(Clock / 204 % 12);
+            ? Calm ? 11 : (int)(SceneClock / 53 % 12)
+            : Calm ? 12 : 12 + (int)(SceneClock / 204 % 12);
 
         public static (Vector2, Vector2) UV(int frame)
         {
@@ -93,14 +146,16 @@ public partial class PluginUI
         }
         private static readonly int[] Boundary = [0, 1];
 
-        private static void DotPaper(Vector2 origin, Vector2 size)
+        private static void DotPaper(Vector2 origin, Vector2 size, bool cabinet = false)
         {
             if (!ImGui.IsRectVisible(origin, origin + size)) return;
             // Bound the number of quads even at very high UI resolutions.
             float step = MathF.Ceiling(Math.Max(14 * Unit, Math.Max(size.X / 86, size.Y / 50)));
-            for (float y = 6 * Unit; y < size.Y - 3; y += step)
-                for (float x = 6 * Unit; x < size.X - 3; x += step)
-                    Fill(origin + new Vector2(x, y), new(MathF.Round(2 * Unit)), 0xA68EDB, 26);
+            float start = (cabinet ? 1 : 6) * Unit;
+            for (float y = start; y < size.Y - 3; y += step)
+                for (float x = start; x < size.X - 3; x += step)
+                    Fill(origin + new Vector2(x, y), new(MathF.Round(2 * Unit)),
+                        cabinet ? 0xA698E2u : 0xA68EDBu, cabinet ? (byte)28 : (byte)26);
         }
 
         internal bool RescueEast;
@@ -131,20 +186,21 @@ public partial class PluginUI
 
         public GuideBill TourBill;
 
-        private void Promenade(Vector2 pos, Vector2 size, float space)
+        private void Promenade(Vector2 pos, Vector2 size, float space, float inset)
         {
-            float width = size.X, height = size.Y, e = Em;
+            float width = size.X, height = size.Y;
             // Only the night skyline can be clipped, never the primary scene or caption.
-            float skyWidth = width - 12 * Unit;
+            float edge = (inset - 8) * Unit;
+            float skyWidth = width - 2 * edge;
             float skyHeight = skyWidth * 2;
-            var bottom = pos + new Vector2(6 * Unit, height - 7 * Unit);
+            var bottom = pos + new Vector2(edge, height - edge);
             var top = bottom - new Vector2(0, MathF.Floor(Math.Min(skyHeight, space)));
             var drawList = ImGui.GetWindowDrawList();
             drawList.PushClipRect(top, bottom + new Vector2(skyWidth, 0), true);
             Art("promenade", bottom - new Vector2(0, skyHeight), new(skyWidth, skyHeight), 214,
-                Calm ? 0 : (int)(Clock / 184 % 24));
+                Calm ? 0 : (int)(SceneClock / 184 % 24));
             // Fade the upper edge as the panel moves across balloons and lights.
-            float step = MathF.Max(1, MathF.Floor(Math.Min(2.4f * e, space * .27f) / 10));
+            float step = MathF.Max(1, MathF.Floor(Math.Min(36 * Unit, space * .27f) / 10));
             for (int band = 0; band < 10; ++band)
                 Fill(top + new Vector2(0, band * step), new(skyWidth, step), finish.Card, (byte)(255 - 25 * band));
             drawList.PopClipRect();
@@ -190,7 +246,8 @@ public partial class PluginUI
             Art("finish-flag" + Race.Scene, at + new Vector2(flagX, 0), new(flagWidth, size.Y), frame: StageFrame);
             float w = MathF.Round(Math.Min(size.Y * (labels ? .93f : 1.09f), size.X * .32f));
             var birdSize = new Vector2(w, MathF.Round(w * 58 / 78));
-            float x = GuideRace.Left(size.X, w, Race.Percent, pole, flagWidth);
+            float fraction = RaceDistance(Race.Percent / 100);
+            float x = MathF.Round(GuideRace.Left(size.X, w, fraction * 100, pole, flagWidth));
             // Feet sit at row 53 of the 58-pixel frame, just above the progress line.
             Art("runner", at + new Vector2(x, MathF.Round(size.Y * .94f - birdSize.Y * 53 / 58)),
                 birdSize, frame: StrideFrame);
@@ -209,7 +266,7 @@ public partial class PluginUI
             dl.PopClipRect();
             Box(at, size, Line);
             Fill(at + new Vector2(0, size.Y - 3), new(size.X, 3), Night);
-            Fill(at + new Vector2(0, size.Y - 3), new(size.X * Race.Percent / 100, 3), Gold);
+            Fill(at + new Vector2(0, size.Y - 3), new(size.X * fraction, 3), Gold);
         }
         public void RaceScene()
         {

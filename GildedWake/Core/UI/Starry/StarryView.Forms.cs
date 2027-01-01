@@ -38,8 +38,10 @@ public partial class PluginUI
         private int FieldFont => Stacked ? 15 : 16;
         private int LinkFont => Stacked ? 14 : 15;
         private float FieldLabel(string text) => FaceWidth(text, FieldFont / 16f) + (Compact ? 9 : 12) * Unit;
-        private float SheetPad => Narrow ? 15 : 21;
-        private float RowGap => Narrow ? 12 : 14;
+        // gallery.css switches panel padding at 790px, independently of the 900px header.
+        private bool SmallPanel => WindowWidth <= 790;
+        private float SheetPad => SmallPanel ? 15 : 21;
+        private float RowGap => SmallPanel ? 12 : 14;
         private float PageGap => Stacked ? 12 : 16;
         public void Present(string id) => pendingDialog = id;
         public void Dismiss()
@@ -130,10 +132,10 @@ public partial class PluginUI
                 var lines = view.Wrap(text, Math.Max(1, W - 31), size);
                 Row(Math.Max(height, lines.Length * (size + 6)), (p, s) =>
                 {
-                    if (view.Hit(id, p, s, out bool over) && flag.Set != null) flag.Set(!flag.On);
+                    if (view.Hit(id, p, s, out bool over, flag.Set != null) && flag.Set != null) flag.Set(!flag.On);
                     view.CheckMark(p + new Vector2(0, s.Y / 2 - 10 * Unit), flag.On);
                     view.WriteLines(p + new Vector2(30 * Unit, 0), s, lines, size, size + 6,
-                        flag.Set == null ? view.finish.Sub : over ? view.finish.Aqua : Ink);
+                        flag.Set == null ? view.finish.Sub : Ink);
                     if (over && flag.Hint != null) ImGui.SetTooltip(flag.Hint);
                 }, before);
             }
@@ -201,8 +203,7 @@ public partial class PluginUI
                     if (!stack) view.LineText(p, new(left, s.Y), label, view.finish.Sub, view.FieldFont, shadow: false);
                     p.X += left;
                     s.X -= left;
-                    if (view.Hit(id, p, s, out bool over)) open?.Invoke();
-                    if (open == null) over = false;
+                    if (view.ButtonHit(id, ref p, s, out bool over, open != null)) open?.Invoke();
                     view.Tile(p, s, over);
                     float offset = 13;
                     if (chip is { } color)
@@ -327,7 +328,7 @@ public partial class PluginUI
 
         private void LinkButton(Key action, Vector2 p, Vector2 size, bool arrow = true, int? font = null)
         {
-            bool hit = Hit(action.Id, p, size, out bool hover);
+            bool hit = ButtonHit(action.Id, ref p, size, out bool hover, action.Press != null);
             if (action.Link)
             {
                 float span = Math.Min(size.X, FaceWidth(action.Label, LinkFont / 16f) + 20 * Unit);
@@ -348,8 +349,8 @@ public partial class PluginUI
                 LinkButton(key, at, size);
                 return;
             }
-            bool hit = key.Primary || key.Stop ? GoldKey(key.Id, key.Label, at, size, key.Stop) :
-                FlatKey(key.Id, key.Label, at, size);
+            bool hit = key.Primary || key.Stop ? GoldKey(key.Id, key.Label, at, size, key.Stop, key.Press != null) :
+                FlatKey(key.Id, key.Label, at, size, key.Press != null);
             if (key.Press == null) Fill(at, size, finish.Low, 121);
             if (ImGui.IsItemHovered() && key.Hint != null) ImGui.SetTooltip(key.Hint);
             if (hit) key.Press?.Invoke();
@@ -366,11 +367,14 @@ public partial class PluginUI
                 s.X -= left;
             }
             string popup = "###EveningList" + id;
-            bool hit = Hit(id, p, s, out bool over);
             bool enabled = choice.Select != null && choice.Labels.Length > 0;
-            if (hit && enabled) ImGui.OpenPopup(popup);
-            Solid(p, s, finish.Low);
-            Border(p, s, 2 * u, over && enabled ? finish.Aqua : finish.Rail);
+            if (Hit(id, p, s, out bool over, enabled)) ImGui.OpenPopup(popup);
+            if (over) Tile(p, s, true);
+            else
+            {
+                Solid(p, s, finish.Low);
+                Border(p, s, 2 * u, finish.Rail);
+            }
             if (centered)
                 LineText(p, s, choice.Current, enabled ? finish.Aqua : finish.Sub, 16, .5f, false);
             else
@@ -514,7 +518,7 @@ public partial class PluginUI
         private void Sheet(NavItem item, string subtitle, Action<Form> build, Action<Form>? ticket = null,
             string? title = null, bool top = false)
         {
-            float u = Unit, w = Width / u, gap = Narrow ? 10 : 16;
+            float u = Unit, w = Width / u, gap = SmallPanel ? 10 : 16;
             var at = Cursor;
             float pad = SheetPad, inset = Narrow ? 11 : 14;
             float left = WindowWidth > 1024 ? .29f * w : Math.Max(180, .27f * w);
@@ -522,7 +526,7 @@ public partial class PluginUI
                 left = Math.Clamp(frameSize.Y / u - 525, 232, Math.Max(232, left));
             left = Stacked ? w : MathF.Round(left * u) / u;
             float inner = left - 2 * inset;
-            float pic = Stacked ? Math.Min(148, inner * .36f) : inner;
+            float pic = Stacked ? Math.Max(110, inner * .36f) : inner;
             float imageHeight = MathF.Round(pic * .7f * u) / u;
             string name = title ?? StarNavigation.Find(item).Label;
             var slot = new Form(this, inner, 7);
@@ -541,10 +545,20 @@ public partial class PluginUI
             var form = new Form(this, right - 2 * pad, RowGap);
             build(form);
             float h = form.H + pad * 2;
-            if (!Stacked) h = poster = Math.Max(h, poster);
-            var baseAt = at + new Vector2(inset * u);
+            var posterAt = at;
+            if (!Stacked)
+            {
+                h = Math.Max(h, poster);
+                // Sticky up to the end of this sheet, never over the next section.
+                // On short screens keep the full caption and ticket reachable.
+                poster = Math.Clamp(frameSize.Y / u - 20 - 115, poster, h);
+                float roomAbove = ImGui.GetWindowPos().Y + 10 * u - at.Y;
+                if (poster * u + 10 * u <= ImGui.GetWindowHeight())
+                    posterAt.Y += Math.Clamp(roomAbove, 0, (h - poster) * u);
+            }
+            var baseAt = posterAt + new Vector2(inset * u);
             var bounds = new Vector2(left, poster) * u;
-            PanelFrame(at, bounds, true);
+            PanelFrame(posterAt, bounds, true);
             Painting(item, baseAt - new Vector2(2), new Vector2(pic, imageHeight) * u + new Vector2(4));
             var captionAt = baseAt + (Stacked ? new Vector2(pic + 12, 0) : new Vector2(0, imageHeight)) * u;
             float y = (captionH - words) / 2 + (Stacked ? 0 : 4);
@@ -577,8 +591,11 @@ public partial class PluginUI
                     Solid(topLeft + new Vector2(x * u, 0), new(5 * u, 2 * u), finish.Rail);
                 slot.Draw(topLeft + new Vector2(0, 11 * u));
             }
-            float sky = poster - artHeight - 2 * inset - (slot.H > 0 ? slot.H + 21 : 0);
-            if (!Stacked && sky >= 42) Promenade(at, bounds, sky * u);
+            float sky = poster - artHeight - 2 * inset - (slot.H > 0 ? slot.H + 21 : 0) + 8;
+#if STARRY_TEST
+            SheetSize = (poster, h, sky, inset);
+#endif
+            if (!Stacked && sky >= 42) Promenade(posterAt, bounds, sky * u, inset);
             var start = Stacked ? at + new Vector2(0, (poster + 13) * u) : at + new Vector2((left + gap) * u, 0);
             PanelFrame(start, new(right * u, h * u));
             float extra = h - 2 * pad - form.H;
@@ -591,6 +608,9 @@ public partial class PluginUI
 
         private void ShadePage()
         {
+#if STARRY_TEST
+            TraceOverlay?.Invoke(true);
+#endif
             var backdrop = ImGui.GetWindowDrawList();
             backdrop.PushClipRect(frameAt, frameAt + frameSize, false);
             Fill(frameAt, frameSize, 0x080620, 210);
@@ -673,12 +693,12 @@ public partial class PluginUI
                 var bar = at + inset * u;
                 LineText(bar, new((w - 2 * pad - 33) * u, 32 * u), title, Ink, 22);
                 var x = bar + new Vector2((w - 2 * pad - 28) * u, 0);
-                bool close = Hit("Dismiss" + id, x, new(28 * u, 32 * u), out bool over);
+                bool close = ButtonHit("Dismiss" + id, ref x, new(28 * u, 32 * u), out bool over);
                 if (over || ImGui.IsWindowAppearing())
                     Border(x - new Vector2(3 * u), new Vector2(34, 38) * u, 2 * u, finish.Sun);
                 for (int i = -3; i <= 3; i++)
                     for (int d = -1; d <= 1; d += 2)
-                        Solid(x + new Vector2(13 + 2 * i, 15 + 2 * d * i) * u, new(2 * u), over ? finish.Sun : finish.Sub);
+                        Solid(x + new Vector2(13 + 2 * i, 15 + 2 * d * i) * u, new(2 * u), over ? finish.Aqua : finish.Sub);
                 if (pinHeader) fixedHeader.Draw(at + new Vector2(pad, bodyTop) * u);
                 var content = at + new Vector2(pad, top) * u;
                 ImGui.SetCursorScreenPos(content);
@@ -702,7 +722,13 @@ public partial class PluginUI
                 buttons.Draw(at + new Vector2(pad, h - inset.Y - buttons.H) * u);
                 if (close || ImGui.IsKeyPressed(ImGuiKey.Escape) && ImGui.IsWindowFocused(ImGuiFocusedFlags.ChildWindows)) Dismiss();
             }
-            finally { ImGui.EndPopup(); }
+            finally
+            {
+#if STARRY_TEST
+                TraceOverlay?.Invoke(false);
+#endif
+                ImGui.EndPopup();
+            }
         }
     }
 }

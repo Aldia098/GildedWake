@@ -53,12 +53,15 @@ public partial class PluginUI
 #if STARRY_TEST
         public Action<string, Vector2, Vector2>? Trace;
         public Action<string, Vector2, float>? TraceText;
+        public Action<string, bool, bool>? TraceHover;
+        public Action<bool>? TraceOverlay;
+        public (float Poster, float Body, float Space, float Inset) SheetSize;
 #endif
-        private bool Hit(string id, Vector2 at, Vector2 size, out bool hovered)
+        private bool Hit(string id, Vector2 at, Vector2 size, out bool hovered, bool enabled = true)
         {
             ImGui.SetCursorScreenPos(at);
             var clicked = ImGui.InvisibleButton("###Star" + id, size);
-            hovered = ImGui.IsItemHovered();
+            hovered = enabled && ImGui.IsItemHovered();
             if (hovered)
             {
                 if (!Calm) BeginHover(id);
@@ -66,7 +69,18 @@ public partial class PluginUI
             }
 #if STARRY_TEST
             Trace?.Invoke(id, at, size);
+            var centre = at + size * .5f;
+            TraceHover?.Invoke(id, enabled && ImGui.IsRectVisible(centre, centre + Vector2.One), hovered);
 #endif
+            return enabled && clicked;
+        }
+
+        // Like the preview's button:active, only move the paint. The original
+        // rectangle remains the target even on the first and last pixel.
+        private bool ButtonHit(string id, ref Vector2 at, Vector2 size, out bool over, bool enabled = true, int travel = 2)
+        {
+            bool clicked = Hit(id, at, size, out over, enabled);
+            if (enabled && ImGui.IsItemActive()) at.Y += MathF.Round(travel * Unit);
             return clicked;
         }
 
@@ -85,7 +99,7 @@ public partial class PluginUI
         private void PinButton(StarEntry entry, List<string> pins, Vector2 at, Vector2 size, bool directory, float entrance = 0)
         {
             string id = entry.Key.ToString();
-            if (Hit((directory ? "MenuStar" : "MapStar") + id, at, size, out bool over))
+            if (ButtonHit((directory ? "MenuStar" : "MapStar") + id, ref at, size, out bool over))
             {
                 pins.RemoveAll(key => !StarNavigation.TryPin(key, out _));
                 if (pins.RemoveAll(key => key == id) == 0) pins.Add(id);
@@ -94,8 +108,12 @@ public partial class PluginUI
             if (!ImGui.IsItemVisible()) return;
             at.X += entrance;
             bool saved = pins.Contains(id);
-            if (over) Solid(at, size, finish.Trim);
-            Solid(at + new Vector2(0, size.Y * .26f), new(Unit, size.Y * .48f), finish.Rail);
+            if (over)
+            {
+                Solid(at, size, finish.Inner);
+                Border(at, size, 2 * Unit, finish.Sun);
+            }
+            else Solid(at + new Vector2(0, size.Y * .26f), new(Unit, size.Y * .48f), finish.Rail);
             PinStar(at + size / 2, saved, over);
             if (over) ImGui.SetTooltip((saved ? "取消收藏" : "收藏") + entry.Label);
         }
@@ -119,11 +137,12 @@ public partial class PluginUI
                 if (left + length > w) { left = 0; pos.Y += h + gap; }
                 var at = pos + new Vector2(left, 0);
                 var size = new Vector2(length, h);
-                if (Hit((directory ? "Pinned" : "HomePin") + id, at, size, out bool over))
+                if (ButtonHit((directory ? "Pinned" : "HomePin") + id, ref at, size, out bool over))
                     nav.Requested = entry.Key;
-                Fill(at, size, over ? Ocean : Panel);
-                Inlay(at, size, over ? Mint : Line, false);
-                Center(at, size, entry.Label, over ? Mint : Ink);
+                Solid(at, size, finish.Card);
+                if (over) Fill(at, size, finish.Aqua, 26);
+                Border(at, size, (over ? 2 : 1) * Unit, over ? finish.Aqua : finish.Thin);
+                Center(at, size, entry.Label, over ? finish.Aqua : Ink);
                 left += length + gap;
             }
             return left == 0 ? 0 : pos.Y - start.Y + h + gap;

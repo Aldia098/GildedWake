@@ -53,11 +53,7 @@ public partial class PluginUI
                 f.Text(status.Summary, 16);
                 f.Info("比赛目标", status.Goal);
                 if (status.Place is { } place)
-                    f.Row(110, (p, _) =>
-                    {
-                        ImGui.SetCursorScreenPos(p);
-                        LiveMeters(place, Race.Percent, status.Stamina);
-                    });
+                    RaceMeters(f, place, Race.Percent, status.Stamina);
                 if (!string.IsNullOrEmpty(status.Warning)) f.Text(status.Warning, color: finish.Sun, note: true);
                 f.Actions(new("RaceSettings", "比赛设置", () => Present("Prefs")), status.Owner);
             });

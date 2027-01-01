@@ -41,16 +41,15 @@ public partial class PluginUI
         {
             float u = Unit;
             var size = new Vector2(w, 42 * u);
-            bool click = Hit(id, at, size, out bool over);
-            Tile(at, size, over);
-            if (open) Border(at, size, 2 * u, over ? finish.Sun : finish.Aqua);
+            bool click = ButtonHit(id, ref at, size, out bool over);
+            Tile(at, size, over, open);
             for (int i = 0; i < 4; ++i)
             {
                 var step = open ? new Vector2(10 + i * 2, 17 + i * 2) : new Vector2(13 + i * 2, 13 + i * 2);
                 var dim = open ? new Vector2(15 - i * 4, 2) : new Vector2(2, 15 - i * 4);
                 Solid(at + step * u, dim * u, finish.Aqua);
             }
-            Print(at + new Vector2(34, 13) * u, title, over ? finish.Sun : Ink, Stacked ? 14f / 16 : 1);
+            Print(at + new Vector2(34, 13) * u, title, over || open ? finish.Aqua : Ink, Stacked ? 14f / 16 : 1);
             return click;
         }
 
@@ -58,12 +57,12 @@ public partial class PluginUI
         {
             float u = Unit;
             if (Hit("Choose" + item.Key, at, size, out bool over)) toggle(item.Key, !active);
-            Solid(at, size, over ? finish.Trim : active ? finish.Low : finish.High);
-            if (active) Fill(at, size, finish.Aqua, 32);
-            if (over || active) Border(at, size, 2 * u, over ? finish.Sun : finish.Aqua);
+            // The tour uses checkbox labels. Only the individual event buttons bow.
+            if (active) Tile(at, size, false, true);
+            else Solid(at, size, finish.High);
             float mid = size.Y * .5f;
             CheckMark(at + new Vector2(13 * u, mid - 10 * u), active);
-            HoverArt(item.Art, at + new Vector2(43 * u, mid - 15 * u), new(30 * u), over);
+            Art(item.Art, at + new Vector2(43 * u, mid - 15 * u), new(30 * u));
             float scale = Stacked ? 14f / 16 : 1;
             string shown = Ellipsis(item.Label, (size.X - 90 * u) / scale);
             Print(at + new Vector2(82 * u, mid - 8 * scale * u), shown, active ? finish.Aqua : Ink, scale, false);
@@ -118,9 +117,9 @@ public partial class PluginUI
                 {
                     float w = MathF.Max(150 * Unit, s.X * .36f);
                     float left = s.X - w - 16 * Unit;
-                    if (Hit("WaitingTour", p, new(left, s.Y), out bool over)) plan.Waiting.Set?.Invoke(!plan.Waiting.On);
+                    if (Hit("WaitingTour", p, new(left, s.Y), out _, plan.Waiting.Set != null)) plan.Waiting.Set?.Invoke(!plan.Waiting.On);
                     CheckMark(p + new Vector2(0, 13 * Unit), plan.Waiting.On);
-                    LineText(p + new Vector2(30 * Unit, 0), new(left - 30 * Unit, s.Y), wait, over ? finish.Aqua : Ink);
+                    LineText(p + new Vector2(30 * Unit, 0), new(left - 30 * Unit, s.Y), wait, Ink);
                     DrawKey(launch, p + new Vector2(s.X - w, 0), new(w, s.Y));
                 });
             }, t => t.Row(Stacked && t.W >= 306 ? 35 : 57, (p, s) => DrawTourBill(p, s.X, s.Y)));
@@ -145,11 +144,11 @@ public partial class PluginUI
                     int n = plan.Rows.Count(row => row.Page == page);
                     c.Row(55, (p, s) =>
                     {
-                        if (Hit("Add" + page, p, s, out bool over)) plan.Add(page);
+                        if (ButtonHit("Add" + page, ref p, s, out bool over)) plan.Add(page);
                         Tile(p, s, over, n > 0);
                         HoverArt(StarNavigation.Symbol(game), p + new Vector2(9, 11) * Unit, new(33 * Unit), over);
                         LineText(p + new Vector2(50 * Unit, 0), s - new Vector2(57 * Unit, 0), game.Label + (n > 0 ? $" ×{n}" : ""),
-                            n > 0 ? finish.Aqua : Ink, 14);
+                            n > 0 || over ? finish.Aqua : Ink, 14);
                     });
                 }, before: 17, max: 3);
             }, 800, titleGap: 1);
@@ -165,14 +164,14 @@ public partial class PluginUI
                     f.Row(48, (p, s) =>
                     {
                         float u = Unit;
-                        if (Hit("ProgramEvent" + i, p, s, out bool over))
+                        if (ButtonHit("ProgramEvent" + i, ref p, s, out bool over))
                         {
                             Dismiss();
                             nav.Requested = row.Item;
                         }
                         Solid(p, s, over ? finish.Inner : finish.Low);
                         Border(p, s, u, over ? finish.Aqua : finish.Thin);
-                        HoverArt(entry.Art, p + new Vector2(14, 8) * u, new(32 * u), over);
+                        Art(entry.Art, p + new Vector2(14, 8) * u, new(32 * u));
                         LineText(p + new Vector2(59 * u, 0), s - new Vector2(146 * u, 0), entry.Label, Ink, 15);
                         LineText(p + new Vector2(s.X - 91 * u, 0), new(78 * u, s.Y), row.Clock, finish.Aqua, 15, 1);
                         if (over) ImGui.SetTooltip($"{entry.Label}　{row.Hint}　{(row.Joined ? "已加入巡回" : "未加入巡回")}");

@@ -4,7 +4,7 @@
 
 一个面向 FF14 国服金碟游乐场的像素导览插件。点选地图上的七个区域，进入比赛、培养、小游戏或机遇任务。常用的子菜单可以单独收藏。
 
-当前为 **0.1.0.7 私有实测版**。插件和离线演示分开提供，尚未发布到卫月更新源。
+当前版本 **0.1.0.8**。仓库提供源码和[离线预览](#浏览器预览)，可按[构建说明](#构建与检查)在本地打包。尚未发布到卫月更新源。
 
 导览图、全部功能和 28 个页面共用一套像素界面。切换菜单时保留原页面的位置，搜索和收藏只改变导航。比赛、训练、巡回等操作经各自页面的控制按钮执行。「到场自动执行」和「巡回安排」可以分别设置。
 
@@ -59,7 +59,7 @@
 
 [三条赛道的起跑和冲线动图](docs/images/course-motion.gif) · [荒野大道的广场近景与起终点对照](docs/images/course-flag.gif)　动图使用离线示例进度。
 
-下图是插件界面在本地测试程序中绘制的任务小窗。插件接入比赛读数，缺少新的赛程读数时保留上次位置。更多截图见 [比赛横幅](docs/images/native-race-forest.png)、[全景活动摘要](docs/images/native-wide-gate.png) 和 [插件关于页](docs/images/native-about.png)。
+下图是插件界面在本地测试程序中绘制的任务小窗。小窗和比赛横幅在相邻两次赛程读数之间逐帧移动赛鸟。读数中断时保留当前位置，冲线后立即显示终点。名次、体力和赛程百分比直接使用比赛读数。更多截图见 [比赛横幅](docs/images/native-race-forest.png)、[全景活动摘要](docs/images/native-wide-gate.png) 和 [插件关于页](docs/images/native-about.png)。
 
 ![恬静小路的任务小窗](docs/images/native-mini-forest.png)
 
@@ -108,6 +108,14 @@ npm.cmd run proof
 先在项目根目录运行 `./tools/verify.ps1`，再在 `preview` 目录运行 `npm.cmd run test:native`。检查会离线打开预览的 `#evening` 场景，用浏览器测得的字号和控件位置对照 `artifacts/native/` 下的 `type.json` 和 `pages.json`。覆盖 5 种窗口宽度，主要控件的位置与尺寸允许相差 5 个逻辑像素，字号应一致。示例数据由 [Evening.cs](tests/Starry/Evening.cs) 提供。
 
 如需核对 175% 缩放的弹窗，在运行 `verify.ps1` 前设置 `$env:GUIDE_COMPARE = '1'`。设置 `$env:GUIDE_NARROW = '1'` 还会保存窄窗截图。两项只影响离线测试的输出。
+
+### 动效与交互回归
+
+在根目录运行 `./tools/verify.ps1` 后，进入 `preview` 运行 `npm.cmd test`。以下检查使用离线数据，不会操作游戏。
+
+- [场景与指针](preview/src/test-motion.cjs) 逐页移入和移出控件，对照浏览器与插件在七个时刻的图标位移，覆盖普通回弹、街机抬起和保持静止的图标。另检查六种窗口尺寸下的插画宽度与背景显示，并对照 29 种宽度下街机和单项活动的换列、图标位置与尺寸。
+- [素材](preview/src/test-atlas.cjs) 逐帧比较浏览器原始画布、插件像素包和 PNG，并单独核对仪表图。
+- [赛程回放](tests/Starry/RaceMotion.cs) 检查不同帧率与数据更新间隔下的前进、断读、恢复和冲线。比赛页的赛程和体力条另按八种窗口宽度、五档缩放检查左右边界。
 
 ## 致谢与许可
 

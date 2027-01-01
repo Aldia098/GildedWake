@@ -49,13 +49,8 @@ public partial class PluginUI
 
         private void ChoiceTile(string id, string label, bool chosen, Action action, Vector2 p, Vector2 s, uint? color = null)
         {
-            bool hit = Hit(id, p, s, out bool over);
-            if (chosen)
-            {
-                Solid(p, s, finish.High);
-                Border(p, s, 2 * Unit, finish.Aqua);
-            }
-            else Tile(p, s, over);
+            bool hit = ButtonHit(id, ref p, s, out bool over);
+            Tile(p, s, over, chosen);
             if (color is { } tint)
             {
                 var pos = p + new Vector2(9 * Unit, (s.Y - 18 * Unit) / 2);

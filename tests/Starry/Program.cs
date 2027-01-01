@@ -60,6 +60,7 @@ public unsafe partial class PluginUI
             view.UseSize = Render.UseSize;
             Samples? examples = null;
             float stamina = 38;
+            RaceStatus? liveCard = null;
             int[] demoValues = [320, 150, 310, 320, 190];
             string[] demoLabels = ["最高速度", "加速力", "体力", "持久力", "适应力"];
             view.Trace = (id, at, size) => clicks.Add(id, (at, size));
@@ -143,7 +144,8 @@ public unsafe partial class PluginUI
                         else
                         {
                             view.Detail(current, Enabled, palette);
-                            if (examples != null) examples.Draw(current);
+                            if (liveCard is { } raceCard) view.RunningRace(raceCard);
+                            else if (examples != null) examples.Draw(current);
                             else if (current == NavItem.ChocoboRacing && view.Race.InRace)
                             {
                                 view.RaceScene();
@@ -254,13 +256,28 @@ public unsafe partial class PluginUI
                 var typography = new Dictionary<string, object>();
                 int Logical(float n) => (int)MathF.Round(n / uiScale);
                 view.TraceText = (text, p, size) => typeRuns.Add((text, Logical(p.X), Logical(p.Y), Logical(size)));
+                var priorDisplay = io.DisplaySize;
                 void Page(NavItem item)
                 {
+                    // Match test-native.cjs. The browser leaves a 45px margin
+                    // around the guide on each side of the viewport.
+                    io.DisplaySize = new(width + 90 * uiScale, priorDisplay.Y);
                     current = item;
                     targetScroll = 0;
                     nav.Select(item);
                     io.AddMousePosEvent(-999, -999);
                     Settle();
+                }
+                if (args.Contains("--audit"))
+                {
+                    trackIcons = true;
+                    CheckEveryPage(nav, view, examples, Page, Frame, Click, Check, clicks, sceneArt,
+                        (x, y, scale, panoramic) =>
+                        {
+                            width = (int)(x * scale); height = (int)(y * scale);
+                            wide = panoramic; Render.Density = uiScale = scale;
+                        }, y => { targetScroll = y; Settle(); }, pins, folder!, args.Contains("--film"));
+                    return;
                 }
                 void Capture(string label)
                 {
@@ -597,12 +614,63 @@ public unsafe partial class PluginUI
                 Check(examples.Numbers["tickets"] == 3, "weekly ticket bound"); Click("Roll"); Check(examples.Last == "rolled", "roll");
                 Check(examples.Running.Count == 0 && !nav.ToggleTour, "edit started run");
                 view.TraceText = null;
+                io.DisplaySize = priorDisplay;
                 if (folder != null)
                 {
                     File.WriteAllText(Path.Combine(folder, "pages.json"), System.Text.Json.JsonSerializer.Serialize(snapshots));
                     File.WriteAllText(Path.Combine(folder, "type.json"), System.Text.Json.JsonSerializer.Serialize(typography));
                 }
                 Console.WriteLine($"Evening: {Samples.Destinations.Length} real destinations, {snapshots.Count} page states, {interactions} clicks, {count} checks.");
+            }
+            if (args.Contains("--gauge-layout"))
+            {
+                current = NavItem.ChocoboRacing;
+                nav.Select(current);
+                view.Calm = false;
+                recordInk = true;
+                int checks = 0;
+                foreach (var logical in new[] { 1250, 400, 510, 750, 790, 900, 1025, 1170 })
+                foreach (var scale in new[] { 1.75f, 1, 1.25f, 1.5f, 2 })
+                foreach (var pct in new float[] { 91, 0, .1f, 1, 14, 15, 30, 31, 58, 99.9f, 100 })
+                {
+                    width = (int)(logical * scale);
+                    height = (int)(850 * scale);
+                    Render.Density = uiScale = scale;
+                    float energy = pct == 91 ? 0 : 100 - pct;
+                    view.Race = default(GuideRace).Read(390, 18, true, true, false, pct, pct >= 100);
+                    liveCard = new RaceStatus("比赛中", "荒野大道　·　本场 300羽力级　·　评分 300",
+                        "由机遇任务安排比赛", null, new("RaceOwner", "巡回安排", () => { }), 4, energy);
+                    Settle();
+                    var left = clicks["RaceSettings"].At.X;
+                    var right = clicks["RaceOwner"].At.X + clicks["RaceOwner"].Size.X;
+                    var caps = ink.Where(i => i.Item4.X == 960 / 1024f && i.Item4.Y == 0).ToArray();
+                    var tails = ink.Where(i => i.Item4.X == 966 / 1024f && i.Item4.Y == 0).ToArray();
+                    if (checks == 0)
+                    {
+                        Save("meters-91");
+                        Console.WriteLine($"Goal {left}-{right}; bars {string.Join(", ", caps.Zip(tails).Select(a => $"{a.First.Item1.X}-{a.Second.Item2.X}"))}");
+                    }
+                    Check(caps.Length == 2 && tails.Length == 2, $"missing meter at {logical} x{scale}");
+                    for (int row = 0; row < 2; ++row)
+                    {
+                        Check(Math.Abs(caps[row].Item1.X - left) <= 1 && Math.Abs(tails[row].Item2.X - right) <= 1,
+                            $"meter {row} outside {left}..{right} at {logical} x{scale}");
+                    }
+                    Check(caps[1].Item1.Y > caps[0].Item2.Y && tails[1].Item2.Y < clicks["RaceSettings"].At.Y,
+                        "overlapping live rows");
+                    checks++;
+                }
+                Console.WriteLine($"Race meter layout: {checks} in-panel progress and stamina pairs.");
+                return;
+            }
+            if (args.Contains("--travel"))
+            {
+                nav.Minimized = true;
+                CheckRaceMotion(view, (x, y, scale) =>
+                {
+                    width = x; height = y; Render.Density = uiScale = scale;
+                }, state => { strip = state; Frame(); }, stripInk, Check, folder!, args.Contains("--film"));
+                return;
             }
             if (args.Contains("--surfaces"))
             {
@@ -652,7 +720,7 @@ public unsafe partial class PluginUI
                 Console.WriteLine("Captured framed surfaces and panel states" + (motion ? " with 24 animation poses." : "."));
                 return;
             }
-            if (args.Contains("--pages")) { CheckGuide(); return; }
+            if (args.Contains("--pages") || args.Contains("--audit")) { CheckGuide(); return; }
             Check(StarIndex.Select(x => x.Key).Order().SequenceEqual(Enum.GetValues<NavItem>().Order()), "mismatch between nav and UI");
             Check(StarIndex.Count(x => StarNavigation.Match(x, "", false)) == 28, "28 visible routes");
             Check(StarIndex.Count(x => StarNavigation.Match(x, "矿脉掘金", false)) == 1, "legacy alias");

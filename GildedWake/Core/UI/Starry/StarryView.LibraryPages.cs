@@ -29,11 +29,11 @@ public partial class PluginUI
                     tile.Row(art + 46, (p, s) =>
                     {
                         bool selected = model.Palette == i;
-                        if (Hit("Palette" + i, p, s, out bool over)) model.Repaint(i);
+                        if (ButtonHit("Palette" + i, ref p, s, out bool over)) model.Repaint(i);
                         Tile(p, s, over, selected);
                         Art("floor" + i, p + new Vector2(4 * Unit), new(s.X - 8 * Unit, art * Unit));
                         LineText(p + new Vector2(0, (art + 5) * Unit), new(s.X, 36 * Unit), SchemeLabels[i],
-                            selected ? finish.Aqua : Ink, Stacked || tile.W < 104 ? 14 : 16, .5f);
+                            selected || over ? finish.Aqua : Ink, Stacked || tile.W < 104 ? 14 : 16, .5f);
                     });
                 }, gap);
                 f.Check("Calm", "减少动态效果", model.Calm);
@@ -46,9 +46,9 @@ public partial class PluginUI
                     float u = Unit;
                     bool wide = i != 0;
                     bool chosen = model.Wide.On == wide;
-                    if (Hit("Layout" + i, p, s, out bool over)) model.Wide.Set?.Invoke(wide);
+                    if (ButtonHit("Layout" + i, ref p, s, out bool over, model.Wide.Set != null)) model.Wide.Set?.Invoke(wide);
                     Tile(p, s, over, chosen);
-                    uint ink = chosen ? finish.Aqua : Ink;
+                    uint ink = chosen || over ? finish.Aqua : Ink;
                     var icon = p + new Vector2((s.X - 96 * u) / 2, 11 * u);
                     Border(icon, new Vector2(30, 20) * u, 2 * u, ink);
                     if (wide) Solid(icon + new Vector2(0, 11) * u, new Vector2(30, 2) * u, ink);
@@ -78,9 +78,9 @@ public partial class PluginUI
         {
             float u = Unit;
             bool small = Narrow || s.X < 182 * u;
-            if (Hit("Filter" + item.Key, p, s, out bool over)) choice.Set?.Invoke(!choice.On);
-            Solid(p, s, over ? finish.Trim : finish.Low);
-            Border(p, s, u, over ? finish.Aqua : finish.Thin);
+            if (Hit("Filter" + item.Key, p, s, out _, choice.Set != null)) choice.Set?.Invoke(!choice.On);
+            Solid(p, s, finish.Low);
+            Border(p, s, u, finish.Thin);
             CheckMark(p + new Vector2(small ? 5 : 10, 8) * u, choice.On);
             float off = (small ? 30 : 38) * u;
             LineText(p + new Vector2(off, 0), new(s.X - off - 2 * u, s.Y), item.Label,
@@ -93,7 +93,7 @@ public partial class PluginUI
             float u = Unit, w = size.X;
             var entry = StarNavigation.Find(item.Item);
             bool wrap = size.Y > 49 * u;
-            bool over = ImGui.IsMouseHoveringRect(p, p + size);
+            bool over = ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(p, p + size);
             Solid(p, size, over ? finish.Inner : finish.Low);
             Border(p, size, u, item.Now ? finish.Aqua : finish.Thin);
             if (over) ImGui.SetTooltip(item.Hint);
@@ -103,7 +103,7 @@ public partial class PluginUI
             float gap = (dense ? 7 : 9) * u;
             if (!dense) LineText(p + new Vector2(edge, 0), new(22 * u, size.Y), $"{index + 1:00}", Ink, 14);
             float artX = edge + (dense ? 0 : 23 * u);
-            HoverArt(entry.Art, p + new Vector2(artX, (size.Y - icon) / 2), new(icon), over);
+            Art(entry.Art, p + new Vector2(artX, (size.Y - icon) / 2), new(icon));
             // The compact timetable keeps the time below the title and the
             // link below the tour status, with a single icon spanning both rows.
             float left = artX + icon + gap;

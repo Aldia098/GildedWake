@@ -12,12 +12,12 @@ public partial class PluginUI
 
     private sealed partial class StarryView
     {
-        private bool FlatKey(string id, string label, Vector2 at, Vector2 size)
+        private bool FlatKey(string id, string label, Vector2 at, Vector2 size, bool enabled = true)
         {
-            bool clicked = Hit(id, at, size, out bool hover);
+            bool clicked = ButtonHit(id, ref at, size, out bool hover, enabled);
             Tile(at, size, hover);
             LineText(at + new Vector2(3 * Unit, 0), size - new Vector2(6 * Unit, 0), label,
-                hover ? finish.Sun : Ink, Stacked ? 14 : 16, .5f, false);
+                hover ? finish.Aqua : Ink, Stacked ? 14 : 16, .5f, false);
             return clicked;
         }
 

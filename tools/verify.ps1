@@ -116,6 +116,12 @@ try {
             $parameters = @((Join-Path $artifacts 'native'), (Resolve-Path 'preview/src/fixtures.json').Path)
         }
         Invoke-DotNetStep run --project "tests/$name/$name.csproj" -c Release --no-build -- @parameters
+        if ($name -eq 'Starry') {
+            foreach ($mode in '--audit','--travel','--gauge-layout') {
+                $checks = $parameters + @($mode, '--no-images')
+                Invoke-DotNetStep run --project "tests/$name/$name.csproj" -c Release --no-build -- @checks
+            }
+        }
     }
     if ($SqPack) {
         Invoke-DotNetStep run --project tests/GuideFixtures/GuideFixtures.csproj -c Release --no-build -- $SqPack --verify-package "$target/GildedWake/latest.zip"

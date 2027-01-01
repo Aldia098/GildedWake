@@ -6,4 +6,4 @@
 
 小雏鸟的营救者使用同一套规划及移动引擎。此次增加了从压缩路线流载入、查询下一处目标和暂停移动的支持。营救会保留原定助跑和起跳点，原有跳跳乐仍使用自己的起跳策略。营救的两处路线与场次控制为本地新增。
 
-This modified integration incorporates SirenBox by Siren under the GNU Affero General Public License version 3 or later. It comes WITHOUT ANY WARRANTY. The combined integration is provided under AGPL-3.0-or-later, preserving each component's original notices. This is a private development preview. Include the applicable license, notices, and complete corresponding source with any release of the combined work.
+This modified integration incorporates SirenBox by Siren under the GNU Affero General Public License version 3 or later. It comes WITHOUT ANY WARRANTY. The combined integration is provided under AGPL-3.0-or-later, preserving each component's original notices. Source and build instructions are available at https://github.com/Aldia098/GildedWake. Include the applicable license, notices, and complete corresponding source with any release of the combined work.

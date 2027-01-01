@@ -1,8 +1,8 @@
 // Local assistance and the itinerary are independent. Opening a detail page is not a game event.
 const siteKey='saucer.guide.onsite.v1.'+(defaultWide?'wide':'split');
-const siteRoutes=directory.filter(([,key,,,p,sub])=>[4,7,8,9,10,11].includes(p)||key==='TripleTriad');
+const siteRoutes=directory.filter(([,key,,,p])=>[4,7,8,9,10,11].includes(p)||key==='TripleTriad');
 function currentSite(){
- return siteRoutes.find(([,key,,,p,sub])=>{
+ return siteRoutes.find(([,,,,p,sub])=>{
   if(p!==s.page||p===6&&s.deckPage)return false;
   if(!sub)return true;
   const [prop,id]=sub.split(':');

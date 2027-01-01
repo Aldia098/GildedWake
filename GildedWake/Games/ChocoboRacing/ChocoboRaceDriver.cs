@@ -12,7 +12,6 @@ using FFXIVClientStructs.FFXIV.Client.Game.GoldSaucer;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
-using Lumina.Excel.Sheets;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -70,7 +69,6 @@ internal static unsafe partial class ChocoboRaceDriver
     private const float CornerMinSaving = 1.5f; // yalms the inside lane must save over that stretch to count as a corner
     private const float CornerSwitchMargin = 0.5f; // yalms another lane must be shorter by to become the inside lane
     private const long InsideLaneCheckMs = 250;
-    private const float TargetRange = 60f; // yalms ahead to commit to a panel or box
     private const float PickupLookRange = 90f; // coffers are seen before a far monster dodge at about 74 yalms
     private const float HazardRange = 120f; // higher-class chocobos are faster, so traps and hazards are seen earlier
     private const float CloseHazardGap = 42f; // inside this, an overlapping hazard is handled before a coffer
@@ -1210,7 +1208,7 @@ internal static unsafe partial class ChocoboRaceDriver
 
             var aboveTrack = trackKnown ? obj.Position.Y - trackY : float.NaN;
             var decision = flying
-                ? ChocoboRaceCofferTrial.Decide(Cfg.LearnRaceChoices, Svc.ClientState.TerritoryType, obj.BaseId, lateral, obj.Position.X, obj.Position.Z, aboveTrack, trackKnown)
+                ? ChocoboRaceCofferTrial.Decide(Cfg.LearnRaceChoices, Svc.ClientState.TerritoryType, obj.BaseId, obj.Position.X, obj.Position.Z, aboveTrack, trackKnown)
                 : (Jump: false, Mode: "");
             var inAir = decision.Jump;
             var pickupClear = flying

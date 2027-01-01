@@ -75,7 +75,7 @@ try {
         }
     }
     foreach ($expectation in @(
-        @('Starry.*.png',134), @('Starry.gil.png',1), @('Starry.insignia.png',1), @('Starry.leap-samples.json',1), @('Saucy.Leap.*.nav',27), @('Saucy.Rescue.*.nav',4),
+        @('Starry.*.png',239), @('Starry.gil.png',1), @('Starry.insignia.png',1), @('Starry.leap-samples.json',1), @('Saucy.Leap.*.nav',27), @('Saucy.Rescue.*.nav',4),
         @('Saucy.Resources.*.resources',7), @('Starry.Guide.ttf',1)
     )) {
         if (@($resources -like $expectation[0]).Count -ne $expectation[1]) {

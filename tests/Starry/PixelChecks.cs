@@ -34,6 +34,29 @@ internal static class PixelChecks
         Verify(160, 112, 483, 337, 1.25f);
         Verify(160, 112, 139, 97, 1);
         Verify(32, 32, 64, 64, 2);
+        // Reconstruct occupied pieces in screen coordinates. Include cut-off
+        // bottom rows, edge columns, full, empty and widely scattered art.
+        foreach ((int w, int h) in new[] { (1, 1), (17, 53), (64, 33), (433, 157), (1684, 224), (1924, 256) })
+        foreach (int shape in Enumerable.Range(0, 4))
+        {
+            var raw = new uint[w * h];
+            for (int i = 0; i < raw.Length; i++)
+                if (shape == 1 || (shape == 2 && (i * 107 % 11201 < 6 || i == raw.Length - 1)) ||
+                    (shape == 3 && (i % w / 32 + 3 * (i / w / 32)) % 5 < 3))
+                    raw[i] = 0xff000000u + (uint)i;
+            var packed = raw.ToArray();
+            var patches = GuidePixels.Pack(packed, w, h, out int rows);
+            var restored = new uint[w * h];
+            foreach (var patch in patches)
+            {
+                if (patch.U + patch.W > w || patch.V + patch.H > rows || rows > h)
+                    throw new InvalidOperationException("Foreground sheet overflow.");
+                for (int y = 0; y < patch.H; y++)
+                    Array.Copy(packed, (patch.V + y) * w + patch.U, restored, (patch.Y + y) * w + patch.X, patch.W);
+            }
+            if (!raw.AsSpan().SequenceEqual(restored))
+                throw new InvalidOperationException($"Lost pixels in {w}×{h} foreground, shape {shape}.");
+        }
         Console.WriteLine("Sharp art: source-texel coverage on both maps, ribbon, posters and icon passed.");
     }
 }

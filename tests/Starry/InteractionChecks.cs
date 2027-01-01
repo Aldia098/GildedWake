@@ -78,6 +78,19 @@ public unsafe partial class PluginUI
             io.AddMousePosEvent(center.X, center.Y);
             Tick();
             check(hot.SetEquals([id]), $"{state}: {id} hover went to [{string.Join(", ", hot)}] at {center}");
+            if (id.StartsWith("Place") && Enum.TryParse<NavItem>(id[5..], out var game))
+            {
+                if (game == NavItem.ChocoboRacing)
+                    check(images.Any(x => x.Art.StartsWith("road")), $"{state}: lost the original race for {id}");
+                else
+                {
+                    string expected = "stage-" + StarNavigation.Find(game).Art;
+                    var poster = images.Single(x => x.Art.StartsWith("stage-"));
+                    var size = poster.End - poster.At;
+                    check(poster.Art == expected && Math.Abs(size.Y - size.X * .7f) <= 1.5f,
+                        $"{state}: {id} preview {poster.Art} {size}, expected {expected} at 10:7");
+                }
+            }
             int[]? offsets = null;
             bool take = film && (id == "NearFinerMiner" && state == "OutOnALimb" ||
                 id == "NearLeapOfFaith" && state == "SliceIsRight" || id == "ChooseLeapOfFaith" ||
@@ -102,6 +115,12 @@ public unsafe partial class PluginUI
             }
             Away();
             check(hot.Count == 0, $"{state}: pointer stuck on {id}");
+            if (id.StartsWith("Place") && !state.Contains("wide"))
+            {
+                var area = Areas[nav.Area];
+                check(images.Any(x => area.Id == "race" ? x.Art.StartsWith("road") : x.Art == "stage-" + area.Scene),
+                    $"{state}: district poster not restored on leaving {id}");
+            }
             if (art != null)
             {
                 Tick(165);

@@ -69,6 +69,7 @@ async function check(page) {
   const mouse = await page.context().newCDPSession(page);
   const move = (x=3,y=3) => mouse.send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y});
   let visits = 0, images = 0, still = 0;
+  const inspections = new Set();
   for (const spec of states) {
     const state = [spec.key,spec.pins?'pins':'',spec.wide?'wide':'',spec.zone,spec.modal,spec.fold].filter(Boolean).join('-');
     await move();
@@ -80,6 +81,10 @@ async function check(page) {
       await move(...point);
       const over = await page.evaluate(sample, row.index);
       assert(over.enter, 'No hover '+name);
+      if (row.cls==='dest') {
+        await page.evaluate(inspectDistrict, row.index);
+        inspections.add((spec.wide?'wide':'normal')+'/'+row.action);
+      }
       await move();
       assert(await page.evaluate(released, row.index), 'Hover persisted '+name);
       visits++;
@@ -97,6 +102,7 @@ async function check(page) {
   assert(visits >= 1500);
   assert.equal(images,357);
   assert.equal(still,13);
+  assert.equal(inspections.size,48); // all 24 links in both layouts
   await page.reload();
   await page.setViewportSize({width:1540,height:1210});
   const panels = native.panels.filter(panel=>panel.scale===1);
@@ -176,6 +182,20 @@ function sample(index) {
     return window.auditShiftY(img);
   });
   return {enter,offsets};
+}
+
+function inspectDistrict(index) {
+  const button = window.auditTargets[index], before = button.getBoundingClientRect();
+  const key = button.dataset.act.slice(3);
+  const id = key==='Cliffhanger' ? rescueMaps[s.rescueMap].scene : zoneInfo(key)[3];
+  animateGuide(true);
+  const visible = [...document.querySelectorAll('#zoneBox .vignette,#zoneBox .race-strip')]
+    .filter(el=>el.getBoundingClientRect().width && el.getBoundingClientRect().height);
+  const shown = visible.map(el=>el.dataset.feature||'bird');
+  if (shown.length!==1 || shown[0]!==id) throw Error(key+' preview '+shown+' expected '+id);
+  const after = button.getBoundingClientRect();
+  if (Math.abs(after.top-before.top)>1 || Math.abs(after.height-before.height)>1)
+    throw Error(key+' changed the layout on hover');
 }
 
 function released(index) {

@@ -13,6 +13,38 @@ body.guide-closed :is(#app,#toast),#reopen[hidden]{display:none!important}
 body[data-skin] #zoneBox .dest-entry .dest{flex:1;min-width:0;padding-right:6px;border-right:0}
 .dest-entry .dest>span{min-width:0}
 .dest-entry .dest>.pixel{flex-shrink:0}
+/* A single 10:7 poster follows the district links without pushing them
+   away from the pointer. In the wide layout the summary holds its space. */
+.two:not(.panoramic){container-type:inline-size}
+#zoneBox .postcard.stable{display:none}
+#zoneBox[data-inspect=poster] .postcard.stable{display:grid}
+#zoneBox[data-inspect=poster] .region-detail{display:none}
+.two:not(.panoramic) #zoneBox :is(.region-detail,.stable){width:100%;height:auto;aspect-ratio:10/7}
+@media(min-width:901px){
+ .panoramic #zoneBox[data-inspect=poster]:has(.postcard) .brief,.panoramic #zoneBox[data-inspect=track] .brief{visibility:hidden}
+ body .panoramic #zoneBox[data-inspect=poster] .postcard,.panoramic #zoneBox[data-inspect=track] .region-detail{display:grid;grid-area:2 / 1;place-self:stretch;margin:0;height:auto;contain:size;aspect-ratio:auto;box-shadow:none;background:none}
+ .panoramic #zoneBox .postcard canvas{position:absolute;inset:0;height:100%}
+ .two:not(.panoramic) #zoneBox .gallery{--spare:0px;width:clamp(110px,calc(100cqw - 908px + var(--spare)),100%);margin:0 auto 9px}
+ #zoneBox:not(:has(.dest-entry:nth-child(7))) .gallery{--spare:60px}
+ #zoneBox:not(:has(.dest-entry:nth-child(6))) .gallery{--spare:120px}
+ .two:not(.panoramic) #zoneBox .gallery~.destinations{gap:4px}
+ body[data-skin] .two:not(.panoramic) #zoneBox .gallery~.destinations .dest{min-height:38px;padding-block:3px}
+ .two:not(.panoramic) #zoneBox .gallery~.destinations .pixel{width:30px;height:30px}
+ .two:not(.panoramic) #zoneBox .gallery~.destinations small{display:none}
+}
+@media(min-width:591px) and (max-width:900px){
+ .two:not(.panoramic) #zoneBox .gallery~.destinations{grid-column:2;display:flex;gap:5px}
+}
+@media(max-width:590px){
+ /* With the map stacked over the passport, a scrollbar must not reflow
+    the map or move the hovered training link. */
+ body.in-map #window-content:has(#zoneBox .stable){scrollbar-gutter:stable}
+ .two:not(.panoramic) #zoneBox .postcard:not(.stable){display:grid}
+ .two:not(.panoramic) #zoneBox .postcard{width:min(200px,100%);margin:0 auto 10px}
+ .two:not(.panoramic) #zoneBox .region-detail{height:140px;aspect-ratio:auto}
+ .two:not(.panoramic) #zoneBox :is(.region-detail,.postcard.stable){margin-bottom:6px}
+ .two #zoneBox:not([data-inspect=poster]) .region-detail{display:block}
+}
 body[data-skin] :is(#zoneBox,#modal) button.favorite{display:flex;flex:0 0 37px;position:relative;align-items:center;justify-content:center;min-width:0;min-height:34px;padding:0;background:transparent;box-shadow:none;border:0;color:color-mix(in srgb,var(--sub) 65%,var(--base))}
 body[data-skin] #zoneBox .dest-entry .favorite{border:1px solid var(--thin);border-left:0;background:var(--base);box-shadow:inset 0 1px var(--trim),inset 0 -2px var(--shadow)}
 body[data-skin] #zoneBox .dest-entry .dest:is(:hover,:focus-visible)+.favorite{border-color:var(--yellow);background:var(--high)}

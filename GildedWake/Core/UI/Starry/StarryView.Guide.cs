@@ -150,11 +150,11 @@ public partial class PluginUI
             int count = chosen.Links.Length;
             bool race = chosen.Id == "race";
 
-            // The preview's zoneBox has three responsive arrangements. A medium
-            // window puts links beside the summary, a phone hides the postcard.
+            // Keep the poster slot fixed while hovering. A long menu can omit the
+            // two summary lines, but it still needs a view of the selected game.
             bool summary = wide || count < 4;
-            bool beside = Narrow && !phone && summary;
-            bool picture = summary && !phone && !wide;
+            bool beside = Narrow && !phone;
+            bool gallery = !summary && !Narrow;
             float panelW = stacked ? w : w - mapW;
             float pad = (wide ? 18 : phone ? 12 : slim ? 17 : 23) * u;
             float divide = stacked ? 0 : 2 * u;
@@ -162,17 +162,35 @@ public partial class PluginUI
             float linksW = column - 2 * pad - divide;
             float innerW = beside ? (linksW - 14 * u) / 2 : linksW;
             float titleH = (wide ? 57 : phone ? 48 : Stacked ? 55 : Narrow ? 61 : slim ? 59 : 72) * u;
-            float artH = !picture ? 0 : race ? (small ? 82 : 108) * u : MathF.Round(innerW * .7f);
+            float artH = wide ? 0 : MathF.Round(innerW * .7f);
+            if (phone) artH = Math.Min(artH, 140 * u);
             float infoH = !summary ? 0 : (wide ? (race ? 104 : 94) : phone ? (race ? 98 : 96)
                 : beside ? (race ? 111 : 112) : slim ? (race ? 121 : 122) : (race ? 132 : 133)) * u;
-            float contentH = titleH + artH + infoH;
             bool twoAcross = Narrow && !beside && WindowWidth > 475;
             int cols = wide ? Math.Min(count, 3) : twoAcross ? 2 : 1;
             int rows = (count + cols - 1) / cols;
             float gapX = (twoAcross ? (phone ? 9 : 10) : 6) * u;
-            float gapY = (twoAcross ? 0 : phone ? 5 : 6) * u;
+            float gapY = (twoAcross ? 0 : gallery ? 4 : phone ? 5 : 6) * u;
             float rowH = (wide ? (rows == 3 ? 55 : 63) : phone ? 46 : Stacked ? 55 : small ? 57 : slim ? 58 : 63) * u;
+            float underArt = !summary && !beside ? 8 * u : 0;
+            if (gallery)
+            {
+                // Share the available height with the list. Never shrink a hit
+                // area below a single readable line or stretch the 10:7 picture.
+                float room = Math.Max(available, mapH) - titleH - 15 * u - (rows - 1) * gapY - underArt;
+                artH = Math.Min(artH, Math.Max(76 * u, MathF.Floor(room - 38 * u * rows)));
+                rowH = Math.Clamp(MathF.Floor((room - artH) / rows), 38 * u, rowH);
+            }
             float listH = rows * rowH + (rows - 1) * gapY;
+            if (race && !stacked)
+            {
+                // Budget for the full passport and both tickets before fitting the
+                // shared track / stable slot. Hovering must never move a ticket.
+                float room = Math.Max(available, mapH) - titleH - infoH - listH - 15 * u;
+                artH = Math.Min(artH, Math.Max(76 * u, MathF.Floor(room)));
+            }
+            bool compact = phone || rowH < 50 * u;
+            float contentH = titleH + artH + underArt + infoH;
             float minH = (wide ? Math.Max(contentH, listH) : beside ? Math.Max(contentH, titleH + listH)
                 : contentH + listH) + (phone ? 12 : wide ? 17 : 15) * u;
             float sideH = Narrow ? minH : wide ? Math.Max(minH, available - mapH) : Math.Max(minH, Math.Max(mapH, available));
@@ -204,15 +222,8 @@ public partial class PluginUI
             float labelScale = (Stacked ? 19f : 24f) / 16;
             string name = mapW < 23 * Em ? $"{nav.Area + 1}  {chosen.Name}" : chosen.Name;
             Print(title + new Vector2(19 * u, -Em * labelScale / 2), Ellipsis(name, (linksW - 19 * u) / labelScale), finish.Sun, labelScale);
-            var pos = left + new Vector2(0, titleH);
-            if (picture)
-            {
-                var bounds = new Vector2(innerW, artH);
-                if (race) RaceStrip(pos, bounds, false);
-                else Painting(chosen.Scene, pos, bounds, StageFrame);
-                pos.Y += artH;
-            }
-            if (summary)
+            var artAt = left + new Vector2(0, titleH);
+            void Summary(Vector2 pos)
             {
                 void Pair(float dy, string a, string b, uint c1, uint c2, float scale, float leading = 0)
                 {
@@ -262,16 +273,18 @@ public partial class PluginUI
                 for (float j = 0; j < sideH - 2 * pad; j += 10 * u)
                     Solid(rule + new Vector2(0, j), new(u, 5 * u), finish.Rail);
             }
+            NavItem? preview = null;
             for (int i = 0; i < count; ++i)
             {
                 var link = chosen.Links[i];
                 var entry = StarNavigation.Find(link.Key);
-                pos = Vector2.Round(from + new Vector2((i % cols) * (cellW + gapX), (i / cols) * (rowH + gapY)));
+                var pos = Vector2.Round(from + new Vector2((i % cols) * (cellW + gapX), (i / cols) * (rowH + gapY)));
                 float width = twoAcross && i == count - 1 && i % 2 == 0 ? innerW : cellW;
                 float starWidth = Math.Min((Stacked ? 33 : 37) * u, width * .2f);
                 var size = new Vector2(width - starWidth, rowH);
                 var target = pos;
                 if (ButtonHit("Place" + link.Key, ref pos, size, out bool over)) nav.Requested = link.Key;
+                if (over) preview = link.Key;
                 float shift = SeatOffset(chosen.Id, i);
                 if (ImGui.IsItemVisible())
                 {
@@ -279,12 +292,12 @@ public partial class PluginUI
                     var bounds = new Vector2(width, rowH);
                     bool on = enabled(link.Key);
                     Ticket(pos, bounds, over, on);
-                    float offset = wide && count == 1 ? rowH * 2.5f : 0;
+                    float offset = wide && count == 1 ? MathF.Round((rowH - 6 * u) * 10 / 7) + 2 * u : 0;
                     if (offset > 0)
                         Painting(chosen.Scene, pos + new Vector2(2, 3) * u, new(offset - 2 * u, rowH - 6 * u), StageFrame);
                     var iconPos = pos + new Vector2(offset, 0);
                     bool tiny = width < 236 * u;
-                    float icon = (phone ? 29 : tiny ? 31 : 40) * u;
+                    float icon = (phone ? 29 : compact ? 30 : tiny ? 31 : 40) * u;
                     float indent = icon + (Stacked ? 11 : tiny ? 13 : small ? 19 : 24) * u;
                     var logo = iconPos + new Vector2((Stacked ? 6 : tiny ? 7 : small ? 9 : 12) * u, (rowH - icon) * .5f);
                     HoverArt(StarNavigation.Symbol(entry), logo, new(icon), over);
@@ -292,14 +305,57 @@ public partial class PluginUI
                     float textScale = (Stacked ? 14f : tiny ? 15f : small ? 16f : 17f) / 16;
                     float hintScale = (Stacked ? 12f : tiny || Narrow ? 13f : 14f) / 16;
                     string main = Ellipsis(entry.Label, room / textScale);
-                    string tip = armed?.Invoke(link.Key) == true ? "到场自动执行 · 已开启" : link.Tip;
-                    string hint = phone ? "" : Ellipsis(tip, room / hintScale);
-                    Print(iconPos + new Vector2(indent, rowH * .5f - (phone ? 7 : 19) * u), main, over ? finish.Sun : Ink, textScale);
-                    if (!phone) Print(iconPos + new Vector2(indent, rowH * .5f + 6 * u), hint, finish.Sub, hintScale);
-                    if (over && (main != entry.Label || hint != tip)) ImGui.SetTooltip($"{entry.Label}   {tip}");
+                    bool automatic = armed?.Invoke(link.Key) == true;
+                    string tip = automatic ? "到场自动执行 · 已开启" : link.Tip;
+                    Print(iconPos + new Vector2(indent, rowH * .5f - (compact ? Em * textScale / 2 : 19 * u)), main, over ? finish.Sun : Ink, textScale);
+                    bool explained = false;
+                    if (!compact)
+                    {
+                        string hint = Ellipsis(tip, room / hintScale);
+                        Print(iconPos + new Vector2(indent, rowH * .5f + 6 * u), hint, finish.Sub, hintScale);
+                        explained = hint == tip;
+                    }
+                    else if (automatic || tip.Length <= 5)
+                    {
+                        string tag = automatic ? "自动" : tip;
+                        float tagWidth = FaceWidth(tag, hintScale);
+                        if (tagWidth + FaceWidth(main, textScale) + 16 * u <= room)
+                        {
+                            Print(pos + new Vector2(size.X - tagWidth - 9 * u, (rowH - Em * hintScale) / 2),
+                                tag, automatic ? finish.Aqua : finish.Sub, hintScale);
+                            explained = !automatic;
+                        }
+                    }
+                    if (over && (!explained || main != entry.Label))
+                    {
+                        // Long descriptions can use the empty end of the heading.
+                        // A floating tip here would cover the adjacent ticket.
+                        float hintWidth = FaceWidth(tip, hintScale);
+                        if (compact && main == entry.Label && hintWidth + FaceWidth(name, labelScale) + 30 * u <= linksW)
+                            Print(title + new Vector2(linksW - hintWidth, -Em * hintScale / 2), tip, finish.Sub, hintScale);
+                        else ImGui.SetTooltip($"{entry.Label}   {tip}");
+                    }
                 }
                 PinButton(entry, pins, target + new Vector2(size.X, u), new(starWidth, rowH - 2 * u), false, shift);
             }
+            // Draw after hit testing so the poster follows the pointer on the
+            // very same frame. In panorama mode borrow the summary slot only
+            // while inspecting a multi-entry district.
+            bool inspecting = wide && count > 1 && preview.HasValue;
+            if (!wide || inspecting)
+            {
+                float height = inspecting ? infoH : artH;
+                if (race && preview != NavItem.ChocoboBreeding)
+                    RaceStrip(artAt, new(innerW, height), false);
+                else
+                {
+                    float width = Math.Min(innerW, MathF.Round(height * 10 / 7));
+                    var corner = artAt + new Vector2(MathF.Round((innerW - width) / 2), 0);
+                    if (preview is { } key) Painting(key, corner, new(width, height));
+                    else Painting(chosen.Scene, corner, new(width, height), StageFrame);
+                }
+            }
+            if (summary && !inspecting) Summary(artAt + new Vector2(0, artH));
             float total = (stacked ? mapArea.Y : 0) + sideH;
             stackedOverflow = InlineFooter && total > available;
             if (available > total)

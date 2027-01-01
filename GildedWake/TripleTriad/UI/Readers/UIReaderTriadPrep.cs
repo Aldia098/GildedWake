@@ -1,8 +1,6 @@
 using FFXIVClientStructs.FFXIV.Client.UI;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 namespace Saucy.TripleTriad.UI;
 
 public class UIReaderTriadPrep

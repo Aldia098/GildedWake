@@ -12,7 +12,7 @@ module.exports = async function packPixels(page, sprites, output) {
     const [w,h,frames] = sprites[key];
     const name = Buffer.from(key, 'ascii');
     if (name.length > 127 || !/^[a-z0-9-]+$/.test(key)) throw Error('Unexpected sprite ' + key);
-    const sparse = /^(glow|glow-wide|breeze\d+|mini-night|mini-sky)$/.test(key);
+    const sparse = /^(glow|glow-wide|breeze\d+|mini-night|mini-sky|mini-light\d+)$/.test(key);
     const base64 = await page.evaluate(({key,w,h,frames,sparse}) => {
       const {sheet, scale} = window.nativeSheets.get(key);
       const canvas = document.createElement('canvas');

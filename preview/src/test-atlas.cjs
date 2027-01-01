@@ -38,7 +38,7 @@ async function check(page) {
   assert.equal(pack.subarray(0,4).toString(), 'GWP1');
   const hash = data => crypto.createHash('sha256').update(data).digest('hex');
   const sheets = new Set();
-  let cursor = 4, count = 0;
+  let cursor = 4, count = 0, posters = 0;
   while (cursor < pack.length) {
     const len = pack[cursor++];
     const key = pack.subarray(cursor,cursor+len).toString();
@@ -54,6 +54,12 @@ async function check(page) {
     assert.equal(words.length, size, key);
     const src = 'data:image/png;base64,'+fs.readFileSync(path.join(root,key+'.png')).toString('base64');
     const expected = await page.evaluate(compareSheet, {key, width, height, frames, src});
+    const portrait = key.startsWith('stage-') && !key.startsWith('stage-bird');
+    if (portrait) {
+      posters++;
+      assert.deepEqual([width,height,frames],[160,112,24],key);
+      assert.equal(new Set(expected).size,24,'duplicate poses in '+key);
+    }
     let off = 0;
     for (let f = 0; f < frames; f++) {
       let data;
@@ -72,13 +78,17 @@ async function check(page) {
         off += width*height*4;
       }
       assert.equal(hash(data), expected[f], 'Guide.pixels '+key+' frame '+f);
+      if (portrait)
+        for (let p = 3; p < data.length; p += 4)
+          if (data[p] !== 255) assert.fail('transparent pixel in '+key+' frame '+f+' at '+((p-3)/4));
       count++;
     }
     assert.equal(off, words.length, key);
   }
   assert.equal(cursor, pack.length);
-  assert.equal(sheets.size, 131);
-  assert.equal(count, 1902);
+  assert.equal(sheets.size, 236);
+  assert.equal(count, 3985);
+  assert.equal(posters, 27);
   // The meter uses subregions in a single PNG outside the pixel pack.
   const src = 'data:image/png;base64,'+fs.readFileSync(path.join(root,'instruments.png')).toString('base64');
   await page.evaluate(compareSheet,{key:'instruments',width:1024,height:168,frames:1,src});

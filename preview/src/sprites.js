@@ -1,28 +1,12 @@
-// Each attraction has its own little cabinet, ticket or game piece. No imported artwork.
+// The mark, currency, race and breeding artwork retain their original grids.
 function sprite(id){
- if(['axe','pick','punch','hammer','toss','claw'].includes(id))return cabinet(id);
  const key='i'+id;if(assetCache[key])return assetCache[key];
  if(id==='bird')return assetCache[key]=birdMedal();
+ const tile=atelier.icon(id);if(tile)return assetCache[key]=tile.toDataURL();
  const {c,box:b,poly:p,oval:o,spark}=pixel(40,40);
- const I='#10172c',D='#262340',L='#66426a',P='#fa6996',R='#e63e4e',T='#ff9759',G='#ffcb59',Y='#fff2a0',W='#fffbed',A='#80fee1',B='#36b7bf',N='#146685',F='#4e73d4',H='#a0cdff',V='#a081ef',C='#a95139';
+ const I='#10172c',T='#ff9759',G='#ffcb59',Y='#fff2a0',W='#fffbed',A='#80fee1',C='#a95139';
  const bar=(x,y,X,Y,col,w=1)=>{let d=Math.max(1,Math.abs(X-x),Math.abs(Y-y));for(let i=0;i<=d;i++)b(x+(X-x)*i/d,y+(Y-y)*i/d,w,w,col)};
- const block=(x,y,w,h,col,d=2)=>{b(x+d,y,w-d*2,h,col);b(x,y+d,w,h-d*2,col);b(x+1,y+1,w-2,h-2,col)};
  const star=(x,y,col=Y)=>p([[x,y-6],[x+2,y-2],[x+6,y-2],[x+3,y+1],[x+4,y+5],[x,y+3],[x-4,y+5],[x-3,y+1],[x-6,y-2],[x-2,y-2]],col);
- function slab(x,y,w,h,col,light,edge){block(x,y,w,h,I);block(x+2,y+2,w-4,h-4,edge,1);block(x+2,y+2,w-4,h-7,col,1);b(x+3,y+2,w-6,2,light)}
- function ticket(x,y,h=17){
-  slab(x,y,32,h,G,Y,'#d56a39');b(x+4,y+5,24,h-11,R);b(x+5,y+6,22,h-13,'#9a3b52');
-  for(let i=0;i<3;i++)b(x+23,y+4+i*3,1,2,Y);
-  b(x+25,y+6,2,h-14,Y);b(x+4,y+5,3,1,W)
- }
- function suit(x,y,back){
-  const base=back?V:H;
-  slab(x,y,20,28,back?L:N,back?P:A,back?'#603e74':N);b(x+3,y+3,14,19,back?V:G);b(x+4,y+4,12,17,D);
-  if(back){for(let i=0;i<4;i++)b(x+6,y+6+i*3,8,2,V);return}
-  b(x+5,y+5,10,15,F);b(x+5,y+5,10,5,H);p([[x+5,y+19],[x+7,y+13],[x+8,y+12],[x+8,y+9],[x+10,y+7],[x+13,y+10],[x+12,y+12],[x+14,y+18]],N);
-  b(x+8,y+10,4,4,W);b(x+10,y+11,1,1,I);b(x+11,y+13,3,1,G);
-  for(const [dx,dy] of [[3,3],[14,3],[3,19],[14,19]])b(x+dx,y+dy,3,3,Y);
-  for(let k=5;k<15;k+=4)b(x+k,y+23,2,1,Y)
- }
  if(id==='mgp'||id==='gil'){
   const m=id==='mgp',[face,hi,edge,shine,side]=m?['#b9bb83','#edeba7','#666941','#fffdd9','#3e4b40']:['#ffbf48','#ffe383','#ad5928','#fffac4','#6f3826'];
   o(20,20,19,19,I);o(20,21,17,17,side);o(20,18,17,17,edge);o(20,18,16,16,hi);o(20,19,15,15,face);
@@ -35,100 +19,12 @@ function sprite(id){
    bar(15,11,11,14,edge);bar(25,25,29,22,edge);bar(15,25,11,22,edge);bar(25,11,29,14,edge)
   }else{p([[14,28],[18,25],[17,22],[14,21],[14,18],[12,18],[15,15],[16,12],[20,10],[25,12],[27,18],[24,23],[26,27],[24,29]],edge);b(15,16,2,1,hi);b(18,13,6,2,face);b(22,18,2,5,face)}
   b(14,3,9,2,shine);b(9,6,3,2,shine);spark(8,9,shine);b(25,31,3,1,hi)
- }else if(id==='arcade'){
-  slab(7,2,26,36,R,T,'#8d2b50');b(10,10,20,14,I);b(12,11,16,11,N);b(12,11,16,2,B);
-  b(12,5,16,3,G);b(14,5,4,2,W);star(20,16,Y);b(17,16,1,1,I);b(22,16,1,1,I);
-  slab(4,23,32,11,V,H,'#5d416e');b(11,19,2,7,I);o(12,20,3,3,I);o(12,20,2,2,R);b(11,19,2,1,W);b(21,25,4,2,G);b(27,25,4,2,P);b(17,34,6,2,I);spark(34,7,Y);spark(4,15,A)
- }else if(id==='card'){
-  suit(3,4,true);suit(15,9,false);spark(31,5,W);spark(7,33,Y)
- }else if(id==='mahjong'){
-  slab(16,3,21,29,W,'#fff4c5','#168877');for(let i=0;i<3;i++){b(29,10+i*4,3,3,B);b(24,10+i*4,2,3,N)}
-  slab(3,8,23,30,'#fff3ce',W,'#16a692');b(6,32,16,1,A);
-  b(8,15,13,10,R);b(10,17,9,6,'#ffefc4');b(13,12,3,16,R);b(8,23,13,1,'#be4243');spark(8,7,Y)
- }else if(id==='keys'){
-  slab(2,16,36,21,V,'#f0cbff','#52338b');b(5,20,30,10,D);
-  for(let x=6;x<34;x+=5)for(let y=21;y<30;y+=5){b(x,y,4,3,y===21?H:'#e3daff');b(x,y+2,4,1,F)}
-  b(13,31,14,2,'#edd8ff');p([[22,0],[11,12],[18,12],[14,22],[29,7],[22,7],[26,0]],I);p([[22,2],[15,10],[20,10],[17,17],[25,9],[20,9],[24,2]],G);spark(31,9,A);spark(8,6,Y)
- }else if(id==='scratch'){
-  slab(6,2,28,36,'#ffaf75',Y,'#cc4355');b(10,6,20,4,'#91334c');for(let i=0;i<3;i++){b(12+i*6,7,4,2,G);for(let j=0;j<3;j++){const x=12+i*8,y=14+j*8;o(x,y,3,3,C);o(x,y-1,3,3,Y);o(x,y-1,2,2,(i+j)%2?R:T);b(x-1,y-2,2,1,W)}}
-  o(31,29,7,7,I);o(31,29,6,6,B);o(31,28,5,5,A);b(28,27,6,3,N);b(29,27,3,1,W);spark(5,10,W)
- }else if(id==='lotto'){
-  ticket(3,17,20);
-  for(let j=0;j<4;j++){let x=10+4*j;b(x,24,3,5,Y);b(x+1,25,1,3,R)}
-  for(const [x,y,col] of [[9,14,B],[30,13,R],[19,9,T]]){o(x,y,7,7,I);o(x,y,6,6,col);o(x,y-1,4,4,W);b(x-1,y-3,2,5,col);b(x-2,y-3,2,1,col)}
-  spark(30,4,Y)
- }else if(id==='gate'||id==='logo'){
-  const x=20;
-  if(id==='gate'){b(18,26,2,6,T);b(24,26,2,6,T);slab(15,29,14,10,G,Y,C)}
-  o(x,16,15,15,I);o(x,16,13,13,'#c64c39');o(19,15,12,12,T);o(19,14,10,11,G);
-  for(let i of [-1,1]){o(x+i*6,15,4,11,'#ed6143');o(x+i*5,15,3,11,'#ff9652')}
-  b(18,4,4,22,Y);b(7,16,26,4,L);b(8,16,24,2,B);b(12,8,3,2,W);b(15,6,3,2,Y);
-  star(20,17,W);star(20,16,G);spark(33,5,Y);spark(5,23,A);b(15,28,10,2,I);
-  if(id==='logo'){b(11,29,18,3,G);b(8,33,24,2,T);b(13,33,12,1,Y)}
- }else if(id==='rescue'){
-  for(let x=4;x<37;x+=7){bar(x,31,20,21,C,3);bar(x+2,31,20,23,G)}
-  o(19,22,13,12,I);o(19,22,11,10,T);o(19,20,10,9,G);o(18,18,7,6,Y);
-  p([[12,11],[7,9],[5,4],[15,8],[21,4],[20,12]],I);
-  p([[13,11],[9,9],[8,6],[15,9],[19,6],[17,12]],G);
-  o(23,16,2,2,I);b(24,15,1,1,W);
-  p([[27,17],[37,21],[34,24],[27,23]],C);p([[27,17],[36,21],[27,21]],T);
-  bar(9,20,16,24,T,2);bar(7,22,15,26,C);bar(6,30,31,30,C,3);b(10,33,18,3,L);b(9,30,19,1,Y);spark(32,9,A);
- }else if(id==='leap'){
-  for(const [x,y] of [[1,29],[13,21],[23,12]]){
-   p([[x,y],[x+14,y],[x+12,y+6],[x+6,y+9],[x+2,y+6]],I);b(x+2,y+2,10,3,C);b(x+4,y+5,6,1,L);b(x+1,y,13,2,G);b(x+3,y,9,1,Y)
-  }
-  bar(26,2,26,11,W);b(27,3,9,4,R);b(27,3,7,1,P);b(6,16,2,3,A);b(10,11,2,2,A);b(15,9,3,2,A);spark(5,7,Y);
- }else if(id==='wind'){
-  for(let i=0;i<3;i++){
-   const y=9+i*9,x=[24,32,20][i];
-   o(x,y-2,6,6,I);o(x,y-2,5,5,N);o(x,y-3,4,4,B);o(x,y-2,2,2,I);
-   b(4+i*3,y,x-2-i*3,6,I);b(4+i*3,y+1,x-3-i*3,4,N);b(5+i*3,y+1,x-4-i*3,2,B);
-   b(9+i*3,y+1,x-8-i*3,1,W);b(x+2,y-5,2,3,A);b(x-2,y-6,4,1,W)
-  }
-  p([[3,20],[7,18],[10,14],[5,15]],G);p([[28,35],[36,27],[31,28],[27,32]],T);spark(10,6,Y);
- }
- else if(id==='slice'){for(let d of [-1,1]){bar(18+d*13,31,18-d*14,4,I,5);bar(18+d*13,31,18-d*14,4,H,3);bar(18+d*5,23,18+d*13,31,R,4);bar(17+d*1,28,19+d*10,20,G,3)}}
- else if(id==='air'){p([[19,2],[23,6],[24,15],[37,23],[37,28],[23,24],[23,30],[28,34],[28,37],[20,34],[12,37],[12,34],[17,30],[17,24],[3,28],[3,23],[16,15],[17,6]],H);b(17,6,6,25,W);b(17,9,6,9,F);b(17,20,6,6,R);b(4,22,4,5,R);b(32,22,4,5,R);b(14,7,3,11,T);b(23,7,3,11,T);b(18,5,3,4,Y);b(18,11,2,3,A);b(18,24,2,3,G);b(7,26,6,1,N);b(27,26,6,1,N);spark(5,12,Y);spark(29,9,A)}
- else if(id==='clock'){
-  slab(3,5,34,31,'#feeec5',W,'#b86555');b(5,7,30,8,R);b(5,7,30,2,P);
-  for(let x of [9,26]){b(x,2,5,10,I);b(x+1,3,3,8,G);b(x+1,3,1,6,Y)}
-  for(let y=18;y<=28;y+=5)for(let x=8;x<=27;x+=6)b(x,y,4,3,y===18?R:L);
-  o(28,26,11,11,I);o(28,26,9,9,B);o(28,26,7,7,W);b(27,20,2,8,N);b(28,26,5,2,N);spark(5,3,Y)
- }else if(id==='gear'){
-  for(let i=0;i<8;i++){const t=i*.785398,x=Math.round(20+14*Math.sin(t)),y=Math.round(20+14*Math.cos(t));b(x-4,y-4,9,9,I);b(x-3,y-3,7,7,H);b(x-3,y+1,7,3,F)}
-  o(20,20,14,14,I);o(20,19,13,13,F);o(20,17,12,11,H);o(20,18,9,9,W);o(20,19,8,8,L);o(20,19,6,6,D);o(20,20,4,4,I);spark(9,8,Y)
- }else if(id==='about'){
-  o(20,20,18,18,I);o(20,20,16,16,F);o(20,18,15,14,H);o(20,18,12,12,N);
-  b(17,8,6,5,Y);b(14,16,9,3,Y);b(18,17,5,11,W);b(15,26,11,3,W);b(17,8,2,2,W);spark(34,9,Y)
  }else if(id==='egg'){
   for(const [dx,dy,r,ry] of [[0,4,13,13],[0,-2,11,13],[0,-7,8,10]]){
    o(20+dx,21+dy,r,ry,I)
   }
   o(20,25,11,11,T);o(20,18,9,11,T);o(20,12,6,6,T);o(19,22,10,11,Y);o(19,16,8,10,Y);o(17,16,4,6,W);
   b(23,11,3,4,G);b(25,20,3,5,C);b(22,21,7,3,C);b(13,24,4,4,T);b(18,30,5,3,G);spark(7,10,A);spark(34,13,Y)
- }else if(id==='compass'){
-  o(20,6,5,5,I);o(20,6,4,4,Y);o(20,6,2,2,D);o(20,22,17,17,I);o(20,22,15,15,C);o(20,21,14,14,G);o(20,21,12,12,N);o(20,21,9,9,D);
-  b(9,20,23,2,B);b(19,10,2,22,B);p([[10,31],[17,18],[30,11],[23,24]],W);p([[17,18],[30,11],[23,24]],R);o(20,21,2,2,Y);spark(7,8,A)
- }else if(id==='flags'){
-  for(let d of [-1,1]){
-   const fx=20+3*d;
-   bar(18-d*8,35,18+d*4,4,I,4);bar(19-d*8,35,19+d*4,4,Y,2);
-   p([[fx,5],[fx+15*d,7],[fx+11*d,13],[fx+15*d,19],[fx-2*d,17]],I);
-   p([[fx+1*d,7],[fx+12*d,9],[fx+9*d,13],[fx+12*d,17],[fx,15]],d===1?P:F);b(fx+5*d-1,10,3,4,W)
-  }star(20,26,I);star(20,25,G);b(19,22,2,3,Y)
- }else if(id==='cup'){
-  for(let d of [-1,1]){o(20+11*d,12,8,9,I);o(20+11*d,12,7,8,G);o(20+11*d,12,4,5,D)}
-  b(16,19,8,15,I);b(18,20,4,12,G);o(20,15,11,11,I);o(20,14,10,10,T);o(19,14,8,9,G);b(8,4,25,10,I);b(10,5,21,10,G);b(12,7,3,11,Y);b(8,4,25,3,Y);star(21,14,C);star(20,13,W);
-  slab(8,29,24,9,G,Y,C);b(13,32,14,3,C);b(15,32,10,2,Y);spark(32,3,W)
- }else if(id==='deck'){
-  for(let i=2;i>=0;i--){
-   let x=2+6*i,y=9-4*i;slab(x,y,23,30,['#55235a','#a64851','#4851a3'][i],Y,N);b(x+3,y+4,17,20,i===0?L:V);b(x+4,y+5,15,18,i===0?D:F);b(x+3,y+25,17,2,W)
-  }star(13,22,G);b(10,21,7,2,W);spark(33,32,A)
- }else if(id==='ledger'){
-  slab(3,3,26,32,C,G,L);slab(6,4,24,29,W,Y,'#c7926c');
-  for(let k=0;k<3;k++){b(9,9+k*5,15-3*k,2,N);b(2,8+9*k,7,3,I);b(3,8+9*k,5,1,G)}
-  for(let i=0;i<3;i++){const x=16+5*i;b(x,23-i*3,4,6+i*3,[R,F,B][i]);b(x,23-i*3,4,1,W)}
-  o(31,30,8,8,I);o(31,30,7,7,G);o(31,30,5,5,C);b(28,27,7,1,Y);b(28,32,7,1,Y);b(30,28,3,4,Y);spark(33,22,W)
  }else{star(20,20)}
  return assetCache[key]=c.toDataURL()
 }

@@ -5,6 +5,7 @@ const {spawnSync} = require('node:child_process');
 const src = path.join(__dirname, 'src');
 fs.mkdirSync(path.join(__dirname, 'test-results'),{recursive:true});
 const tests = fs.readdirSync(src).filter(f=>/^test(-\w+)?\.cjs$/.test(f));
+tests.push(path.join('..','atelier','test-movement.cjs'));
 let errors = [];
 for (const name of tests) {
   console.log('\n== '+name+' ==');

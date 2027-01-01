@@ -12,7 +12,7 @@ const coursePalette=[
 function courseScene(course,d,wide=false){
  const span=d.c.width,scale=span/160;
  const extend=(normal,extra)=>wide?normal.concat(extra):normal;
- const {g,b,p,o,l,path,star,cut,I,U,D,D2,L,A,N,X,S,C,B,G,Y,W,R,K,F,H,Q,f,t,sw,trim,lights,sky,moon}=d;
+ const {g,b,p,o,l,path,star,D,A,S,C,G,Y,W,K,H,Q,f,t,sw,trim,lights,sky,moon}=d;
  const {round:rd,sin,cos}=Math;
  function mist(x,y,w,col){
   b(x,y,w,1,col);b(x+4,y-2,w*.57,2,col);b(x+11,y-3,w*.33,1,col);
@@ -179,4 +179,38 @@ function courseScene(course,d,wide=false){
   else o(x,y,1+j%3,1+j%2,j%2?light:top)
  }
  g.drawImage(raceSprite(f),25,7,112,94)
+}
+
+// These colours also feed the four long track backdrops.
+function courseArt(course,f,courseWide){
+ const d=inkGrid(courseWide?960:160,112);
+ const {b,o,star,cut,c}=d;
+ const I='#100f28',U='#1e1836',D='#302544',D2='#443154',L='#694569',V='#9266ad',A='#8be8da',N='#196674',X='#173753',S='#653644',C='#a05a3c',B='#cf7941',G='#f4b24c',Y='#ffe18a',W='#fff6cc',R='#ab334a',K='#f06154',P='#ff9d72',F='#4f75bf',H='#8cbafd',Q='#eef6fa';
+ const {floor,round:rd,sin,PI,max}=Math,t=f*(PI/12),sw=sin(t);
+ function trim(x,y,w,h,color=U,edge=G){
+  cut(x-1,y-1,w+2,h+2,I,3);cut(x,y,w,h,C,2);cut(x+1,y+1,w-2,h-2,edge,2);cut(x+2,y+2,w-4,h-4,S,1);cut(x+3,y+3,w-6,h-6,color,1);
+  b(x+3,y+1,w-6,1,Y);
+  for(const u of [x+2,x+w-4])for(const v of [y+2,y+h-4])b(u,v,2,2,W);
+ }
+ function lights(x,y,w,space=6,col=Y,v=0){
+  for(let j=0;j<w;j+=space){let hot=(floor(j/space)+v+floor(f/2))%4===0;b(x+j-1,y-1,4,4,S);b(x+j,y,2,2,hot?W:col);if(hot){b(x+j-1,y,4,1,Y);b(x+j,y-1,1,4,W)}}
+ }
+ function sky(theme=0,ground=87){
+  const skyT=[['#211e51','#392b67','#574181','#8f5892','#df7281','#ffaf76'],['#191a3f','#272854','#354875','#47719b','#72a3b9','#ffd496'],['#341d43','#562655','#864064','#bc5965','#fa805a','#ffd17c'],['#121629','#192342','#1d3852','#1c5066','#32676d','#80ba8d']][theme];
+  let prev=0;
+  for(let j=0;j<6;j++){const y=rd(ground*[.17,.35,.47,.67,.84,1][j]);b(0,prev,c.width,y-prev,skyT[j]);prev=y}
+  for(let k=0;k<54*c.width/160;k++){
+   let x=(k*71+5)%c.width,y=(k*13+k*k*3+5)%max(1,rd(ground*.6));
+   if((k+f)%24===0)star(x,y,W,2);else b(x,y,k%9===0?2:1,1,[V,Y,L,H][k%4])
+  }
+  for(let j=0;j<6*c.width/160;j++){let x=13+j*29+rd(2*sin(t+j*.4)),y=rd(ground*.39)+(17*j)%25;
+   b(x,y,j+11,1,skyT[4]);b(x+7,y-2,j+6,1,skyT[4]);b(x-3,y+2,j+4,1,skyT[5])}
+ }
+ function moon(x,y,r){
+  o(x,y,r+3,r+3,'#ffac681e');o(x,y,r,r,G);o(x,y-1,r-1,r-1,Y);o(x-1,y-2,r-3,r-3,W);
+  b(x-r-5,y+1,2*r+10,1,P);b(x+3,y+4,r,1,G)
+ }
+ const kit={...d,I,U,D,D2,L,A,N,X,S,C,B,G,Y,W,R,K,F,H,Q,f,t,sw,trim,lights,sky,moon};
+ courseScene(course,kit,courseWide);
+ return c
 }

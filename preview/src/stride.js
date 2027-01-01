@@ -1,7 +1,7 @@
 // Native pixel grid shared by the portrait, the race strip and ImGui sprite sheets.
 // Each point is an integer texel. The two feet take opposite phases of a 12-pose gait.
 function inkGrid(w,h){
- const d=pixel(w,h),{g,box:rect,oval:ellipse,poly:shape}=d,rd=Math.round;
+ const d=pixel(w,h),{box:rect,oval:ellipse,poly:shape}=d,rd=Math.round;
  const b=(x,y,w,h,col)=>{if(rd(w)>0&&rd(h)>0)rect(rd(x),rd(y),rd(w),rd(h),col)};
  const p=(pts,col)=>shape(pts.map(([x,y])=>[rd(x),rd(y)]),col);
  const o=(x,y,r,s,col)=>{r=rd(r);s=rd(s);if(s<1)return b(x-r,y,2*r+1,1,col);ellipse(rd(x),rd(y),r,s,col)};

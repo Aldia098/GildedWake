@@ -528,7 +528,7 @@ internal static class ChocoboRaceCofferTrial
         lastFlags = flags;
     }
 
-    public static (bool Jump, string Mode) Decide(bool learning, uint territory, uint dataId, float lateral, float x, float z, float aboveTrack, bool trackKnown)
+    public static (bool Jump, string Mode) Decide(bool learning, uint territory, uint dataId, float x, float z, float aboveTrack, bool trackKnown)
     {
         if (!trackKnown || aboveTrack <= 1.2f)
         {
@@ -580,25 +580,6 @@ internal static class ChocoboRaceCofferTrial
 
         NoteChange(spot, "take", "skip", spot.FollowTries);
         return true;
-    }
-
-    public static float CofferTakeoffSeconds(bool learning, uint territory, uint dataId, float x, float z)
-    {
-        if (!learning || !TrySpot(territory, dataId, x, z, out var spot))
-        {
-            return TakeoffBuckets[DefaultTakeoffBucket];
-        }
-
-        EnsureBuckets(spot);
-        CountAppearance(spot);
-        var bucket = ChooseTakeoffBucket(spot);
-        var seconds = TakeoffBuckets[bucket];
-        if (bucket != DefaultTakeoffBucket)
-        {
-            NoteChange(spot, TakeoffBuckets[DefaultTakeoffBucket].ToString("F2", CultureInfo.InvariantCulture), seconds.ToString("F2", CultureInfo.InvariantCulture), spot.TakeoffTries[bucket]);
-        }
-
-        return seconds;
     }
 
     public static int CofferTakeoffBucket(bool learning, uint territory, uint dataId, float x, float z)
@@ -720,12 +701,6 @@ internal static class ChocoboRaceCofferTrial
         EnsureBuckets(spot);
         return string.Create(CultureInfo.InvariantCulture,
             $"kind={spot.Kind} tries={spot.Tries} jump={spot.JumpPicks:F1}/{spot.JumpTries:F1} nojump={spot.NoJumpPicks:F1}/{spot.NoJumpTries:F1} hitWidth={spot.HitWidth:F2} hitGap={spot.HitGap:F2} hits={spot.HitCount:F1} leadAdd={spot.JumpLeadAdd:F2} step={spot.StepHits:F1}/{spot.StepTries:F1} hitOff={spot.StepHitOffset:F2} missOff={spot.StepMissOffset:F2} takeoff={spot.TakeoffPicks[0]:F1}/{spot.TakeoffTries[0]:F1},{spot.TakeoffPicks[1]:F1}/{spot.TakeoffTries[1]:F1},{spot.TakeoffPicks[2]:F1}/{spot.TakeoffTries[2]:F1},{spot.TakeoffPicks[3]:F1}/{spot.TakeoffTries[3]:F1}");
-    }
-
-    public static float LearnedWidth(uint territory, uint dataId, float x, float z, float fallback)
-    {
-        var (clearance, _) = PanelLimits(true, territory, dataId, x, z, fallback, 5f);
-        return clearance;
     }
 
     public static void RecordCoffer(uint territory, uint dataId, float x, float z, string mode, bool picked, float offset, float jumpGap, float speed)
@@ -1078,7 +1053,7 @@ internal static class ChocoboRaceCofferTrial
     {
         var left = best > 0 ? best - 1 : -1;
         var right = best < 3 ? best + 1 : -1;
-        var neighbour = -1;
+        int neighbour;
         if (left >= 0 && right >= 0)
         {
             neighbour = spot.TakeoffCount[left] <= spot.TakeoffCount[right] ? left : right;

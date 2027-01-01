@@ -1,12 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Adapted 2026-12-31 from SirenBox v0.2.1.2 by Siren. See ../NOTICE.md.
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
-using System.IO;
-using System.Globalization;
 
 namespace SirenBox.LeapOfFaith;
 

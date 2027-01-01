@@ -1,5 +1,4 @@
 using System.Numerics;
-using MappingTheRealm.WorldTravel.Models;
 
 namespace MappingTheRealm.WorldTravel;
 

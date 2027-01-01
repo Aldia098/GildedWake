@@ -25,17 +25,32 @@ public partial class PluginUI
             NavItem.ChocoboBreeding when Training => "赛鸟训练",
             _ => StarNavigation.Find(Item).Label
         };
-        public int Land => Art switch
+        public int Land(bool narrow) => Art switch
         {
             "axe" => 2,
+            "gate" => 3,
             "pick" => 4,
-            "punch" or "hammer" or "toss" or "claw" or "keys" => 5,
-            "slice" or "mahjong" => 6,
-            "air" or "leap" or "wind" => 7,
+            "punch" => 5,
+            "mahjong" => 6,
+            "leap" => 7,
             "egg" or "train" => 8,
             "rescue" => 9,
             "colossus" => 10,
-            "card" or "scratch" or "lotto" or "deck" or "flags" or "cup" => 11,
+            "lotto" => narrow ? 26 : 11,
+            "hammer" => 12,
+            "toss" => 13,
+            "claw" => 14,
+            "slice" => 15,
+            "wind" => 16,
+            "air" => 17,
+            "card" => 18,
+            "keys" => 19,
+            "scratch" => narrow ? 27 : 20,
+            "deck" => 21,
+            "compass" => 22,
+            "flags" => 23,
+            "cup" => 24,
+            "home" => 25,
             _ => 3
         };
 
@@ -236,13 +251,38 @@ public partial class PluginUI
                 }
                 string art = state.Art;
                 bool race = art == "bird";
-                int land = race ? Race.Scene : state.Land;
+                bool narrow = w < 336;
+                int land = race ? Race.Scene : state.Land(narrow);
                 int f = state.Held ? 0 : StageFrame;
                 float ratio = state.Fraction;
                 int sx = (int)MathF.Round((w - 480) * (race ? Race.Anchor / 480f : .5f));
                 // A race uses the same scenery, animation frame and focal point as the guide.
                 Draw(race ? $"road{land}" : $"mini-land{land}", -1, sx, 0, 480, 64);
-                Draw(race ? $"breeze{land}" : land is 3 or 5 or 6 or 11 ? "mini-night" : "mini-sky", f, sx, 0, 480, 64);
+                // Sparse light planes share the guide's 24-position clock.
+                string light = race ? $"breeze{land}" : land switch
+                {
+                    3 or 19 or 25 => "mini-night",
+                    7 or 8 => "mini-sky",
+                    _ => $"mini-light{land}"
+                };
+                Draw(light, f, sx, 0, 480, 64);
+                if (art == "axe")
+                {
+                    // Match drawClearing. Narrow windows show just the end
+                    // of the limb so the hanging lights clear the pointer.
+                    if (w >= 430) Draw("mini-bower", f, 0, 0, 144, 64);
+                    else if (w >= 284) Draw("mini-bower-short", f, 0, 0, 92, 64);
+                    else if (w >= 248) Draw("mini-bower", f, w / 2 - 210, -2, 144, 64);
+                    else Draw("mini-bower", f, Math.Min(-103, w / 2 - 206), -6, 144, 64);
+                    if (w < 316) Draw("mini-hut", f, w - 56, 0, 56, 64);
+                    else Draw("mini-lodge", f, w - 112, 0, 112, 64);
+                }
+                if (art == "keys" && w >= 388)
+                {
+                    int margin = Math.Min(8, (w - 380) / 4);
+                    Draw("mini-phonograph", -1, margin, 10, 48, 46);
+                    Draw("mini-pipes", -1, w - 48 - margin, 10, 48, 46);
+                }
                 if (race)
                 {
                     // Round only once, in screen pixels. Moving a whole source texel
@@ -274,6 +314,9 @@ public partial class PluginUI
                     float v = Platform(mode, state), q = v - Math.Min(7, (int)v);
                     int k = Math.Min(7, (int)v);
                     float scale = Math.Min(1, (w - 36) / 297f);
+                    int islandWidth = (int)MathF.Round(40 * scale);
+                    int rim = (int)MathF.Round(21 * scale);
+                    int walker = (int)MathF.Round(32 * Math.Max(.70f, scale));
                     float X(float i) => 21 + i * (w - 42) / 8;
                     int Y(int i) => DeckHeight(i, mode);
                     for (int i = 0; i <= 8; i++)
@@ -282,15 +325,41 @@ public partial class PluginUI
                             state.Waiting && i == Math.Min(7, k + 1) ? f % 8 : 8 + f % 8 :
                             i <= v ? 8 + (f + i) % 8 : (f + i) % 8;
                         Draw($"mini-island{mode}", pose, (int)MathF.Round(X(i)) - (int)MathF.Round(20 * scale),
-                            Y(i) - 21, (int)MathF.Round(40 * scale), 42);
+                            Y(i) - rim, islandWidth, 2 * rim);
                     }
                     float y = Y(k) + (Y(k + 1) - Y(k)) * q;
                     float arc = Math.Clamp(y - 31, 0, 13);
                     int walk = q is > .02f and < .97f && !state.Waiting ? f % 12 : 12 + f % 12;
-                    Draw("mini-walker", walk, (int)MathF.Round(X(v) - 16 - Math.Max(0, v - 7) * 14 * scale),
-                        (int)MathF.Round(y - 30 - (Calm ? 0 : MathF.Sin(q * MathF.PI) * arc)), 32, 32);
+                    Draw("mini-walker", walk, (int)MathF.Round(X(v) - walker / 2f - Math.Max(0, v - 7) * 14 * scale),
+                        (int)MathF.Round(y - walker + 2 - (Calm ? 0 : MathF.Sin(q * MathF.PI) * arc)), walker, walker);
                 }
-                else Draw("mini-" + art, f, (w - 160) / 2, 0, 160, 64);
+                else if (land == 8) Draw("mini-" + art, f, (w - 160) / 2, 0, 160, 64);
+                else
+                {
+                    int pose = Calm || state.Held ? 0 : (int)(SceneClock / 46 % 48);
+                    string prefix = narrow ? "mini-fit-" : "mini-";
+                    if ((pose & 1) != 0) prefix += "half-";
+                    Draw(prefix + art, pose / 2, narrow ? sx + 72 : sx, 0, narrow ? 336 : 480, 64);
+                    if (art == "air")
+                    {
+                        // Keep the moving brass and silver targets intact at every width.
+                        int limit = narrow ? 78 : 158, room = w / 2 - limit;
+                        int count = Math.Min(2, room / 37);
+                        for (int i = 0; i < count; i++)
+                        {
+                            int distance = limit + (int)MathF.Round(room * (i + .5f) / count, MidpointRounding.AwayFromZero);
+                            int left = (w + 1) / 2 - distance - 17;
+                            int right = (w + 1) / 2 + distance - 17;
+                            Draw("mini-target", i % 2 * 12 + (f + 5 * i) % 12, left, 0, 34, 44);
+                            Draw("mini-target", (i + 1) % 2 * 12 + (f + 5 * i + 4) % 12, right, 0, 34, 44);
+                        }
+                    }
+                    if (art == "claw")
+                    {
+                        Draw("mini-jamb", -1, 0, 0, 8, 64);
+                        Draw("mini-jamb", -1, w - 8, 0, 8, 64);
+                    }
+                }
                 if (state.Won && !Calm) Draw("mini-pop", f, w - 180, 0, 180, 64);
             }
             finally { clip.PopClipRect(); }

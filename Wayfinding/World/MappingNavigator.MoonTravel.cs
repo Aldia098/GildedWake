@@ -1,7 +1,6 @@
 using Lumina.Excel.Sheets;
 using MappingTheRealm.WorldTravel.Enums;
 using MappingTheRealm.WorldTravel.Models;
-using MappingTheRealm.WorldTravel.Providers;
 
 namespace MappingTheRealm.WorldTravel;
 

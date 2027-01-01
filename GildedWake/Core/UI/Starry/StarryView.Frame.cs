@@ -319,12 +319,11 @@ public partial class PluginUI
             if (w > 455 * u && coin >= left + 16 * u)
             {
                 Solid(Point(divider, 27 * u), new(MathF.Max(1, u), 27 * u), finish.Rail);
-                bool coinOver = false;
                 Print(Point(coin + 31 * u, balanceSize * u), balance, finish.Sun, balanceSize / 16);
                 if (label > 0) Print(Point(coin + 37 * u + digits, 14 * u), "金碟币", finish.Sub, .875f, false);
                 if (session != null)
                 {
-                    if (Hit("Balance", at + new Vector2(coin, 0), new(divider - coin, h), out coinOver))
+                    if (Hit("Balance", at + new Vector2(coin, 0), new(divider - coin, h), out bool coinOver))
                     {
                         nav.Close();
                         Present("Snapshot");

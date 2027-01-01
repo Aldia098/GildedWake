@@ -213,8 +213,8 @@ public unsafe partial class PluginUI
                     foreach (int y in new[] { 11, -12 })
                         Sample(x, y, 0xFFD77C, "gold corner");
                 Sample(600, 22, 0x2C254A, "single title bar");
-                Sample(-100, 396, 0x19152F, "race link background");
-                Sample(-140, 485, 0x19152F, "breeding link background");
+                Sample(-100, (int)(clicks["PlaceChocoboRacing"].At.Y / step) + 14, 0x19152F, "race link background");
+                Sample(-140, (int)(clicks["PlaceChocoboBreeding"].At.Y / step) + 34, 0x19152F, "breeding link background");
                 Sample(520, -37, 0x2C254A, "event bar");
                 Sample(-53, -58, 0xFFD77C, "tour button");
             }
@@ -1066,8 +1066,24 @@ public unsafe partial class PluginUI
                 }
                 Check(clicks["Menu"].At.X > width * .6f, "menu displaced to left of balance");
                 Check(clicks["Tour"].At.Y + clicks["Tour"].Size.Y < height, "activity strip clipped");
-                Check(clicks["PlaceChocoboBreeding"].At.Y < clicks["Tour"].At.Y, "race links cropped");
+                var training = clicks["PlaceChocoboBreeding"];
+                var track = clicks["PlaceChocoboRacing"];
+                Check(training.At.Y + training.Size.Y <= clicks["Tour"].At.Y, "race links cropped");
                 Check(clicks["Zonerace"].At.X + clicks["Zonerace"].Size.X < clicks["PlaceChocoboRacing"].At.X, "map covers card");
+                var start = sceneArt.Single(a => a.Art.StartsWith("start-flag"));
+                var finish = sceneArt.Single(a => a.Art.StartsWith("finish-flag"));
+                var runner = sceneArt.Single(a => a.Art == "runner");
+                Check(start.End.X + (runner.End.X - runner.At.X) < finish.At.X, "race flags crowd the runner");
+                var center = training.At + training.Size / 2;
+                io.AddMousePosEvent(center.X, center.Y); Settle();
+                var stable = sceneArt.Single(a => a.Art == "stage-egg");
+                var size = stable.End - stable.At;
+                Check(size.X >= (finish.End.X - start.At.X) * .97f && Math.Abs(size.Y - size.X * .7f) <= 1,
+                      $"stable preview does not fill the column at {uiScale}x: {size}");
+                Check(clicks["PlaceChocoboBreeding"] == training && clicks["PlaceChocoboRacing"] == track &&
+                      stable.End.Y < track.At.Y, "changing the preview displaced the race links");
+                if (uiScale == 1.75f && width == 2048) Save("native-hall-stable-175");
+                io.AddMousePosEvent(-999, -999); Settle();
             }
             CheckChrome();
             maxRank = true; view.Race = default(GuideRace).Read(0, 21, false, false, false, null, false);
@@ -1093,7 +1109,13 @@ public unsafe partial class PluginUI
             }
             dragging = false; io.ConfigWindowsMoveFromTitleBarOnly = false; io.AddMousePosEvent(-999, -999);
             Console.WriteLine("One title bar, drag lock, account strip, map and footer passed at 100-200% scale.");
+            nav.Area = 4; Settle(); Save("native-mahjong-guide");
             nav.Area = 2; Settle(); Save("native-arcade");
+            var timber = clicks["PlaceOutOnALimb"];
+            var treeCenter = timber.At + timber.Size * .5f;
+            io.AddMousePosEvent(treeCenter.X, treeCenter.Y); Settle(); Save("native-guide-axe");
+            Check(sceneArt.Single(x => x.Art.StartsWith("stage-")).Art == "stage-axe", "arcade hovered poster");
+            io.AddMousePosEvent(-999, -999);
             palette = 1; nav.Area = 1; Settle(); Save("native-card");
             palette = 2; nav.Area = 3; Settle(); Save("native-gate");
             palette = 0; nav.Area = 0; wide = true; Settle(); Save("native-wide");
@@ -1504,7 +1526,32 @@ public unsafe partial class PluginUI
             }
             Console.WriteLine("Window controls and live balance passed at 100–200% with 8 compact widths and 3 balances.");
             view.TraceText = null;
-            stripMgp = 366786; strip = new(NavItem.Home, "空闲", "");
+            stripMgp = 366786;
+            foreach (float scale in new[] { 1.75f, 2f })
+            {
+                io.FontGlobalScale = uiScale = scale;
+                var dims = Vector2.Round(StarryView.RibbonSize(976, 1920) * scale);
+                width = (int)dims.X; height = (int)dims.Y;
+                foreach (var item in new[] { NavItem.Mahjong, NavItem.GateRunner, NavItem.JumboCactpot, NavItem.OutOnALimb, NavItem.KeyboundBrawler })
+                {
+                    strip = item switch
+                    {
+                        NavItem.Mahjong => new(item, "初级多玛方城桌", "2 / 3 局", 2f / 3),
+                        NavItem.JumboCactpot => new(item, "每周选号", "1 / 1 张", 1),
+                        NavItem.OutOnALimb => new(item, "砍伐树木", "1 / 3 局", 1f / 3),
+                        NavItem.KeyboundBrawler => new(item, "连按", "1 / 3 局", 1f / 3),
+                        _ => new(item, "机遇任务间隙", "")
+                    };
+                    Settle();
+                    for (int j = 0; j < 145; j++) Frame();
+                    int warmRibbon = Render.Uploads;
+                    for (int j = 0; j < 140; j++) Frame();
+                    Check(Render.Uploads == warmRibbon, $"Ribbon repeated uploads: {item} ×{scale} = {Render.Uploads - warmRibbon}");
+                    if (scale == 1.75f) Save($"native-high-{strip.Art}");
+                }
+            }
+            Console.WriteLine("Ribbon textures passed 140 warm frames per activity at 175% and 200%.");
+            strip = new(NavItem.Home, "空闲", "");
             io.FontGlobalScale = uiScale = 1;
             width = 976; height = 186; Settle();
             var grip = clicks["RibbonSize"];
@@ -1518,10 +1565,13 @@ public unsafe partial class PluginUI
             io.AddMousePosEvent(-100, -100); Frame();
             Check(StarryView.RibbonSize(1280, 1920).X == 976 && StarryView.RibbonSize(1, 1920).X == 280, "resize limits");
             Check(StarryView.RibbonSize(976, 730).X == 724, "screen resize");
-            foreach (int w in new[] { 280, 320, 390, 440, 544, 620, 720, 852, 976 })
+            // 240 is the clamped width on a display with 246 available pixels.
+            foreach (int w in new[] { 240, 280, 320, 390, 440, 544, 620, 720, 852, 976 })
             {
-                width = w; height = (int)StarryView.RibbonSize(width, 1920).Y;
-                Check(height is >= 116 and <= 186 && StarryView.RibbonSize(width, 1920).X == w, "mini bounds");
+                var extent = StarryView.RibbonSize(w, w == 240 ? 246 : 1920);
+                Check(extent.X == w, "unexpected clamped width " + w);
+                width = w; height = (int)extent.Y;
+                Check(height is >= 116 and <= 186, "mini height " + w);
                 for (int selection = 18; selection <= 25; selection++)
                 {
                     view.Race = default(GuideRace).Read(0, selection, true, false, false, null, false);
@@ -1552,13 +1602,87 @@ public unsafe partial class PluginUI
                         if (w == 390 && territory == 389 && pct == 100) Save("native-mini-slim");
                     }
                 }
-                foreach (var entry in StarIndex.Where(x => x.Key != NavItem.Home && x.Key != NavItem.Timeline
+                foreach (var entry in StarIndex.Where(x => x.Key != NavItem.Timeline
                     && x.Key != NavItem.ChocoboRacing && x.Group is not ("系统" or "开发")))
                 {
                     strip = new(entry.Key, "等待 · 真实任务详情需要在小窗口截断", "8 / 11 跳", .66f, "领鸟 28:07");
                     Frame();
-                    Check(stripInk.Any(a => a.Art == "mini-land" + strip.Land), "missing theatre " + entry.Key);
-                    Check(stripInk.Any(a => a.Art == (entry.Key is NavItem.LeapOfFaith or NavItem.Cliffhanger ? "mini-walker" : "mini-" + entry.Art)), "actor " + entry.Key);
+                    Check(stripInk.Any(a => a.Art == "mini-land" + strip.Land(w < 350)), "missing theatre " + entry.Key);
+                    var trees = stripInk.Where(a => a.Art is "mini-bower" or "mini-bower-short").ToArray();
+                    var cabins = stripInk.Where(a => a.Art is "mini-lodge" or "mini-hut").ToArray();
+                    Check(trees.Length == (strip.Art == "axe" ? 1 : 0) && cabins.Length == trees.Length,
+                        "woodland on wrong stage " + entry.Key);
+                    var furniture = stripInk.Where(a => a.Art is "mini-phonograph" or "mini-pipes").ToArray();
+                    Check((strip.Art == "keys" || furniture.Length == 0) && furniture.Length is 0 or 2 &&
+                        furniture.All(a => a.A.X >= 0 && a.B.X <= width && a.A.Y >= 0 && a.B.Y <= height),
+                        "clipped or misplaced stage furniture " + w);
+                    if (strip.Art == "keys" && w is 280 or 976)
+                        Check(furniture.Length == (w == 976 ? 2 : 0), "wrong terrace layout " + w);
+                    Check(stripInk.Count(a => a.Art == "mini-jamb") == (strip.Art == "claw" ? 2 : 0), "glass cabinet edges " + entry.Key);
+                    var lighting = strip.Land(w < 350) switch
+                    {
+                        3 or 19 or 25 => "mini-night",
+                        7 or 8 => "mini-sky",
+                        var n => $"mini-light{n}"
+                    };
+                    Check(stripInk.Count(a => a.Art == lighting) == 1, "lighting plane " + strip.Art + " at " + w);
+                    var targets = stripInk.Where(a => a.Art == "mini-target").ToArray();
+                    Check((strip.Art == "air" || targets.Length == 0) && targets.Length % 2 == 0
+                        && targets.All(a => a.A.X >= 0 && a.B.X <= width && a.A.Y >= 0 && a.B.Y <= height),
+                        "clipped or misplaced side target " + w);
+                    if (strip.Art == "air" && w == 976) Check(targets.Length == 4, "missing side targets");
+                    if (strip.Art == "axe")
+                    {
+                        var tree = trees.Single();
+                        var cabin = cabins.Single();
+                        Check(tree.Art == (w is 320 or 390 or 440 ? "mini-bower-short" : "mini-bower") &&
+                            tree.B.X > 0 && tree.B.X < width / 2, "wrong left canopy " + w);
+                        Check(cabin.Art == (w <= 320 ? "mini-hut" : "mini-lodge") &&
+                            cabin.A.X > width / 2 && cabin.B.X <= width && cabin.A.Y >= 0 && cabin.B.Y <= height,
+                            "clipped cabin " + w);
+                    }
+                    if (strip.Art is "leap" or "rescue" or "colossus")
+                        Check(stripInk.Any(a => a.Art == "mini-walker"), "walker " + entry.Key);
+                    else if (strip.Land(w < 350) == 8)
+                        Check(stripInk.Any(a => a.Art == "mini-egg"), "paddock");
+                    else
+                    {
+                        string prefix = w < 350 ? "mini-fit-" : "mini-";
+                        bool fullLoop = w is 280 or 976;
+                        // Exercise the long, clipped readout above, then capture the actual
+                        // activity copy instead of a jump counter on every proof image.
+                        strip = strip.Art switch
+                        {
+                            "mahjong" => new(entry.Key, "初级多玛方城桌", "2 / 3 局", 2f / 3),
+                            "keys" => new(entry.Key, "打字迎击", "1 / 3 局", 1f / 3),
+                            "lotto" => new(entry.Key, "每周选号", "1 / 1 张", 1),
+                            "scratch" => new(entry.Key, "每日刮奖", "1 / 3 张", 1f / 3),
+                            "axe" => new(entry.Key, "砍伐树木", "1 / 3 局", 1f / 3),
+                            _ => strip
+                        };
+                        if (fullLoop) Frame();
+                        var seen = new HashSet<int>();
+                        for (int j = 0; j < (fullLoop ? 136 : 1); j++)
+                        {
+                            if (j > 0) Frame();
+                            int pose = (int)((long)(ImGui.GetTime() * 1000) / 46 % 48);
+                            string key = prefix + (pose % 2 == 1 ? "half-" : "") + strip.Art;
+                            Check(stripInk.Any(a => a.Art == key), $"missing {key} at {w}, pose {pose}");
+                            var uv = stripInk.Single(a => a.Art == key).U;
+                            int frame = (int)MathF.Round(uv.X * 6) + 6 * (int)MathF.Round(uv.Y * 4);
+                            Check(frame == pose / 2, $"wrong frame {frame} for {key}, pose {pose}");
+                            if (seen.Add(pose) && pose == (strip.Art == "axe" ? 34 : 14) && fullLoop &&
+                                strip.Art is "mahjong" or "keys" or "lotto" or "scratch" or "axe")
+                                Save($"native-mini-{strip.Art}-{w}");
+                        }
+                        if (fullLoop)
+                        {
+                            Check(seen.Count == 48, $"incomplete {strip.Art} cycle, {w}");
+                            strip = strip with { Held = true };
+                            Frame();
+                            Check(stripInk.Any(a => a.Art == prefix + strip.Art && a.U == Vector2.Zero), "held " + strip.Art);
+                        }
+                    }
                     Check(!nav.Stop && !nav.ToggleTour && nav.Requested == null && nav.Library && nav.Minimized, "task mutated by strip");
                 }
             }
@@ -1593,8 +1717,8 @@ public unsafe partial class PluginUI
             strip = RibbonStatus.RaceStrip(view.Race, null, null, "排队中");
             Frame();
             Check(strip.Fraction == 0 && stripInk.Single(a => a.Art == "runner").A.X < oldX && !view.Race.InRace, "queue did not return to start");
-            Check(Render.SharpSources == 131, "a pixelated sprite went through the fallback: " + Render.SharpSources);
-            Check(Render.Drawn == 134, "missing miniature imagery " + Render.Drawn);
+            Check(Render.SharpSources == 236, "a pixelated sprite went through the fallback: " + Render.SharpSources);
+            Check(Render.Drawn == 239, "missing miniature imagery " + Render.Drawn);
             Click("CloseWindow"); Check(nav.CloseWindow && !nav.Minimized && nav.Library && !nav.Stop, "ribbon X");
             nav.Minimized = true;
             Click("Restore");
@@ -1604,7 +1728,7 @@ public unsafe partial class PluginUI
             nav.Close(); active = false;
             Click("Minimize"); Settle(); Click("RibbonDrag"); Click("RibbonDrag");
             Check(!nav.Minimized && !nav.Stop && current == NavItem.Settings, "double click did not return to settings");
-            Console.WriteLine("Ribbon checks passed: 44 overlays and scenes, 3 shared courses plus random queue, 9 widths, queue, loss of HUD, finish, quiet and restore.");
+            Console.WriteLine("Ribbon checks passed: 149 layers, 48 poses × 20 activities in both layouts, 3 shared courses plus random queue, 10 widths, queue, loss of HUD, finish, quiet and restore.");
             CheckGuide();
             // Let both the animated poster and firework overlay loop twice.
             // No new texture may be uploaded after the first pass at fixed size.
@@ -1618,7 +1742,7 @@ public unsafe partial class PluginUI
             int warm = Render.Uploads;
             for (int i = 0; i < 150; i++) Frame();
             Check(Render.Uploads == warm, "re-upload on warmed map: " + (Render.Uploads - warm));
-            Console.WriteLine("Sharp art: 131 resources, no repeat uploads across 150 warm guide frames.");
+            Console.WriteLine("Sharp art: 236 resources, no repeat uploads across 150 warm guide frames.");
             Console.WriteLine($"Passed {count} assertions in {frames} frames, {interactions} clicks. Native targets 28 + debug, 7 areas, 24 district links, 9 widths in 2 layouts. Textures used {Render.Drawn}.");
         }
         finally { Render.Release(); ImGui.DestroyContext(context); }

@@ -43,7 +43,7 @@ function ribbonSpark(d,x,y,r,n,k){
  g.restore()
 }
 function ribbonAir(frame,night){
- const d=ribbonTools(),{c,g,b,l,p,o,path,star,I,U,G,Y,W,P,B,A,L}=d;
+ const d=ribbonTools(),{c,b,star,G,Y,W,B,A,L}=d;
  for(let j=0;j<43;j++){
   let x=(j*71+5)%480,y=(j*j*5+j*7+5)%21,q=(j*17+frame)%24;
   if(q<6)star(x,y,q===3?W:j%2?Y:B,3-Math.abs(q-3));else if(q<12)b(x,y,1,1,j%3?L:W)
@@ -66,7 +66,7 @@ function ribbonAir(frame,night){
 }
 // A waving chequered cloth is anchored to the pole at local x=9.
 function ribbonFinish(f){
- const d=ribbonTools(180,64),{c,b,l,star,g,I,G,Y,W,A,F,B,P,K}=d;
+ const d=ribbonTools(180,64),{c,b,star,G,Y,W,A,B,K}=d;
  ribbonSpark(d,51,17,17,(f+2)%24,0);ribbonSpark(d,136,19,18,(f+14)%24,1);
  for(let i=0;i<48;i++){
   let n=(i*17+f)%24,x=(i*47+3)%172+3*Math.sin(n*.65+i),y=-4+Math.round(n*2.6);
@@ -76,7 +76,7 @@ function ribbonFinish(f){
  return c
 }
 function ribbonSpeed(f){
- const {c,b,l,g,star,A,W,Y,G,P}=ribbonTools(92,64);
+ const {c,b,g,star,W,Y,G,P}=ribbonTools(92,64);
  for(let j=0;j<15;j++){
   let t=(j*7+f)%12,x=66-Math.floor(t*4.6),y=25+(j*73)%29;
   if(t<2||t>10)continue;

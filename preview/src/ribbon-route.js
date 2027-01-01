@@ -1,22 +1,17 @@
 // Platforms and traveller are painted separately. Route progress selects a
 // position, never the reverse. The client can hold a position between updates.
 function ribbonIsland(mode,f){
- const {c,g,b,l,p,o,cut,gem,star,path,ring,I,U,D,L,Y,W,S,C,K,P,A,E,N,F,B,G}=ribbonTools(40,42);
- const s=Math.sin(f*Math.PI/12),y=23;
- if(mode===2){
-  cut(6,22,28,29,I,5);cut(8,24,24,27,N,4);
-  for(let x=10;x<34;x+=5)b(x,y+3,2,19,E);
-  b(6,y+8,28,2,G);b(8,y+13,24,2,A)
- }else{
-  p([[5,24],[35,24],[31,31],[23,36],[21,41],[16,37],[13,31],[8,30]],I);
-  p([[8,25],[30,25],[25,30],[19,38],[15,32]],mode?S:D);b(15,27,3,6,mode?C:L);b(22,28,2,4,N);
-  gem(20,30,2,mode?G:A)
- }
- cut(2,y-2,36,7,I,1);b(4,y-2,32,2,Y);b(3,y,34,2,C);b(5,y+2,30,1,G);
- for(let x=5;x<36;x+=5)b(x,y+2,2,1,(x+Math.floor(f/2))%6?W:K);
+ const {c,g,b,p,o,gem,star,I,Y,W,S,C,P,G}=ribbonTools(40,42);
+ const s=Math.sin(f*Math.PI/12);
+ // The lip is a fixed 21 px below the image origin. Real route coordinates
+ // continue to select the traveller's feet and the flag / prize state.
+ const island=atelier.part(['crystalStep','forestStep','pillarStep'][mode]);
+ g.drawImage(island,2,21,36,21);
+ const shine=5+(f%8)*4;
+ b(shine,21,3,1,W);b(shine+1,20,1,1,Y);
  if(mode===0){
   if(f<8){let n=f%8,off=Math.round(s*2);gem(20,9+off,4,Y);star(23,6+off,W,n<4?2:1)}
-  if(f>=16){g.translate(5,0);cut(9,6,23,15,I);cut(11,7,19,13,S);b(11,9,19,3,G);b(12,16,18,2,C);gem(20,14,3,A);star(14,6,W,Math.round(2+s))}
+  if(f>=16){g.drawImage(atelier.part('treasure'),15,2,22,20);star(29,5,W,Math.round(2+s))}
  }else if(f>=16){
   // Leave the left edge for the traveller.
   g.translate(5,0);
@@ -24,13 +19,13 @@ function ribbonIsland(mode,f){
   p([[11,9],[5,11],[11,12]],P);p([[16,4],[22,0],[20,5]],G);p([[25,13],[33,8],[29,16]],G);
   o(25,12+s,4,3,Y);b(16,19,4,2,C);b(22,19,4,2,C);star(28,5,W,2+Math.round(s))
  }else if(f<8){
-  o(20,13,7,7,U);o(19,12,4,4,D);b(18,8,2,2,B);path([[20,6],[20,3],[24,3]],S,2);
-  if(f<5)star(25,3,f%2?W:G,2+f%2);else{star(21,12,G,10);star(21,12,W,7)}
+  g.drawImage(atelier.part('bomb'),13,2,14,20);
+  if(f<5)star(24,3,f%2?W:G,2+f%2);else{star(21,12,G,10);star(21,12,W,7)}
  }
  return c
 }
 function ribbonTraveller(f){
- const {c,g,b,p,o,l,cut,path,star,I,U,D,Y,W,S,C,K,P,A,E,N,F,B,G}=ribbonTools(32,32);
+ const {c,g,b,p,l,cut,path,star,I,Y,W,S,C,K,A,E,N,F,B,G}=ribbonTools(32,32);
  const t=f*Math.PI/12,s=Math.sin(t),air=f<12,h=air?0:Math.round(s*1.6);
  g.save();g.translate(0,h);
  path([[14,16],[8,15+s*2],[3,18+s*3],[0,16+s*4]],S,3);
@@ -57,11 +52,12 @@ function ribbonDeckHeight(i,mode){
 function ribbonTraverse(draw,w,mode,ratio,f,watch,calm){
  const v=Math.min(8,Math.max(0,ratio*8)),k=Math.min(7,Math.floor(v)),q=v-k,
   y=i=>ribbonDeckHeight(i,mode),scale=Math.min(1,(w-36)/297),x=i=>Math.round(21+i*(w-42)/8);
+ const width=Math.round(40*scale),rim=Math.round(21*scale),walker=Math.round(32*Math.max(.70,scale));
  for(let i=0;i<=8;i++){
   const pose=i===8?16+f%8:mode?(watch&&i===Math.min(7,Math.floor(v)+1)?f%8:8+f%8):i<=v?8+(f+i)%8:(f+i)%8;
-  draw('island'+mode,pose,x(i)-Math.round(20*scale),y(i)-21,Math.round(40*scale),42)
+  draw('island'+mode,pose,x(i)-Math.round(20*scale),y(i)-rim,width,rim*2)
  }
  const xx=x(0)+v*(w-42)/8-Math.max(0,v-7)*14*scale,yy=y(k)+(y(k+1)-y(k))*q;
  const arc=Math.max(0,Math.min(13,yy-31));
- draw('walker',q>.02&&q<.97&&!watch?f%12:12+f%12,Math.round(xx-16),Math.round(yy-30-(calm?0:Math.sin(Math.PI*q)*arc)),32,32)
+ draw('walker',q>.02&&q<.97&&!watch?f%12:12+f%12,Math.round(xx-walker/2),Math.round(yy-walker+2-(calm?0:Math.sin(Math.PI*q)*arc)),walker,walker)
 }

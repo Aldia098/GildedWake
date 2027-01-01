@@ -21,16 +21,42 @@ internal sealed class GuidePixels(GuidePixels.Upload upload) : IDisposable
     private int resident, decoded;
 
     private readonly record struct Tile(Sheet Sheet, int Frame, int Width, int Height, Grid Grid);
-    private sealed class Surface(ImTextureID id, IDisposable lease, int tick)
+    private sealed class Surface(ImTextureID id, IDisposable lease, int tick, int w, int h, int originalHeight, Patch[]? patches)
     {
         public readonly ImTextureID Id = id;
         public readonly IDisposable Lease = lease;
         public int Used = tick;
+        public int Count => w * h;
+
+        public void Paint(Vector2 a, Vector2 b, uint color)
+        {
+            var draw = ImGui.GetWindowDrawList();
+            if (patches == null)
+            {
+                draw.AddImage(Id, a, b, Vector2.Zero, Vector2.One, color);
+                return;
+            }
+            // The same texture stays bound. Even while borrowing the old frame
+            // during a resize, adjacent rectangles must share the rounded edge.
+            var scale = (b - a) / new Vector2(w, originalHeight);
+            var bounds = new Vector2(w, h);
+            foreach (var block in patches)
+            {
+                var size = new Vector2(block.W, block.H);
+                var pos = new Vector2(block.X, block.Y);
+                var uv = new Vector2(block.U, block.V);
+                var p = a + Vector2.Round(pos * scale);
+                var q = a + Vector2.Round((pos + size) * scale);
+                if (q.X > p.X && q.Y > p.Y)
+                    draw.AddImage(Id, p, q, uv / bounds, (uv + size) / bounds, color);
+            }
+        }
     }
 
     // See preview/src/pack-pixels.cjs. Index the resource once, then inflate on demand.
-    private sealed class Sheet(BinaryReader reader)
+    private sealed class Sheet(BinaryReader reader, string name)
     {
+        public readonly bool Ribbon = name.StartsWith("mini-", StringComparison.Ordinal);
         public readonly int Width = reader.ReadUInt16(), Height = reader.ReadUInt16();
         public readonly int Frames = reader.ReadByte();
         public readonly bool Sparse = reader.ReadBoolean();
@@ -53,7 +79,7 @@ internal sealed class GuidePixels(GuidePixels.Upload upload) : IDisposable
         while (file.Position < file.Length)
         {
             var name = reader.ReadString();
-            var sheet = new Sheet(reader);
+            var sheet = new Sheet(reader, name);
             sheets.Add(name, sheet);
             file.Seek(sheet.Length, SeekOrigin.Current);
         }
@@ -154,10 +180,58 @@ internal sealed class GuidePixels(GuidePixels.Upload upload) : IDisposable
             }
             // Never release a handle that is part of the current frame's draw list.
             if (oldest == tick) break;
-            cache[victim].Lease.Dispose();
+            var removed = cache[victim];
+            removed.Lease.Dispose();
             cache.Remove(victim);
-            resident -= victim.Width * victim.Height;
+            resident -= removed.Count;
         }
+    }
+
+    internal readonly record struct Patch(int X, int Y, int W, int H, int U, int V);
+
+    // The 48 full-size foreground frames can exceed the whole 64 MiB cache at
+    // 175% scale. Pack only occupied strips into one surface per frame. The
+    // destination never leads the source, so the rented buffer doubles as output.
+    internal static Patch[] Pack(Span<uint> rgba, int w, int h, out int rows)
+    {
+        const int step = 32;
+        var patches = new List<Patch>();
+        int u = 0, v = 0;
+        rows = 1;
+        for (int y = 0; y < h; y += step)
+        {
+            int high = Math.Min(step, h - y), start = -1;
+            for (int x = 0; x < w + step; x += step)
+            {
+                bool occupied = false;
+                if (x < w)
+                {
+                    int wide = Math.Min(step, w - x);
+                    for (int i = 0; i < high && !occupied; i++)
+                        occupied = rgba.Slice((y + i) * w + x, wide).ContainsAnyExcept(0u);
+                }
+                if (occupied)
+                {
+                    if (start < 0) start = x;
+                    continue;
+                }
+                if (start < 0) continue;
+                int end = Math.Min(x, w);
+                while (start < end)
+                {
+                    if (u == w) { u = 0; v += step; }
+                    int n = Math.Min(w - u, end - start);
+                    patches.Add(new(start, y, n, high, u, v));
+                    for (int i = 0; i < high; i++)
+                        rgba.Slice((y + i) * w + start, n).CopyTo(rgba.Slice((v + i) * w + u, n));
+                    rows = Math.Max(rows, v + high);
+                    u += n;
+                    start += n;
+                }
+                start = -1;
+            }
+        }
+        return patches.ToArray();
     }
 
     private Surface Create(Tile tile, int tick)
@@ -165,14 +239,20 @@ internal sealed class GuidePixels(GuidePixels.Upload upload) : IDisposable
         var (sheet, frame, w, h, grid) = tile;
         var src = Decode(sheet);
         int count = w * h;
-        Evict(count, tick);
         var rented = ArrayPool<uint>.Shared.Rent(count);
         try
         {
             var dst = rented.AsSpan(0, count);
             Scale(src.AsSpan(frame * sheet.Width * sheet.Height), sheet.Width, sheet.Height, dst, w, h, grid);
-            var (id, lease) = upload(w, h, dst);
-            var image = new Surface(id, lease, tick);
+            int rows = h;
+            Patch[]? patches = null;
+            // Keep the 48 alternating foreground poses and the remaining scene layers resident.
+            if (sheet.Ribbon && sheet.Frames == 24 && sheet.Width is 336 or 480 && sheet.Height == 64 && count > PixelBudget / 52)
+                patches = Pack(dst, w, h, out rows);
+            count = w * rows;
+            Evict(count, tick);
+            var (id, lease) = upload(w, rows, dst[..count]);
+            var image = new Surface(id, lease, tick, w, rows, h, patches);
             cache.Add(tile, image);
             resident += count;
             return image;
@@ -215,7 +295,7 @@ internal sealed class GuidePixels(GuidePixels.Upload upload) : IDisposable
             image ??= Create(tile, tick);
         }
         image.Used = tick;
-        ImGui.GetWindowDrawList().AddImage(image.Id, a, b, Vector2.Zero, Vector2.One, color);
+        image.Paint(a, b, color);
         return true;
     }
 

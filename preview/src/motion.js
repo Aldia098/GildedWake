@@ -31,7 +31,7 @@ function activePanel(){
  return ['gate','演出广场','巡回安排']
 }
 function mapOverlay(wide,f){
- const {c,b,l,star,g}=inkGrid(wide?584:400,wide?200:280);
+ const {c,b,star,g}=inkGrid(wide?584:400,wide?200:280);
  const party=wide?[[24,19,14,0],[387,21,18,7],[420,32,10,10],[190,17,13,14],[551,17,11,4]]:[[51,13,12,2],[362,21,17,10],[120,26,9,17]];
  const colors=['#ffbc5b','#6be4d1','#fa7375','#efb9e2','#8ccef7'];
  for(const [x,y,r,offset]of party){
@@ -82,7 +82,8 @@ const poses=new Map();
 function raceSky(host,now,calm,force){
  const course=Number(host.dataset.course),index=calm?0:Math.floor(now/92)%24;
  const w=host.clientWidth,h=host.clientHeight;
- const skyW=Math.max(w,Math.round(h*480/58)),flagW=Math.round(h*poleWidth/58);
+ const flagH=host.classList.contains('region-detail')?Math.min(h,Math.round(w*.36)):h;
+ const skyW=Math.max(w,Math.round(h*480/58)),flagW=Math.round(flagH*poleWidth/58);
  const left=Math.min(Math.round(.944*w-flagW*poleCenter/poleWidth),w-flagW-2);
  const dim=w+'-'+h+'-'+course;
  if(host.dataset.layout!==dim){
@@ -90,6 +91,7 @@ function raceSky(host,now,calm,force){
   host.style.setProperty('--marker',coursePalette[course][3]);
   host.style.setProperty('--sky-origin',Math.round((w-skyW)*courseAnchor[course]/480)+'px');
   host.style.setProperty('--flag-width',flagW+'px');host.style.setProperty('--flag-x',left+'px');
+  host.style.setProperty('--flag-height',flagH+'px');host.style.setProperty('--flag-top',Math.round((h-flagH)*46/58)+'px');
   host.style.setProperty('--race-center',Math.round(left/2+flagW*poleCenter/poleWidth)+'px');
   host.dataset.layout=dim
  }
@@ -140,6 +142,7 @@ function animateGuide(force=false,at=performance.now()){
  refreshMeters(clock,fixed,force);
  paintPosterSky(clock,fixed);
  const pose=fixed?0:Math.floor(clock/92)%24;
+ if(!s.page)districtPreview();
  for(const el of document.querySelectorAll('.vignette,.park-lights')){
   const frame=rescueFrame(el.dataset.feature,pose,fixed);
   if(el.dataset.frame===String(frame)&&!force)continue;

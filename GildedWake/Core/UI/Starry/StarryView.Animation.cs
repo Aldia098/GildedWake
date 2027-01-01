@@ -175,7 +175,6 @@ public partial class PluginUI
 
         private void DrawTourBill(Vector2 at, float w, float height)
         {
-            float e = Em;
             if (TourBill.Item is not { } item)
             {
                 Center(at, new(w, height), "两小时内暂无可参加场次", Muted);
@@ -207,11 +206,15 @@ public partial class PluginUI
             Vector2 skySize = new(skyWidth, size.Y);
             Art("road" + Race.Scene, skyAt, skySize);
             Art("breeze" + Race.Scene, skyAt, skySize, frame: StageFrame);
-            var (pole, flagWidth) = GuideRace.Flag(size.X, size.Y);
+            // A tall district preview shows more sky. Keep both pennants on
+            // the track baseline with a free lane between them.
+            float flagHeight = labels ? size.Y : Math.Min(size.Y, MathF.Round(size.X * .36f));
+            var flagAt = at + new Vector2(0, MathF.Round((size.Y - flagHeight) * 46 / 58));
+            var (pole, flagWidth) = GuideRace.Flag(size.X, flagHeight);
             float flagX = pole - flagWidth * GuideRace.MastOffset;
-            Art("start-flag" + Race.Scene, at, new(flagWidth, size.Y), frame: StageFrame);
-            Art("finish-flag" + Race.Scene, at + new Vector2(flagX, 0), new(flagWidth, size.Y), frame: StageFrame);
-            float w = MathF.Round(Math.Min(size.Y * (labels ? .93f : 1.09f), size.X * .32f));
+            Art("start-flag" + Race.Scene, flagAt, new(flagWidth, flagHeight), frame: StageFrame);
+            Art("finish-flag" + Race.Scene, flagAt + new Vector2(flagX, 0), new(flagWidth, flagHeight), frame: StageFrame);
+            float w = MathF.Round(Math.Min(size.Y * (labels ? .93f : 1.09f), size.X * (labels ? .32f : .4f)));
             var birdSize = new Vector2(w, MathF.Round(w * 58 / 78));
             float fraction = RaceDistance(Race.Percent / 100);
             float x = MathF.Round(GuideRace.Left(size.X, w, fraction * 100, pole, flagWidth));

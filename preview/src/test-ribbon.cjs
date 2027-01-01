@@ -198,7 +198,7 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
   return {seen:[...seen],frames:buffers.length,wrong,count:Object.keys(ribbonAtlas).length,cache:ribbonCache.size}
  });
  console.log('Theatres',matrix.frames,'assets',matrix.count,'cache',matrix.cache,'observed',matrix.seen.join(','),'errors',JSON.stringify(matrix.wrong.slice(0,4)));
- assert.deepEqual(matrix.wrong,[]);assert.equal(matrix.count,44);assert.ok(matrix.cache<=168);
+ assert.deepEqual(matrix.wrong,[]);assert.equal(matrix.count,149);assert.ok(matrix.cache<=168);
  assert.equal(matrix.seen.length,25);
  await p.close();
 

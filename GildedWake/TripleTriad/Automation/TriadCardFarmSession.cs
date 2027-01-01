@@ -50,20 +50,6 @@ internal static unsafe class TriadCardFarmSession
         return TempCardsWonList.Values.All(wins => wins >= 1);
     }
 
-    public static int GetCompletedCount()
-    {
-        var completed = 0;
-        foreach (var wins in TempCardsWonList.Values)
-        {
-            if (wins >= 1)
-            {
-                completed++;
-            }
-        }
-
-        return completed;
-    }
-
     public static bool HasPendingDrops()
     {
         if (!SessionActive && !IsModeActive())

@@ -28,7 +28,7 @@ function gamePlan(){
   case 11:return g(gateNames[s.solo],gatesArt[s.solo],4000,s.solo===0?'自动瞄准目标':s.gateMove[s.solo]?'开启自动移动':'只提供提示','参与中',1,'场')
  }
 }
-function cardOptions(rounds){
+function cardOptions(){
  const choices=field('玩法',pick('triad',triadModes));
  let form='';
  if(!s.triad)form=grid([choices,field('卡组',pick('deck',['自动选牌','当前卡组','卡组 1','卡组 2']))])+
@@ -55,7 +55,7 @@ function play(){
   form=s.solo===0?'':check('gateMove',s.solo===1?'自动避开落下的刀刃':'自动前往推荐安全点',s.gateMove[s.solo]);
   label='参加这场活动'
  }else if(p===6){
-  form=cardOptions(rounds)+(!s.triad?actions(link('卡组与缓存','go:Deck')):'');label=['开始对战','开始集卡','参加公开赛','报名大赛'][s.triad]
+  form=cardOptions()+(!s.triad?actions(link('卡组与缓存','go:Deck')):'');label=['开始对战','开始集卡','参加公开赛','报名大赛'][s.triad]
  }else if(p===7){
   form=grid([field('选择牌桌',pick('mahjong',tourModes)),field('停止条件',pick('mahjongStop',['完成指定局数','获得指定次数的第一名','达到指定时长']))])+
   (s.mahjongStop===2?field('时长（分钟）',count('minutes',1,1440))+'<p class="sub">到点后打完当前局。演示按每局 15 分钟计。</p>':s.mahjongStop?field('目标第一名次数',count('rounds')):rounds);form+=fold('rating','段位设置','',check('resetLow','评分低于 1500 时重置段位与评分')+'<p class="sub tiny">游戏内会重新计算段位并保留最高评分，本页只预览设置。</p>');label='开始对局'

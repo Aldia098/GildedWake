@@ -2,7 +2,6 @@ using Dalamud.Game.ClientState.Conditions;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Lumina.Excel.Sheets;
-using Saucy.IPC;
 using Saucy.Resources.Games;
 using System;
 using System.Collections.Generic;

@@ -5,16 +5,18 @@ const ledgerLimit=50,ledgerPageSize=5;
 const gatesArt=['air','slice','wind','leap','rescue'];
 const miniNames=['孤树无援','矿脉探索','重击伽美什','强袭水晶塔','怪物投篮','莫古抓球机','九宫幻卡','多玛方城战','仙人微彩','仙人彩','陆行鸟竞赛','陆行鸟培养'];
 const miniArt=['axe','pick','punch','hammer','toss','claw','card','mahjong','scratch','lotto','bird','egg'];
-const rooms=[
- [4,'arcade','游乐机','六种街机游戏','#64dfcc'],
- [6,'card','九宫幻卡','对战、集卡与赛事','#88bcff'],
- [1,'bird','陆行鸟','竞赛与培养','#ffd377'],
- [7,'mahjong','多玛方城战','牌桌与匹配','#99e5a2'],
- [11,'gate','机遇任务','单项活动与巡回','#ffa46c'],
- [8,'keys','魔光键影','打字挑战','#ccabff'],
- [9,'scratch','仙人微彩','每日刮奖','#ff9aab'],
- [10,'lotto','仙人彩','每周选号','#ffda6a']
-];
+const rooms={
+ 1:{name:'陆行鸟',caption:'竞赛与培养'},
+ 4:{name:'游乐机',caption:'六种街机游戏'},
+ 6:{name:'九宫幻卡',caption:'对战、集卡与赛事'},
+ 7:{name:'多玛方城战',caption:'牌桌与匹配'},
+ 8:{name:'魔光键影',caption:'打字挑战'},
+ 9:{name:'仙人微彩',caption:'每日刮奖'},
+ 10:{name:'仙人彩',caption:'每周选号'},
+ 11:{name:'机遇任务',caption:'单项活动与巡回'},
+ 13:{name:'统计'},
+ 14:{name:'关于'}
+};
 const triadModes=['NPC 对战','集卡之旅','公开赛','幻卡对战室大赛'];
 const tourModes=fixture.tables.map(t=>t.replace('多玛方城战：',''));
 const feedUnit=1345; // Two trainings used 2,690 in the supplied example. Live prices come from the in-game shop.
@@ -67,7 +69,7 @@ const initial=()=>({
  lottoMode:0,lottoNumbers:['0731','0824','0127'],machineTour:0,cardStreet:false,logTab:0,gateMove:[false,true,true],
  run:null,results:[],ledger:[],reports:[{},{}],logScope:0,logPage:0,selected:0,repeat:false,pins:[],site:[],editing:false,triad:0,deck:0,mahjong:0,queue:true,tip:true,ticket:"0731",tickets:1,solo:1,dodge:true,retainer:false,spares:false,tourney:false,goals:{},scratchLeft:3,raffleLeft:3,slots:0,open:'',mood:0
 });
-let s=initial(),popup='',minimized=false,closed=false,tipTimer=0,toastTimer=0,lastUpdate=performance.now();
+let s=initial(),popup='',minimized=false,closed=false,toastTimer=0,lastUpdate=performance.now();
 const number=n=>Math.round(n).toLocaleString('en-US');
 const pct=p=>Number((p*100).toFixed(2))+'%';
 const color=id=>fixture.colors.find(c=>c.id===id)||{n:'不限羽色',id:0,c:'transparent'};
@@ -79,7 +81,6 @@ const raising=()=>s.mode===1 && s.colour!==s.coat && s.colour!==0;
 const goalText=()=>s.type===2?goals[2]:s.type===0?'跑够 '+s.count+' 场':'拿到 '+s.wins+' 胜';
 const effectiveTrack=()=> (s.run?.phase==='queue'||raceActive()) ? (s.run.course??s.run.track) : s.track;
 const raceName=(course=effectiveTrack())=>tracks[course].replace('（无报酬）','');
-const running=()=>s.run!=null;
 const raceActive=()=>s.run?.phase==='race';
 const barPercent=()=>s.run? Math.max(0,Math.min(100,Math.floor(100*s.run.elapsed/s.run.duration))):0;
 const taskName=()=>!s.run?'空闲':s.run.paused?'已暂停 · '+s.run.label:s.run.label;
@@ -158,7 +159,7 @@ function start(kind,site=null){
  if(game?.machine?.mgpLimit&&s.mgp>=game.machine.mgpGoal){toast('已经达到金碟币目标');return}
  if(game&&!game.n){toast("本次预览的次数已用完");return}
  scrollHome();
- const r=s.run={game,kind,site,done:0,wins:0,turn:0,page:s.page,earned:0,route:gateList(),mini:s.mini,solo:s.solo,triad:s.triad,track:(kind==='raise'||s.type===2)&&s.track>=4?3:s.track,stopAfter:false,counts:{},playMinutes:0};
+ s.run={game,kind,site,done:0,wins:0,turn:0,page:s.page,earned:0,route:gateList(),mini:s.mini,solo:s.solo,triad:s.triad,track:(kind==='raise'||s.type===2)&&s.track>=4?3:s.track,stopAfter:false,counts:{},playMinutes:0};
  if(kind==='rescue'){beginRescue();return}
  if(kind==='leap'||kind==='leapHere'){beginLeap(kind==='leapHere');return}
  if(kind==='race'){queue();return}

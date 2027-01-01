@@ -7,7 +7,7 @@ const linkText={
 };
 function deckView(){
  return sheet('deck','卡组与缓存','选牌与优化',sec(heading('卡组管理',btn('‹ 返回对战','go:TripleTriad','plain')),field('对战卡组',pick('deck',['自动选牌','当前卡组','卡组 1','卡组 2']))+
- '<div class="hand">'+[1,2,3,4,5].map((n,i)=>`<div class="playing" style="--j:${i}"><span>◆</span>${img(['flags','cup','compass','card','clock'][i],36)}<span>◆</span></div>`).join('')+'</div>'+
+ '<div class="hand">'+['flags','cup','compass','card','clock'].map((art,i)=>`<div class="playing" style="--j:${i}"><span>◆</span>${img(art,36)}<span>◆</span></div>`).join('')+'</div>'+
  '<p class="sub">以上为示例卡背。插件会在你首次挑战 NPC 后读取实际卡组。</p>'+
   (s.deck===0?fold('optimize','自动选牌设置','',field('优化方式',pick('deckFocus',['使用现有卡组','优先用缓存','总是重新计算']))+
    grid([numberField('线程数（0 为全部）','deckWorkers',s.deckWorkers,0,64),numberField('超时（分钟）','deckTimeout',s.deckTimeout,1,15)])+

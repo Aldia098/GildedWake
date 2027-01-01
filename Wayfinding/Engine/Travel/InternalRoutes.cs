@@ -1,6 +1,5 @@
 using System.Numerics;
 using MappingTheRealm.Ipc;
-using MappingTheRealm.Navigation;
 
 namespace MappingTheRealm;
 

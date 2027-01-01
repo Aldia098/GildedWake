@@ -1,17 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 using Dalamud.Game.ClientState.Conditions;
-using Dalamud.Plugin;
 
-using MappingTheRealm.Ipc;
-using MappingTheRealm.Navigation;
-using MeshStatus = (uint TerritoryId, bool GroundReady, bool FlightReady, bool JumpsReady, bool IsBuilding, float Progress);
-using Address = (int Id, string Name, uint TerritoryId, System.Numerics.Vector3 Position, int? Ward);
-using WalkableGrid = (System.Numerics.Vector2 Origin, int Size, float[] Heights);
 
 namespace MappingTheRealm;
 

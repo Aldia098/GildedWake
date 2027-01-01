@@ -145,6 +145,31 @@ const openURL=(layout='像素导览')=>url.pathToFileURL(out('金碟夜航-'+lay
    return fails
   });
   assert.deepEqual(checks,[],layout+' '+JSON.stringify(checks.slice(0,12)));
+  // Keep the full-height training preview and its hit target in the same slot.
+  // Measure inside the panel, since stacked layouts scroll to the hovered row.
+  if(layout==='像素导览'){
+   const measure=()=>p.evaluate(()=>{
+    animateGuide(true);
+    const box=document.querySelector('#zoneBox'),mode=box.dataset.inspect;
+    const art=box.querySelector(mode==='poster'?'.stable canvas':'.race-strip').getBoundingClientRect();
+    const link=box.querySelector('[data-act="go:ChocoboBreeding"]').getBoundingClientRect();
+    return {mode,width:art.width,height:art.height,top:link.top-box.getBoundingClientRect().top};
+   });
+   for(const width of [420,760,940,1040,1150]){
+    await p.evaluate(width=>{
+     applyFrame({left:20,top:20,width,height:782});
+     s=initial();s.calm=true;s.level=50;go('Home');openArea('race');
+    },width);
+    await p.hover('#zoneBox [data-act="go:ChocoboRacing"]');
+    const track=await measure();
+    await p.hover('#zoneBox [data-act="go:ChocoboBreeding"]');
+    const egg=await measure();
+    assert.equal(track.mode,'track');assert.equal(egg.mode,'poster');
+    assert(Math.abs(egg.top-track.top)<=1,'hover moved the training link at '+width);
+    assert(Math.abs(egg.height-track.height)<=1&&Math.abs(egg.height-egg.width*.7)<=1,'stable aspect ratio at '+width);
+    assert(Math.abs(egg.width-(width<=590?200:track.width))<=1,'undersized breeding preview at '+width);
+   }
+  }
   await p.close()
  }
  // Put the real DOM components on a contact sheet. No hand-drawn substitutes.

@@ -1,12 +1,6 @@
-using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
 using System.Numerics;
-using System.Threading;
-using System.Threading.Tasks;
 using Dalamud.Game.Text.SeStringHandling;
-using Dalamud.Plugin;
 using MappingTheRealm.Ipc;
 using MappingTheRealm.Navigation.Movement;
 using MappingTheRealm.WorldTravel.Enums;
@@ -55,7 +49,7 @@ internal sealed partial class TravelHost : IDisposable
     internal string? WorldVisitStatus => Volatile.Read(ref worldVisitStatus);
     internal Task VisitWorldFromUiAsync(uint id) => VisitWorldFromIpcAsync(UiOwner, id);
 
-    internal TravelHost(IDalamudPluginInterface pluginInterface, LocalNavigation navigation, MappingPluginConfiguration configuration)
+    internal TravelHost(LocalNavigation navigation, MappingPluginConfiguration configuration)
     {
         this.configuration = configuration;
         foreach (var (name, profile) in configuration.Profiles)

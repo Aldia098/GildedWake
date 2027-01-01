@@ -55,17 +55,37 @@ function ribbonInfo(){
 }
 function ribbonAssets(){
  const frames={};
- for(const j of new Set(Object.values(ribbonLand)))frames['land'+j]={frames:1,paint:()=>ribbonWorld(j)};
+ for(const j of new Set([...Object.values(ribbonLand),26,27])){
+  frames['land'+j]={frames:1,paint:()=>ribbonWorld(j)};
+  const light=sceneLightKey(j);
+  if(light.startsWith('light'))frames[light]={frames:24,paint:f=>lightPlate(j,f)}
+ }
  for(let j=0;j<3;j++){
   frames['rail'+j]={frames:1,paint:()=>ribbonRail(j,false)};
   frames['island'+j]={frames:24,paint:f=>ribbonIsland(j,f)}
  }
+ frames.jamb={frames:1,paint:caseJamb};
+ frames.phonograph={frames:1,paint:()=>terraceProp(false)};
+ frames.pipes={frames:1,paint:()=>terraceProp(true)};
+ frames.target={frames:24,paint:bonusPlate};
  frames.floor={frames:1,paint:()=>ribbonRail(0,true)};
  for(let [key,paint] of Object.entries({sky:f=>ribbonAir(f,false),night:f=>ribbonAir(f,true),
   pop:ribbonFinish,dust:ribbonSpeed,walker:ribbonTraveller})){
   frames[key]={frames:24,paint}
  }
- for(let id of ribbonActs)frames[id]={frames:24,paint:f=>ribbonAct(id,f)};
+ frames.bower={frames:24,paint:f=>oakBower(f)};
+ frames['bower-short']={frames:24,paint:f=>oakBower(f,true)};
+ frames.lodge={frames:24,paint:f=>woodcutterCabin(f,false)};
+ frames.hut={frames:24,paint:f=>woodcutterCabin(f,true)};
+ for(const id of ribbonActs){
+  frames[id]={frames:24,paint:f=>ribbonAct(id,f)};
+  if(ribbonLand[id]===8)continue;
+  // Interleaved poses double the temporal resolution without changing the
+  // native 6 × 4 sheet format or the timing of the race and route animations.
+  frames['half-'+id]={frames:24,paint:f=>ribbonAct(id,f+.5)};
+  frames['fit-'+id]={frames:24,paint:f=>ribbonAct(id,f,true)};
+  frames['fit-half-'+id]={frames:24,paint:f=>ribbonAct(id,f+.5,true)};
+ }
  return frames
 }
 const ribbonAtlas=ribbonAssets(),ribbonCache=new Map();
@@ -75,7 +95,7 @@ function ribbonTile(key,index){
  if(!part){
   if(key==='runner')part=runnerPose(index%12,index<12);
   else if(key.startsWith('road'))part=courseBackdrop(Number(key.slice(4)));
-  else if(key.includes('-flag'))part=courseFlag(Number(key.at(-1)),index,key.startsWith('finish'));
+  else if(/^(start|finish)-flag\d$/.test(key))part=courseFlag(Number(key.at(-1)),index,key.startsWith('finish'));
   else if(key.startsWith('breeze'))part=courseAtmosphere(Number(key.slice(6)),index);
   else part=ribbonAtlas[key].paint(index);
   if(ribbonCache.size>=168)ribbonCache.delete(ribbonCache.keys().next().value);
@@ -83,12 +103,16 @@ function ribbonTile(key,index){
  }
  return part
 }
-function paintRibbon(canvas,a,ms,fixed=false,force=false){
+function stagePlate(id,w=480){
+ return ribbonTile('land'+stageLand(id,w),0)
+}
+function paintRibbon(canvas,a,ms,fixed=false,force=false,layer='all'){
  const w=canvas.width,f=fixed?0:Math.floor(ms/92)%24,race=a.id==='bird',land=race?a.track:ribbonLand[a.id];
  const pos=a.path??a.p??0,moving=race&&a.racing&&pos<1;
  const stride=moving?(fixed?11:Math.floor(ms/53)%12):12+(fixed?0:Math.floor(ms/204)%12);
  const end=race&&pos>=1;
- const key=[a.id,land,w,f,Math.round(pos*w*2),a.watch,a.won,fixed,race?stride:''].join('.');
+ const half=!fixed&&!race&&land!==8&&ribbonActs.includes(a.id)&&Math.floor(ms/46)%2===1;
+ const key=[a.id,land,w,f,half,layer,Math.round(pos*w*2),a.watch,a.won,fixed,race?stride:''].join('.');
  if(!force&&key===canvas.dataset.frame)return;
  canvas.dataset.frame=key;
  const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
@@ -97,13 +121,28 @@ function paintRibbon(canvas,a,ms,fixed=false,force=false){
   ctx.drawImage(img,Math.round(x),Math.round(y),width||img.width,height||img.height)
  }
  const sx=Math.round((w-480)*(race?courseAnchor[land]/480:.5));
- if(race){
+ if(layer==='front')ctx.clearRect(0,0,w,64);
+ else if(race){
   draw('road'+land,0,sx,0,480,64);
   draw('breeze'+land,f,sx,0,480,64)
  }else{
-  draw('land'+land,0,sx,0);
-  draw([3,5,6,11].includes(land)?'night':'sky',f,sx,0)
+  ctx.drawImage(stagePlate(a.id,w),sx,0);
+  draw(sceneLightKey(stageLand(a.id,w)),f,sx,0);
+  if(a.id==='axe')drawClearing(draw,w,f);
+  if(a.id==='keys'&&w>=388){
+   const margin=Math.min(8,Math.floor((w-380)/4));
+   draw('phonograph',0,margin,10);draw('pipes',0,w-48-margin,10)
+  }
  }
+ canvas.dataset.scene=a.id;
+ // Reuse the same train geometry for layer inspection. The packed native
+ // window can draw both moving planes as a single texture.
+ if(a.id==='home'&&layer!=='all'){
+  const fit=w<336;
+  ctx.drawImage(panoramaFrame('home',f+(half?.5:0),fit,atelier,layer),fit?sx+72:sx,0);
+  return
+ }
+ if(layer==='back')return;
  if(race){
   if(land!==3)for(let x=-Math.round((fixed?0:pos*624)%240);x<w;x+=240)draw('rail'+land,0,x,0);
   for(let x=-Math.round((fixed?0:pos*1440)%240);x<w;x+=240)draw('floor',0,x,0);
@@ -116,8 +155,10 @@ function paintRibbon(canvas,a,ms,fixed=false,force=false){
  }else if(a.id==='leap'||a.id==='rescue'||a.id==='colossus'){
   ribbonTraverse(draw,w,a.id==='leap'?0:a.id==='rescue'?1:2,pos,f,a.watch,fixed);
   if(a.won&&!fixed)draw('pop',f,w-180,0)
- }else draw(a.id,f,(w-160)/2,0);
- canvas.dataset.scene=a.id;
+ }else if(land===8)draw(a.id,f,(w-160)/2,0);
+ else draw((w<336?'fit-':'')+(half?'half-':'')+a.id,f,w<336?sx+72:sx,0);
+ if(a.id==='air')drawBonusPlates(draw,w,f);
+ if(a.id==='claw'){draw('jamb',0,0,0);draw('jamb',0,w-8,0)}
 }
 const miniButton=(restore=false)=>btn('<i aria-hidden="true"></i>',restore?'restore':'minimize','window-key '+(restore?'return-key':'fold-key'),restore?'title="还原窗口" aria-label="还原窗口"':'title="最小化为任务小窗" aria-label="最小化"');
 const miniBox=document.createElement('aside');

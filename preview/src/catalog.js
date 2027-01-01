@@ -30,7 +30,7 @@ const directory=[
  ['系统','Settings','设置','gear',5,'','主题 语言'],
  ['系统','About','关于','about',14,'','说明 版本']
 ];
-const getDir=q=>directory.filter(([group,k,label,pic,p,cmd,alias])=>(label+' '+alias+' '+group+' '+k).toLowerCase().includes(q.trim().toLowerCase()));
+const getDir=q=>directory.filter(([group,k,label,,,,alias])=>(label+' '+alias+' '+group+' '+k).toLowerCase().includes(q.trim().toLowerCase()));
 function libraryEntry([,key,label,pic]){
  const art=key==='Home'?'<img src="'+mark()+'" width="30" alt="">':img(pic,36);
  const open=btn(art+'<span>'+label+'</span>','go:'+key,'quick','title="打开'+label+'"');

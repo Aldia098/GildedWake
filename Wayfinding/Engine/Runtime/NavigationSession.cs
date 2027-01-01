@@ -6,8 +6,6 @@ using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using MappingTheRealm.WorldTravel.GameInterop;
 using MappingTheRealm.Navigation.Movement;
 using MappingTheRealm.Navigation.Terrain;
-using System;
-using System.Linq;
 
 namespace MappingTheRealm.Navigation;
 
@@ -53,7 +51,7 @@ internal sealed partial class NavigationSession : IDisposable
             Follower = shutdown.Own(new RouteFollower(System.IO.Path.Combine(plugin.GetPluginConfigDirectory(), "jumptraces"), Territory));
             Movement = shutdown.Own(new MovementQueue(Territory, Follower));
             shutdown.Prepend(Movement.Stop);
-            Travel = shutdown.Own(new TravelHost(plugin, new LocalNavigation(Territory, Follower, Movement), storage.Shared));
+            Travel = shutdown.Own(new TravelHost(new LocalNavigation(Territory, Follower, Movement), storage.Shared));
             Follower.OnInputStop += (position, input) =>
             {
                 InterruptedThisFrame = true;

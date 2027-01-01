@@ -38,7 +38,7 @@ public partial class PluginUI
             using (ImRaii.PushColor(ImGuiCol.ChildBg, Vector4.Zero))
             using (var card = ImRaii.Child("###GuideDebug" + name, Vector2.Max(Vector2.One, dims - 2 * inset), false))
                 if (card) body();
-            JoinBelow(at, dims.Y + 16 * Unit);
+            EndPanel(at, dims.Y);
         }
     }
 }

@@ -11,24 +11,35 @@ public partial class PluginUI
         // Keep the dotted paper fixed behind the scrollable contents. All widths and
         // hit targets below are relative to the same child as the live controls.
         private Vector2 pageOrigin;
+        private float pageBottom;
+        private bool stackedOverflow;
+        public bool InlineFooter => Narrow;
 
-        public ImGuiWindowFlags PageFlags(NavItem key) =>
-            (key != NavItem.Home ? ImGuiWindowFlags.AlwaysVerticalScrollbar : ImGuiWindowFlags.None) |
-            (nav.Library ? ImGuiWindowFlags.NoInputs : ImGuiWindowFlags.None);
+        public ImGuiWindowFlags PageFlags => nav.Library ? ImGuiWindowFlags.NoInputs : ImGuiWindowFlags.None;
 
         public Vector2 PageSpace(NavItem key)
         {
             pageOrigin = Cursor;
-            if (key == NavItem.Home) return Vector2.Zero;
             var size = ImGui.GetContentRegionAvail();
+            // Wide guides have a fixed footer. The stacked guide scrolls the
+            // footer with the map and leaves the resize corner clear on overflow.
+            if (key == NavItem.Home)
+            {
+                footerAt = pageOrigin + new Vector2(0, Math.Max(1, MathF.Floor(size.Y - FooterHeight)));
+                if (!InlineFooter) return new(0, footerAt.Y - pageOrigin.Y);
+                return new(0, stackedOverflow ? Math.Clamp(pageBottom - pageOrigin.Y, 1, Math.Max(1, size.Y)) : size.Y);
+            }
+            size.Y = Math.Clamp(pageBottom - pageOrigin.Y, 1, Math.Max(1, size.Y));
             var at = pageOrigin;
             DotPaper(at, size);
             float margin = MathF.Round((size.X > 715 * Unit ? 14 : 9) * Unit);
-            // Place the page scrollbar inside the right gutter. The two cards no
-            // longer jump sideways as training options open or data finishes loading.
+            // Reserve the gutter without forcing a scrollbar. ImGui measures
+            // height from content and keeps the same card width at either size.
             float rail = Math.Min(margin, ImGui.GetStyle().ScrollbarSize);
+            float width = Math.Max(1, MathF.Floor(size.X - margin * 2));
             ImGui.SetCursorScreenPos(at + new Vector2(margin, 0));
-            return new(Math.Max(1, size.X - margin * 2 + rail), 0);
+            ImGui.SetNextWindowContentSize(new(width, 0));
+            return new(width + rail, size.Y);
         }
 
         private void Caption(Vector2 at, string text, float width)
@@ -166,14 +177,14 @@ public partial class PluginUI
                 {
                     if (gate && across) icon = 38 * u;
                     float top = gate ? across ? 5 : 9 : 10;
-                    Art(StarNavigation.Symbol(item), at + new Vector2((width - icon) / 2, top * u), new(icon));
+                    HoverArt(StarNavigation.Symbol(item), at + new Vector2((width - icon) / 2, top * u), new(icon), over, !gate);
                     var textPos = at + new Vector2(4 * u, top * u + icon);
                     LineText(textPos, new(width - 8 * u, h - top * u - icon - 3 * u), item.Label, tint, font, .5f);
                 }
                 else
                 {
                     float padX = (width > 255 * u ? 12 : 4) * u;
-                    Art(StarNavigation.Symbol(item), at + new Vector2(padX, (h - icon) / 2), new(icon));
+                    HoverArt(StarNavigation.Symbol(item), at + new Vector2(padX, (h - icon) / 2), new(icon), over, !gate);
                     float textLeft = icon + padX + 6 * u;
                     float room = width - textLeft - padX;
                     var lines = Wrap(item.Label, room / u, font);

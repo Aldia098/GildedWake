@@ -195,7 +195,11 @@ internal static unsafe partial class TriadMapNavigation
             }
 
             pending.Route = MappingTheRealm.PathToInteractable(
-                pending.TargetTerritoryId, pending.Destination, pending.TargetBaseId);
+                pending.TargetTerritoryId, pending.Destination, pending.TargetBaseId, static () =>
+                {
+                    CancelActiveNavigation();
+                    TriadCardTour.Stop();
+                });
             Svc.Chat.Print(Loc.Format(ChatStrings.MovingToX, pending.Npc.Name));
             return;
         }
@@ -205,12 +209,16 @@ internal static unsafe partial class TriadMapNavigation
             return;
         }
 
-        if (!pending.Route.IsCompletedSuccessfully && !IsPlayerWithinNpcInteractionRange(pending))
+        if (pending.Route.IsCanceled)
         {
-            Svc.Chat.PrintError(pending.Route.IsCanceled
-                ? Loc.Format(ChatStrings.TravelToXWasCancelled, pending.Npc.Name)
-                : Loc.Format(ChatStrings.CouldNotTravelToXX, pending.Npc.Name,
-                    pending.Route.Exception!.GetBaseException().Message));
+            ClearPending();
+            return;
+        }
+
+        if (pending.Route.IsFaulted && !IsPlayerWithinNpcInteractionRange(pending))
+        {
+            Svc.Chat.PrintError(Loc.Format(ChatStrings.CouldNotTravelToXX, pending.Npc.Name,
+                pending.Route.Exception!.GetBaseException().Message));
             ClearPending();
             return;
         }

@@ -518,6 +518,46 @@ void CheckStarOdds()
     var raise = PlanGoal(pedigreeGoal, [permit], starter);
     Check(raise.AfterRetirement?.Kind == BreedingStepKind.Cover &&
         Display(raise.Step, starter.Stock, permit) == null, "a planned mate after racing is not an immediate cover");
+    Check(StarOdds.ForPlan(raise, starter, [permit], history, pedigreeGoal)?.NextPair?.Mother == starter.Stock &&
+        StarOdds.ForPlan(raise, null, [permit], history, pedigreeGoal) == null &&
+        StarOdds.ForPlan(raise, starter, [permit, proof], history, pedigreeGoal) == null,
+        "only the review can show a projected racer when the bag has no active receipt");
+    var retiring = starter with { Rank = 40 };
+    var withPermit = PlanGoal(pedigreeGoal, [permit], retiring);
+    Check(withPermit.Step?.Kind == BreedingStepKind.Retire &&
+        StarOdds.ForPlan(withPermit, retiring, [permit], history, pedigreeGoal)?.NextPair?.Father == permit &&
+        StarOdds.ForPlan(withPermit, retiring with { Stock = retiring.Stock with { Pedigree = 2 } }, [permit], history, pedigreeGoal) == null &&
+        StarOdds.ForPlan(withPermit, retiring, [permit], history, levelOnly) == null,
+        "only the same racer may be projected as the future certificate");
+
+    // A G9 racer can be retired while both parents come from the bags.
+    // Two traits have a 3/4 registration chance. The rest are guaranteed.
+    var dam = Bird(true, "44444", "44444", colour: 2, uses: 8) with { SlotKey = 3u << 16 | 27 };
+    var sire = Bird(false, "44444", "33444", colour: 1, uses: 8) with { SlotKey = 2u << 16 | 21 };
+    var current = new Adult(Bird(true, "11111", "11111") with { SlotKey = uint.MaxValue }, 50, 0);
+    var ideal = new Goal(1);
+    var reserved = PlanGoal(ideal, [dam, sire], current, covers: 4, buys: 0);
+    Check(reserved.Step?.Kind == BreedingStepKind.Retire &&
+        StarOdds.ForPlan(reserved, current, [sire, dam], history, ideal)?.NextPair is
+        { Registered: 0.5625, Colour: 0.5, Success: 0.28125, Grade: 9, Uses: 8 } sample &&
+        sample.Father == sire && sample.Mother == dam &&
+        StarOdds.ForDisplay(reserved.Step, [sire, dam], history, ideal) == null,
+        "both bag parents and exact goal odds before a retirement");
+    Check(GoalEstimate.Calculate(reserved, ideal, 4, 0, 0, _ => 3480) is { Gil: 9071, MaxGil: 13920, Mgp: 0, MaxMgp: 0 },
+        "estimate and cap use the same four attempts as the preview");
+    Check(StarOdds.ForPlan(reserved, current, [sire, dam with { SlotKey = 11 }], history, ideal) == null &&
+        StarOdds.ForPlan(reserved, current, [sire with { Colour = 3 }, dam], history, ideal) == null &&
+        StarOdds.ForPlan(reserved, current, [sire, dam, proof], history, ideal) == null,
+        "drop projected pair on slot, colour or receipt change");
+    var voucher = sire with { Kind = FormKind.Permission, Capacity = 1 };
+    var oneAttempt = PlanGoal(ideal, [dam, voucher], current, covers: 12, buys: 12);
+    Check(StarOdds.ForPlan(oneAttempt, current, [dam, voucher], history, ideal)?.NextPair is { Uses: 1, Success: 0.28125 } &&
+        GoalEstimate.Calculate(oneAttempt, ideal, 12, 12, 2950, _ => 3480) is { Gil: 3480, MaxGil: 41760, Mgp: 0, MaxMgp: 35400 },
+        "one permission is a single charge and does not change the upper budget");
+    var noStars = PlanGoal(pedigreeGoal, [dam, voucher], current);
+    Check(StarOdds.ForPlan(noStars, current, [dam, voucher], history, pedigreeGoal)?.NextPair is
+        { Registered: 0.5625, Colour: 0.5, Success: 0.5 },
+        "deselecting the perfect star requirement changes only the goal success");
     var saved = System.Text.Json.JsonSerializer.Serialize(history);
     var restored = System.Text.Json.JsonSerializer.Deserialize<List<BreedingStarRecord>>(saved)!;
     Check(StarOdds.Find(restored, proof)?.Forecast == 0.5 && StarOdds.Find([], proof) == null,

@@ -20,12 +20,16 @@ public unsafe partial class PluginUI
             dye.RowId > 0 ? dye.Color & 0xffffffu : null, () => $"{StockLabel(parent)}\n{StockGenes(parent)}".TrimEnd());
     }
 
-    private static Forecast? ReadOdds(BreedingStep? step, int covers, IReadOnlyList<BreedingForm> forms, GoalPlanner.Goal goal)
+    private static Forecast? ReadOdds(BreedingStep? step, int covers, IReadOnlyList<BreedingForm> forms, GoalPlanner.Goal goal) =>
+        DescribeOdds(StarOdds.ForDisplay(step, forms, StarTracker.History, goal), covers, goal);
+
+    private static Forecast? DescribeOdds(StarOdds.Forecast? forecast, int covers, GoalPlanner.Goal goal, int count = 0)
     {
-        if (ChocoboRacingSession.IsEnabled || ChocoboRacingSession.IsInRace ||
-            StarOdds.ForDisplay(step, forms, StarTracker.History, goal) is not { } odds) return null;
+        if (ChocoboRacingSession.IsEnabled || ChocoboRacingSession.IsInRace || forecast is not { } odds) return null;
         string hint = ForecastHelp(odds, covers, goal);
         if (odds.NextPair is not { } pair) return new(null, StarPercent(odds.Chance), hint);
+        if (count > 0)
+            hint = $"{Text("Best")} · {Text("PairCount")} {count} {Text("Pairs")} → G{pair.Grade}\n{hint}";
         return new(new(GuideParent(pair.Father), GuideParent(pair.Mother), StarPercent(pair.Registered),
             goal.Colour == 0 ? "不限" : StarPercent(pair.Colour), StarPercent(pair.Success), hint), null, null);
     }

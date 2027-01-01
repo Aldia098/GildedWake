@@ -345,7 +345,7 @@ internal static unsafe class VerminionRun
             EzThrottler.Throttle("Saucy.Verminion.Walk", 5000))
         {
             Status = $"Walking to the table for stage {stage}";
-            route = MappingTheRealm.PathToNearestEobj([StageTable]);
+            route = MappingTheRealm.PathToNearestEobj([StageTable], Stop);
         }
     }
 

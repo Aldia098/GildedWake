@@ -279,7 +279,8 @@ internal sealed unsafe partial class ParkQuest
             if (!walk.IsCompletedSuccessfully)
             {
                 if (walk.Exception != null) Svc.Log.Warning(walk.Exception, "[夜航] 任务路线未完成。");
-                Fail(walk.IsCanceled ? "移动已取消。" : "无法到达指定地点。");
+                if (walk.IsCanceled) Stop();
+                else Fail("无法到达指定地点。");
                 return;
             }
             walk = null;
@@ -301,8 +302,8 @@ internal sealed unsafe partial class ParkQuest
             status = "正在前往任务地点";
             routeStartedAt = now;
             walk = step.Object == 0 || step.Do is "WalkTo" or "WaitForNpcAtPosition"
-                ? MappingTheRealm.PathToArea(step.Zone, point, 1.2f)
-                : MappingTheRealm.PathToInteractable(step.Zone, point, step.Object);
+                ? MappingTheRealm.PathToArea(step.Zone, point, 1.2f, Stop)
+                : MappingTheRealm.PathToInteractable(step.Zone, point, step.Object, Stop);
             return;
         }
         if (step.Do == "WalkTo" && near)

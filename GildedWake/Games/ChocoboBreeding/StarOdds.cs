@@ -34,8 +34,22 @@ internal static class StarOdds
 
     internal readonly record struct Forecast(double Chance, GoalPlanner.Pair? NextPair);
 
-    // Only the immediate action is eligible. In particular, a pair reserved for
-    // after retirement is not the next action while the bird is still racing.
+    // The review screen can project a reserved pair, including the current
+    // racer before its certificate exists. Never use that projection for the
+    // live covering window, an active race, or a receipt.
+    internal static Forecast? ForPlan(GoalPlanner.Decision choice, GoalPlanner.Adult? own,
+        IReadOnlyList<BreedingForm> forms, IReadOnlyList<BreedingStarRecord> history, GoalPlanner.Goal goal)
+    {
+        if (choice.AfterRetirement == null) return ForDisplay(choice.Step, forms, history, goal);
+        if (own == null || goal.LevelOnly || forms.Any(f => f.Kind == FormKind.Proof) ||
+            choice.Step is not { Kind: BreedingStepKind.Race or BreedingStepKind.Retire } step ||
+            choice.AfterRetirement is not { Kind: BreedingStepKind.Cover } cover) return null;
+        if (step.Kind == BreedingStepKind.Retire &&
+            (step.Selected == null || !GoalPlanner.Same(step.Selected, own.Stock))) return null;
+        return PairForecast(cover.Selected, cover.Partner, forms, goal, own.Stock);
+    }
+
+    // Live progress is limited to the immediate action and recorded receipts.
     internal static Forecast? ForDisplay(BreedingStep? step, IReadOnlyList<BreedingForm> forms,
         IReadOnlyList<BreedingStarRecord> history, GoalPlanner.Goal goal)
     {
@@ -67,8 +81,16 @@ internal static class StarOdds
             a = parents[0];
             b = forms.FirstOrDefault(f => f.ItemId == step.MateId && f.SlotKey == step.MateSlot);
         }
-        if (a == null || b == null || a.SlotKey == b.SlotKey ||
-            !forms.Any(f => GoalPlanner.Same(f, a)) || !forms.Any(f => GoalPlanner.Same(f, b))) return null;
+        return PairForecast(a, b, forms, goal);
+    }
+
+    private static Forecast? PairForecast(BreedingForm? a, BreedingForm? b, IReadOnlyList<BreedingForm> forms,
+        GoalPlanner.Goal goal, BreedingForm? racer = null)
+    {
+        bool Present(BreedingForm stock) => stock.SlotKey == uint.MaxValue
+            ? racer != null && GoalPlanner.Same(stock, racer)
+            : forms.Any(f => GoalPlanner.Same(f, stock));
+        if (a == null || b == null || a.SlotKey == b.SlotKey || !Present(a) || !Present(b)) return null;
         return GoalPlanner.Evaluate(a, b, goal) is { } pair ? new Forecast(pair.Registered, pair) : null;
     }
 

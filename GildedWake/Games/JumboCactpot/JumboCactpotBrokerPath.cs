@@ -98,7 +98,7 @@ internal static class JumboCactpotBrokerPath
             return;
         }
 
-        path = MappingTheRealm.PathToInteractable(Svc.ClientState.TerritoryType, npc.Position, npc.BaseId);
+        path = MappingTheRealm.PathToInteractable(Svc.ClientState.TerritoryType, npc.Position, npc.BaseId, Abort);
     }
 
     private static void Finish()
@@ -124,7 +124,7 @@ internal static class JumboCactpotBrokerPath
     internal static System.Threading.Tasks.Task TravelToCashier()
     {
         cashierTalkDeadlineUtc = null;
-        cashierRoute = MappingTheRealm.PathToInteractable(144, LayoutPositions.Get(144, CactpotNpcs.CashierBaseId), CactpotNpcs.CashierBaseId);
+        cashierRoute = MappingTheRealm.PathToInteractable(144, LayoutPositions.Get(144, CactpotNpcs.CashierBaseId), CactpotNpcs.CashierBaseId, Abort);
         return cashierRoute;
     }
 

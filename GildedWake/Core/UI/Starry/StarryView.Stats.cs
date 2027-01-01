@@ -16,12 +16,13 @@ public partial class PluginUI
         private static readonly string[] Scopes = ["本次", "累计"];
         private static readonly string[] Filters = ["全部记录", "收入", "支出"];
 
-        private void Stat(Form cell, string label, string amount)
+        private void Stat(Form cell, string label, string amount, string? help = null)
         {
             cell.Row(Compact ? 76 : 82, (p, s) =>
             {
                 Solid(p, s, finish.Low);
                 Border(p, s, Unit, finish.Thin);
+                if (help != null && ImGui.IsMouseHoveringRect(p, p + s)) ImGui.SetTooltip(help);
                 int font = FaceWidth(amount, 20 / 16f) > s.X - 8 * Unit ? 15 : 20;
                 LineText(p + new Vector2(0, 10 * Unit), new(s.X, 36 * Unit), amount, Ink, font, .5f);
                 LineText(p + new Vector2(0, 47 * Unit), new(s.X, 23 * Unit), label, finish.Sub, 14, .5f, false);

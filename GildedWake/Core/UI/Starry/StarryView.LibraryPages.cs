@@ -63,10 +63,10 @@ public partial class PluginUI
                 f.Info("游戏内导览", model.Connection);
                 f.Columns(2, 305, (i, field) =>
                 {
-                    if (i == 0) field.Select("GuideScale", "导览图大小", model.Scale);
+                    if (i == 0) field.Select("GuideScale", "界面缩放", model.Scale);
                     else field.Select("GameLanguage", "消息语言", model.Language);
                 });
-                f.Text("窗口较窄时自动切换为全景横幅。减少动态效果仍会保留实时赛程。", 14);
+                f.Text("缩放只影响金碟夜航。窗口较窄时会自动切换为全景横幅。", 14);
             });
             Dialog("GuideDefaults", "恢复导览初始状态", f =>
                 f.Text("将恢复地图配色、布局、大小和动效。收藏、游玩设置和记录会保留。", 16),
@@ -103,7 +103,7 @@ public partial class PluginUI
             float gap = (dense ? 7 : 9) * u;
             if (!dense) LineText(p + new Vector2(edge, 0), new(22 * u, size.Y), $"{index + 1:00}", Ink, 14);
             float artX = edge + (dense ? 0 : 23 * u);
-            Art(entry.Art, p + new Vector2(artX, (size.Y - icon) / 2), new(icon));
+            HoverArt(entry.Art, p + new Vector2(artX, (size.Y - icon) / 2), new(icon), over);
             // The compact timetable keeps the time below the title and the
             // link below the tour status, with a single icon spanning both rows.
             float left = artX + icon + gap;

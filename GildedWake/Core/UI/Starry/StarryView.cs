@@ -59,7 +59,11 @@ public partial class PluginUI
             ImGui.SetCursorScreenPos(at);
             var clicked = ImGui.InvisibleButton("###Star" + id, size);
             hovered = ImGui.IsItemHovered();
-            if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            if (hovered)
+            {
+                if (!Calm) BeginHover(id);
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            }
 #if STARRY_TEST
             Trace?.Invoke(id, at, size);
 #endif
@@ -78,7 +82,7 @@ public partial class PluginUI
         }
 
         // The map and directory share a key, but a star never activates its neighbouring entry.
-        private void PinButton(StarEntry entry, List<string> pins, Vector2 at, Vector2 size, bool directory)
+        private void PinButton(StarEntry entry, List<string> pins, Vector2 at, Vector2 size, bool directory, float entrance = 0)
         {
             string id = entry.Key.ToString();
             if (Hit((directory ? "MenuStar" : "MapStar") + id, at, size, out bool over))
@@ -88,6 +92,7 @@ public partial class PluginUI
                 nav.PinsChanged = true;
             }
             if (!ImGui.IsItemVisible()) return;
+            at.X += entrance;
             bool saved = pins.Contains(id);
             if (over) Solid(at, size, finish.Trim);
             Solid(at + new Vector2(0, size.Y * .26f), new(Unit, size.Y * .48f), finish.Rail);

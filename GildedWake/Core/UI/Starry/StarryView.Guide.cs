@@ -108,6 +108,7 @@ public partial class PluginUI
             }
         }
 
+        private Vector2 footerAt;
         private float FooterHeight => (WindowWidth <= 590 ? 88 : Narrow ? 65 : 67) * Unit;
 
         // The map never stretches vertically. Leave spare space evenly above and below
@@ -126,7 +127,8 @@ public partial class PluginUI
             var origin = Cursor;
             float savedHeight = PinBar(pins, origin, w, false);
             var start = origin + new Vector2(0, savedHeight);
-            float available = ImGui.GetContentRegionAvail().Y + Cursor.Y - start.Y - FooterHeight;
+            // Use the unscrolled parent height even when the previous frame had a scrollbar.
+            float available = footerAt.Y - pageOrigin.Y - savedHeight;
             var chosen = Areas[nav.Area];
             int count = chosen.Links.Length;
             bool race = chosen.Id == "race";
@@ -190,7 +192,7 @@ public partial class PluginUI
             {
                 var bounds = new Vector2(innerW, artH);
                 if (race) RaceStrip(pos, bounds, false);
-                else Painting(chosen.Links[0].Key, pos, bounds);
+                else Painting(chosen.Scene, pos, bounds, StageFrame);
                 pos.Y += artH;
             }
             if (summary)
@@ -252,20 +254,22 @@ public partial class PluginUI
                 float starWidth = Math.Min((Stacked ? 33 : 37) * u, width * .2f);
                 var size = new Vector2(width - starWidth, rowH);
                 if (Hit("Place" + link.Key, pos, size, out bool over)) nav.Requested = link.Key;
+                float shift = SeatOffset(chosen.Id, i);
                 if (ImGui.IsItemVisible())
                 {
+                    pos.X += shift;
                     var bounds = new Vector2(width, rowH);
                     bool on = enabled(link.Key);
                     Ticket(pos, bounds, over, on);
                     float offset = wide && count == 1 ? rowH * 2.5f : 0;
                     if (offset > 0)
-                        Painting(entry.Key, pos + new Vector2(2, 3) * u, new(offset - 2 * u, rowH - 6 * u));
+                        Painting(chosen.Scene, pos + new Vector2(2, 3) * u, new(offset - 2 * u, rowH - 6 * u), StageFrame);
                     var iconPos = pos + new Vector2(offset, 0);
                     bool tiny = width < 236 * u;
                     float icon = (phone ? 29 : tiny ? 31 : 40) * u;
                     float indent = icon + (Stacked ? 11 : tiny ? 13 : small ? 19 : 24) * u;
                     var logo = iconPos + new Vector2((Stacked ? 6 : tiny ? 7 : small ? 9 : 12) * u, (rowH - icon) * .5f);
-                    Art(StarNavigation.Symbol(entry), logo, new(icon));
+                    HoverArt(StarNavigation.Symbol(entry), logo, new(icon), over);
                     float room = size.X - offset - indent - 4 * u;
                     float textScale = (Stacked ? 14f : tiny ? 15f : small ? 16f : 17f) / 16;
                     float hintScale = (Stacked ? 12f : tiny || Narrow ? 13f : 14f) / 16;
@@ -275,10 +279,12 @@ public partial class PluginUI
                     Print(iconPos + new Vector2(indent, rowH * .5f - (phone ? 7 : 19) * u), main, over ? finish.Sun : Ink, textScale);
                     if (!phone) Print(iconPos + new Vector2(indent, rowH * .5f + 6 * u), hint, finish.Sub, hintScale);
                     if (over && (main != entry.Label || hint != tip)) ImGui.SetTooltip($"{entry.Label}   {tip}");
+                    pos.X -= shift;
                 }
-                PinButton(entry, pins, pos + new Vector2(size.X, u), new(starWidth, rowH - 2 * u), false);
+                PinButton(entry, pins, pos + new Vector2(size.X, u), new(starWidth, rowH - 2 * u), false, shift);
             }
             float total = (stacked ? mapArea.Y : 0) + sideH;
+            stackedOverflow = InlineFooter && total > available;
             if (available > total)
                 Solid(start + new Vector2(0, total), new(w, available - total), finish.Low);
             JoinBelow(origin, savedHeight + Math.Max(total, available));
@@ -323,7 +329,8 @@ public partial class PluginUI
 
         public void GuideFooter(string heading, string name, string remaining, bool running)
         {
-            float u = Unit, w = Width, h = FooterHeight;
+            if (!InlineFooter) ImGui.SetCursorScreenPos(footerAt);
+            float u = Unit, w = Width, h = InlineFooter ? FooterHeight : ImGui.GetContentRegionAvail().Y;
             var start = Cursor;
             bool wrapped = WindowWidth <= 590;
             Solid(start, new(w, h), finish.Inner);
@@ -364,7 +371,7 @@ public partial class PluginUI
                 ImGui.SetTooltip(heading + "  " + name);
             float clockX = wrapped ? room - clockWidth - 14 * u : Measure(title) + 12 * u;
             Print(p + new Vector2(clockX, -8 * clockScale * u), remaining, finish.Sun, clockScale);
-            Corners(start, new(w, h), 14 * u, 3 * u, top: false);
+            if (!stackedOverflow) Corners(start, new(w, h), 14 * u, 3 * u, top: false);
             JoinBelow(start, h);
         }
     }

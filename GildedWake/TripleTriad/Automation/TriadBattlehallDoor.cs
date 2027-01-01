@@ -100,11 +100,20 @@ internal static unsafe class TriadBattlehallDoor
         route = null;
     }
 
+    internal static void StopVisit()
+    {
+        StopWalk();
+        TriadCardTour.Stop();
+        TriadBattlehallCup.Stop();
+        TriadCupPrize.Stop();
+        TriadSpareCards.Stop();
+    }
+
     private static void Walk(Vector3 position, uint baseId)
     {
         if (!MappingTheRealm.IsPathing() && EzThrottler.Throttle($"{ThrottleKey}.Walk", RetryMs))
         {
-            route = MappingTheRealm.PathToInteractable(Svc.ClientState.TerritoryType, position, baseId);
+            route = MappingTheRealm.PathToInteractable(Svc.ClientState.TerritoryType, position, baseId, StopVisit);
         }
     }
 }

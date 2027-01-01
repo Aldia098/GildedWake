@@ -30,7 +30,6 @@ public sealed class RouteFollower : IDisposable
     private Vector3? detour;
 
     internal RouteCursor Cursor => route;
-    internal bool OtherInput => driver.UserInput;
     internal (Vector3 Target, float Scale, bool Walking) RecordedInput => driver.RecordedInput;
     internal string TransferStatus => transfers.Status;
     internal bool WaitingForSprint => transfers.WaitingForSprint;
@@ -43,7 +42,7 @@ public sealed class RouteFollower : IDisposable
 
     public event Action<Vector3, bool, float>? OnStuck;
     public event Action<Vector3, bool, float>? OnRepath;
-    internal event Action<Vector3>? OnInputStop;
+    internal event Action<Vector3, RouteInputState>? OnInputStop;
     internal bool StoppedByInput { get; private set; }
 
     public RouteFollower(string traceDirectory, TerritoryNavigation manager)
@@ -140,12 +139,13 @@ public sealed class RouteFollower : IDisposable
         finally { EndRoute(); }
     }
 
-    private bool StopOnInput(Vector3 position)
+    private bool StopOnInput(Vector3 position, RouteInputState input)
     {
-        if (!NavigationPreferences.Current.Movement.CancelOnInput || !driver.UserInput) return false;
+        if (!NavigationPreferences.Current.Movement.CancelOnInput ||
+            input is not (RouteInputState.MovementCommand or RouteInputState.Conflict)) return false;
         Stop();
         StoppedByInput = true;
-        OnInputStop?.Invoke(position);
+        OnInputStop?.Invoke(position, input);
         return true;
     }
 
@@ -207,13 +207,16 @@ public sealed class RouteFollower : IDisposable
             ReleaseControls();
             return;
         }
+        var input = driver.ReadInput(frame.Timestamp, frame.Position);
+        if (route.Count != 0 && StopOnInput(frame.Position, input)) return;
         if (route.RetiredGroundLeg && !(route[0].Type == WaypointKind.Dive &&
             (driver.DivePending || Svc.Condition[ConditionFlag.Diving])))
         {
             FinishRetiredLeg(frame);
             return;
         }
-        Resume(frame.Position);
+        // Only a non-cancelling manual override needs to rejoin the route.
+        Resume(frame.Position, input != RouteInputState.Clear && !NavigationPreferences.Current.Movement.CancelOnInput);
 
         if (!route.Diving && route.Surface > 0 && !Svc.Condition[ConditionFlag.Diving])
             Advance(route.Surface);
@@ -405,7 +408,6 @@ public sealed class RouteFollower : IDisposable
     {
         var p = frame.Position;
         var start = route[0].Position;
-        if (StopOnInput(p)) return;
         if (Svc.Condition[ConditionFlag.InCombat] || Svc.Condition[ConditionFlag.Mounted] ||
             (!frame.Jumping && transfer.Plan.WalkOffDrop > GroundMovement.Live.DropLimit && p.Y > transfer.Landing.Y + 0.6f) ||
             route.Count < 2)
@@ -567,14 +569,12 @@ public sealed class RouteFollower : IDisposable
         void Land(in MotionFrame current, Vector3 target, WalkToggle walk)
         {
             lastPosition = current.Position;
-            if (StopOnInput(current.Position)) return;
             driver.Apply(current.Position, target, walk, MovementAllowed, allowTakeoff: false);
         }
     }
 
     private void HoldDropLanding(Vector3 position)
     {
-        if (StopOnInput(position)) return;
         lastPosition = position;
         progress.ResetStall();
         driver.Apply(position, position, WalkToggle.Leave, MovementAllowed, allowTakeoff: false, groundInputScale: 0,
@@ -603,9 +603,8 @@ public sealed class RouteFollower : IDisposable
         }
     }
 
-    private void Resume(Vector3 position)
+    private void Resume(Vector3 position, bool input)
     {
-        var input = driver.UserInput;
         if (manualInput && !input && route.Count != 0)
         {
             var skip = transfers.Controller.Active ? -1 : route.RejoinOffset(position, route.Flat);
@@ -740,7 +739,6 @@ public sealed class RouteFollower : IDisposable
             else Stop();
             return;
         }
-        if (StopOnInput(frame.Position)) return;
         var target = step.Active ? step.Aim : route.GroundLeg ? aim : next.Position;
         var distance = Horizontal(frame.Position, next.Position);
         var finalApproach = route.ArrivalYaw.HasValue && route.Count == 1 && distance < 1.25f;

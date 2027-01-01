@@ -85,6 +85,16 @@ public sealed class Runner(Movement movement)
     public bool PreserveTakeoffs { get; init; }
 
     public string Failure { get; private set; } = string.Empty;
+    internal RunProblem Problem { get; private set; }
+
+    // Only formatted when a leg fails. Log course-local indices, not player data.
+    internal string FailedLeg => current switch
+    {
+        Leg.Jump j => $"跳点 {j.From}->{j.To}，{(rolling ? "连跳" : j.Settle ? "停稳重试" : "普通起跳")}，计划速度 {plannedSpeed:F2}",
+        Leg.Walk => $"步行点 {point + 1}，受阻位置 {FailedAt:F1}",
+        Leg.Ride => "弹射板",
+        _ => "等待角色"
+    };
 
     /// <summary>走路失败时出问题的位置：卡住时在前方，掉下去时是最后踩着的地方。</summary>
     public Vector3 FailedAt { get; private set; }
@@ -109,7 +119,7 @@ public sealed class Runner(Movement movement)
 
     /// <param name="route">要走的路线。</param>
     /// <param name="speed">规划时用的跑步速度。</param>
-    /// <param name="recordName">轨迹文件名。</param>
+    /// <param name="recordName">本段日志标识。</param>
     public void Start(IEnumerable<Leg> route, float speed, string recordName)
     {
         legs.Clear();
@@ -123,7 +133,9 @@ public sealed class Runner(Movement movement)
         State = RunState.Running;
         recorder.Start();
         previousTime = -1;
-        previous = Svc.Objects.LocalPlayer?.Position ?? default;
+        previous = lastGrounded = FailedAt = Svc.Objects.LocalPlayer?.Position ?? default;
+        Speed = 0;
+        moving = default;
         Next();
     }
 
@@ -140,7 +152,7 @@ public sealed class Runner(Movement movement)
 
         if (Svc.Objects.LocalPlayer is not { } player || Svc.Condition[ConditionFlag.BetweenAreas])
         {
-            Finish(RunState.Failed, "角色不在场");
+            Fail(RunProblem.Interrupted, "角色不在场");
             return;
         }
 
@@ -155,7 +167,7 @@ public sealed class Runner(Movement movement)
             if (moved > WarpDistance && current is not Leg.Ride)
             {
                 FailedAt = lastGrounded;
-                Finish(RunState.Failed, "掉下去，被送回起点");
+                Fail(RunProblem.Fall, "掉下去，被送回起点");
                 return;
             }
         }
@@ -224,11 +236,11 @@ public sealed class Runner(Movement movement)
         if (Jumping && position.Y > MathF.Max(segmentStart, walk.Points[point].Y) + LaunchRise)
         {
             FailedAt = lastGrounded;
-            Finish(RunState.Failed, "路过弹射板被弹走了");
+            Fail(RunProblem.Pad, "路过弹射板被弹走了");
             return;
         }
 
-        if (!PreserveTakeoffs && next is Leg.Jump jump && point == walk.Points.Count - 1 && CanRoll(jump.Leap, position))
+        if (!PreserveTakeoffs && next is Leg.Jump { Settle: false } jump && point == walk.Points.Count - 1 && CanRoll(jump.Leap, position))
         {
             Next();
             rolling = true;
@@ -277,16 +289,16 @@ public sealed class Runner(Movement movement)
         }
 
         if (position.Y < MathF.Min(segmentStart, target.Y) - MaxStepDown)
-            Finish(RunState.Failed, "走路时掉下去了");
+            Fail(RunProblem.Fall, "走路时掉下去了");
         else if (now - stuckSince > StuckSeconds)
         {
             var ahead = Vector2.Normalize(offset) * StuckProbe;
             FailedAt = position + new Vector3(ahead.X, 0, ahead.Y);
             Stuck = true;
-            Finish(RunState.Failed, "走路卡住了");
+            Fail(RunProblem.Walk, "走路卡住了");
         }
         else if (now - legStarted > WalkTimeout)
-            Finish(RunState.Failed, "走路超时");
+            Fail(RunProblem.Walk, "走路超时");
         else
             movement.Drive(offset);
     }
@@ -321,7 +333,7 @@ public sealed class Runner(Movement movement)
             if (Flat(leap.Landing, position) <= RollDistance(leap) + maxSpeed * frame / 2 && Movement.Jump())
                 pressedAt = now;
             else if (now - pushStarted > LiftTimeout)
-                Finish(RunState.Failed, "跳不起来");
+                Fail(RunProblem.Takeoff, "跳不起来");
 
             return;
         }
@@ -355,7 +367,7 @@ public sealed class Runner(Movement movement)
             if (ready && Movement.Jump())
                 pressedAt = now;
             else if (now - pushStarted > pressDelay + LiftTimeout)
-                Finish(RunState.Failed, "跳不起来");
+                Fail(RunProblem.Takeoff, "跳不起来");
 
             return;
         }
@@ -365,13 +377,14 @@ public sealed class Runner(Movement movement)
             airborne = Jumping;
             movement.Drive(heading);
             if (now - pressedAt > LiftTimeout)
-                Finish(RunState.Failed, "按了跳跃但没有离地");
+                Fail(RunProblem.Takeoff, "按了跳跃但没有离地");
 
             return;
         }
 
         if (Jumping)
         {
+            groundedAt = -1;
             if (flightSample is null && now - pressedAt >= FlightSampleFrom)
                 flightSample = (position, now);
             else if (flightSample is { } sample && !flightLogged && now - pressedAt >= FlightSampleTo)
@@ -384,7 +397,7 @@ public sealed class Runner(Movement movement)
             // 半空贴着墙时要继续往前推，升过墙顶才会翻上去。
             movement.Drive(heading);
             if (now - pressedAt > AirTimeout)
-                Finish(RunState.Failed, "一直没有落地");
+                Fail(RunProblem.Landing, "一直没有落地");
 
             return;
         }
@@ -403,7 +416,7 @@ public sealed class Runner(Movement movement)
         if (!Jumping && Vector3.Distance(position, ride.Launch.Landing) < LaunchReach)
             Land(ride.Launch.Landing, LaunchReach, LaunchReach, position, now);
         else if (now - legStarted > RideTimeout)
-            Finish(RunState.Failed, "弹射板没有反应");
+            Fail(RunProblem.Pad, "弹射板没有反应");
     }
 
     private void Land(Vector3 landing, float reach, float height, Vector3 position, double now)
@@ -425,7 +438,7 @@ public sealed class Runner(Movement movement)
             return;
 
         if (MathF.Abs(position.Y - landing.Y) > height || new Vector2(position.X - landing.X, position.Z - landing.Z).Length() > reach)
-            Finish(RunState.Failed, $"没落在预定位置：{position:F2}，应为 {landing:F2}");
+            Fail(RunProblem.Landing, $"没落在预定位置：{position:F2}，应为 {landing:F2}");
         else
             Next();
     }
@@ -440,6 +453,12 @@ public sealed class Runner(Movement movement)
         legStarted = stuckSince = recorder.Elapsed;
         stuckFrom = previous;
         current = legs.TryDequeue(out var leg) ? leg : null;
+    }
+
+    private void Fail(RunProblem problem, string reason)
+    {
+        Problem = problem;
+        Finish(RunState.Failed, reason);
     }
 
     private void Finish(RunState state, string reason)

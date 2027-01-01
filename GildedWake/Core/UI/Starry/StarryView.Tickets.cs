@@ -97,16 +97,24 @@ public partial class PluginUI
             {
                 // There is no reliable weekly ticket count away from the broker.
                 var cost = n == 1 ? "100–200" : n == 2 ? "250–350" : "450";
-                f.Row(27, (p, s) =>
+                float u = Unit;
+                string label = $"本次 {n} 张 · 预计";
+                string total = cost + " 金碟币";
+                float labelW = FaceWidth(label, 1) + u;
+                float amountW = FaceWidth(total, 1) + u;
+                float used = labelW + 34 * u + amountW;
+                bool split = used > f.W * u;
+                bool inline = !split && used + 16 * u + FaceWidth(prices, 14f / 16) <= f.W * u;
+                f.Row(split ? 54 : 27, (p, s) =>
                 {
-                    float u = Unit;
-                    LineText(p, new(146 * u, s.Y), $"本次 {n} 张  ·  预计", finish.Sub, 16);
-                    Art("mgp", p + new Vector2(142, 3) * u, new(21 * u));
-                    LineText(p + new Vector2(166 * u, 0), new(s.X - 166 * u, s.Y),
-                        cost + (f.W >= 285 ? " 金碟币" : ""), finish.Sun, 16);
-                    if (f.W >= 663) LineText(p + new Vector2(285 * u, 0), new(s.X - 285 * u, s.Y), prices, finish.Sub, 14, 1);
+                    float line = 27 * u;
+                    LineText(p, new(labelW, line), label, finish.Sub);
+                    var coin = p + (split ? new Vector2(0, line) : new Vector2(labelW + 8 * u, 0));
+                    Art("mgp", coin + new Vector2(0, 3 * u), new(21 * u));
+                    LineText(coin + new Vector2(26 * u, 0), new(amountW, line), total, finish.Sun);
+                    if (inline) LineText(p + new Vector2(used, 0), new(s.X - used, line), prices, finish.Sub, 14, 1);
                 }, Compact ? f.Gap : 25);
-                if (f.W < 663) f.Text(prices, 14);
+                if (!inline) f.Text(prices, 14);
                 if (plan.Specific) f.Text("号码可从 0 开头，留空的券按随机号码购买。", 14);
             }
             if (plan.Status != null) f.Text(plan.Status, 15, finish.Aqua);

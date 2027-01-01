@@ -624,7 +624,8 @@ internal static unsafe class KeyboundBrawlerAutomation
             }
 
             nextQueueMoveAt = now + 4000;
-            queuePath = MappingTheRealm.PathToInteractable(Svc.ClientState.TerritoryType, npc.Position, npc.BaseId);
+            queuePath = MappingTheRealm.PathToInteractable(Svc.ClientState.TerritoryType, npc.Position, npc.BaseId,
+                static () => { KeyboundBrawlerAutoQueue = false; StopQueuePath(); });
             BrawlerStatus = "Moving to entry NPC";
             return;
         }

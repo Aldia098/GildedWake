@@ -4,15 +4,15 @@ namespace Saucy;
 public partial class PluginUI
 {
     private sealed record GuideLink(NavItem Key, string Tip);
-    private sealed record GuideArea(string Id, string Name, int X, int Y, int Rx, int Ry, int Base, GuideLink[] Links);
+    private sealed record GuideArea(string Id, string Name, string Scene, int X, int Y, int Rx, int Ry, int Base, GuideLink[] Links);
     private static readonly GuideArea[] Areas =
     [
-        new("race", "陆行鸟广场", 73, 55, 60, 37, 85,
+        new("race", "陆行鸟广场", "bird", 73, 55, 60, 37, 85,
         [
             new(NavItem.ChocoboRacing, "赛道、场数、选路与技能"),
             new(NavItem.ChocoboBreeding, "繁殖、训练与升级到 50 级"),
         ]),
-        new("triad", "幻卡广场", 50, 136, 45, 35, 165,
+        new("triad", "幻卡广场", "card", 50, 136, 45, 35, 165,
         [
             new(NavItem.TripleTriad, "单人对战与停止条件"),
             new(NavItem.Deck, "选择牌组与管理缓存"),
@@ -20,7 +20,7 @@ public partial class PluginUI
             new(NavItem.OpenTournament, "公开赛报名与比赛"),
             new(NavItem.BattlehallCup, "报名与等待时的安排"),
         ]),
-        new("arcade", "游乐机街", 106, 220, 66, 38, 249,
+        new("arcade", "游乐机街", "hammer", 106, 220, 66, 38, 249,
         [
             new(NavItem.OutOnALimb, "伐木"),
             new(NavItem.FinerMiner, "采矿"),
@@ -29,7 +29,7 @@ public partial class PluginUI
             new(NavItem.MonsterToss, "投篮"),
             new(NavItem.MooglesPaw, "抓球"),
         ]),
-        new("gate", "演出广场", 182, 117, 67, 50, 158,
+        new("gate", "演出广场", "gate", 182, 117, 67, 50, 158,
         [
             new(NavItem.Timeline, "近期场次和报名提醒"),
             new(NavItem.GateRunner, "安排巡回和空档小游戏"),
@@ -39,15 +39,15 @@ public partial class PluginUI
             new(NavItem.LeapOfFaith, "收集奖牌与开宝箱"),
             new(NavItem.Cliffhanger, "攀登平台营救雏鸟"),
         ]),
-        new("mahjong", "奇妙广场", 302, 54, 57, 39, 85,
+        new("mahjong", "奇妙广场", "mahjong", 302, 54, 57, 39, 85,
         [
             new(NavItem.Mahjong, "选择牌桌、匹配与停止条件"),
         ]),
-        new("stage", "魔光剧场", 344, 137, 46, 34, 166,
+        new("stage", "魔光剧场", "keys", 344, 137, 46, 34, 166,
         [
             new(NavItem.KeyboundBrawler, "按键节奏、连战与排队"),
         ]),
-        new("lotto", "仙人彩亭", 278, 207, 53, 38, 238,
+        new("lotto", "仙人彩亭", "lotto", 278, 207, 53, 38, 238,
         [
             new(NavItem.MiniCactpot, "每日刮奖"),
             new(NavItem.JumboCactpot, "每周的三张彩票"),

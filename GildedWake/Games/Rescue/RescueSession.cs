@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using Dalamud.Game.ClientState.Conditions;
 using Saucy.Framework;
+using Saucy.IPC;
 
 namespace Saucy;
 
@@ -39,11 +40,14 @@ internal static class RescueSession
         Message = "从当前位置重新规划";
     }
 
-    internal static void TakeOver()
+    internal static void TakeOver() => TakeOver(false);
+
+    private static void TakeOver(bool thisClimb)
     {
         if (flow is not { Entered: true, Manual: false, SpokeToChick: false }) return;
         heldPose = Picture;
-        flow.TakeOver();
+        flow.TakeOver(thisClimb);
+        Svc.Log.Information($"[小雏鸟] {flow.Site?.Key} {(thisClimb ? "方向输入接手本轮" : "手动接管")}，重试 {flow.Retries} 次");
         EndClimb();
         Contact.Reset();
         Message = "已交还控制，可从当前位置继续营救";
@@ -100,23 +104,27 @@ internal static class RescueSession
         var player = Svc.Objects.LocalPlayer;
         var loading = player == null || Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51];
         var live = loading ? default : RescueWorld.Read();
-        if (climb?.Manual == true) TakeOver();
+        var moving = !loading && (climb != null || session.ManualAttempt) && MappingTheRealm.MovementHeld;
+        if (climb != null && (climb.Manual || moving)) TakeOver(true);
         var conflict = !loading && (LeapSession.Active || LeapSession.OtherActivity(session.OnTour));
         bool stopAfter = session.OnTour && (GoldSaucerGateRunner.StopAfterCurrent || !C.GoldSaucerGates.RescueOnTour);
         var release = conflict || session.OnTour && !GoldSaucerGateRunner.IsRunning;
         var air = Svc.Condition[ConditionFlag.Jumping] || Svc.Condition[ConditionFlag.Jumping61];
         var pos = player?.Position ?? default;
-        var outside = session.Site != null && !session.Site.NearCourse(pos);
-        var off = !air && outside && (onPlatform || !session.Entered || entryTick > 0 && tick - entryTick >= 8000);
+        var site = session.Site ?? live.Site;
+        var outside = site != null && !site.NearCourse(pos);
+        var off = outside && (!session.Entered || !air && (onPlatform || entryTick > 0 && tick - entryTick >= 8000));
         var step = session.Decide(id, Svc.ClientState.TerritoryType, now, live, loading, release, stopAfter,
-            C.GoldSaucerGates.RescueRetry, off, !loading && Contact.OwnDialogue(tick));
+            C.GoldSaucerGates.RescueRetry, off, !loading && Contact.OwnDialogue(tick), moving);
 
         if (step != RescueStep.Hold) loadingSince = 0;
         switch (step)
         {
             case RescueStep.Wait: return;
             case RescueStep.Manual:
-                Message = "已交还控制，可从当前位置继续营救";
+                Message = session.ManualAttempt && C.GoldSaucerGates.RescueRetry && !stopAfter &&
+                    session.Retries < RescueFlow.RetryLimit && session.End - now > RescueFlow.Margin
+                    ? "本轮手动，失足落地并松开方向键后会重报" : "已交还控制，可从当前位置继续营救";
                 return;
             case RescueStep.Hold:
                 Contact.ReleasePath();
@@ -132,6 +140,7 @@ internal static class RescueSession
                 entryTick = summitSince = nextLanding = 0;
                 onPlatform = false;
                 Message = $"失足，返回报名员 · 重试 {session.Retries}/{RescueFlow.RetryLimit}";
+                Svc.Log.Information($"[小雏鸟] {session.Site?.Key} {Message}，落地 {pos:F2}，报名标记 {live.Joined}");
                 return;
             case RescueStep.Succeeded:
                 Stop($"已救下小雏鸟 · {session.Site!.Name} · 重试 {session.Retries} 次");
@@ -213,6 +222,7 @@ internal static class RescueSession
     internal static void Stop(string message = "已停止自动营救。")
     {
         if (flow == null && climb == null) return;
+        Svc.Log.Information($"[小雏鸟] {flow?.Site?.Key} {message}，已重试 {Retries} 次");
         flow = null;
         Message = message;
         EndClimb();

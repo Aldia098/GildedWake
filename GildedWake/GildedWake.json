@@ -3,7 +3,7 @@
   "Name": "金碟夜航 · GildedWake",
   "InternalName": "GildedWake",
   "Punchline": "一张像素导览图，串起金碟游乐场的七个区域。",
-  "Description": "从导览图进入赛鸟比赛与培养、机遇巡回、九宫幻卡、街机、多玛方城战、魔光键影和仙人彩。内置寻路、机遇走位、雇员续派和任务引导。\n/gwake 打开面板，/gwake status 查看状态，/gwake stop 停止任务。\n私有实测版。请停用重复控制同一玩法的插件。",
+  "Description": "从导览图进入赛鸟比赛与培养、机遇巡回、九宫幻卡、街机、多玛方城战、魔光键影和仙人彩。内置寻路、机遇走位、雇员续派和任务引导。\n/gwake 打开面板，/gwake status 查看状态，/gwake stop 停止任务。\n请避免同时开启多个控制同一玩法的插件。",
   "RepoUrl": "https://github.com/Aldia098/GildedWake",
   "DalamudApiLevel": 15,
   "Tags": [

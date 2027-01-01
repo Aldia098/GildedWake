@@ -47,6 +47,7 @@ foreach (var mode in Enum.GetValues<LeapMode>())
     Check(Step(792,0,loading:true) == LeapAction.Hold && Step(792,607) == LeapAction.InCourse, "no restart after manual stop");
     Check(Step(792,608) == LeapAction.Cancel && Step(144,0) == LeapAction.Left, "return to tour");
 }
+RetryChecks.Run(Check);
 var samples = new List<object>();
 var host = Assembly.GetExecutingAssembly();
 if (args.Length > 0)
@@ -102,6 +103,7 @@ foreach (var id in ids)
               r.Trophies.Count == r.Trophies.Distinct().Count(), $"new prizes {id}");
         if (sample == 0)
         {
+            RetryChecks.Map(p.Graph, c with { Trophies = prizes }, r, Check);
             var ordered = r.Trophies.Concat(Enumerable.Range(0,prizes.Length).Except(r.Trophies)).ToList();
             samples.Add(new { id, jumps = r.Jumps, seconds = (int)MathF.Ceiling(r.Seconds),
                 planned = r.Trophies.Count, tiers = ordered.Select(index => (int)prizes[index].Tier).ToArray() });
@@ -114,4 +116,4 @@ foreach (var id in ids)
     Console.WriteLine($"Course {id}: {string.Join(" | ", routes)}");
 }
 if (args.Length > 1) File.WriteAllText(args[1], System.Text.Json.JsonSerializer.Serialize(samples) + "\n");
-Console.WriteLine($"PASS {ids.Length} courses, {scenarios} plans reach finish, {picked} new targets, {complete} all available, {fixes} corrections, {n} checks.");
+Console.WriteLine($"PASS {ids.Length} courses, {scenarios} plans reach finish, {picked} new targets, {complete} all available, {fixes} corrections, {ids.Length} walk detours and {ids.Length * 3} jump retries, {n} checks.");

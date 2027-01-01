@@ -314,7 +314,7 @@ internal static unsafe class MahjongSession
         }
 
         tableMoveAt = Environment.TickCount64 + 4000;
-        tablePath = MappingTheRealm.PathToInteractable(MahjongSources.GoldSaucerTerritory, position, Cfg.Source);
+        tablePath = MappingTheRealm.PathToInteractable(MahjongSources.GoldSaucerTerritory, position, Cfg.Source, static () => SetEnabled(false));
     }
 
     private static void TickDutyFinder()

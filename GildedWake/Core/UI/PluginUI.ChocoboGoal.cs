@@ -25,8 +25,6 @@ public unsafe partial class PluginUI
     private static string BagLabel(BreedingForm f) => f.SlotKey == uint.MaxValue ? Text("Racer") :
         $"{Text("Bag")} {(f.SlotKey >> 16) + 1}-{(f.SlotKey & 65535) + 1:D2}";
 
-    private static string Money(int mgp, int gil) => $"{mgp:N0} MGP   ·   {gil:N0} {Text("Gil")}";
-
     private static string StockLabel(BreedingForm f)
     {
         var type = f.SlotKey == uint.MaxValue || f.Kind == FormKind.Fledgling ? "" :
@@ -88,37 +86,40 @@ public unsafe partial class PluginUI
         previewAt = 0;
     }
 
-    private static string[] GoalCosts(GoalPlanner.Decision choice, GoalPlanner.Goal goal, int covers, int buys, bool running = false)
+    private static StablePrice[] GoalCosts(GoalPlanner.Decision choice, GoalPlanner.Goal goal, int covers, int buys, bool running = false)
     {
         var price = buys == 0 ? 0 : PermitPrice();
-        if (buys > 0 && price <= 0) return [Text("Price")];
+        if (buys > 0 && price <= 0) return [new(Text("Price"))];
         var cost = GoalEstimate.Calculate(choice, goal, covers, buys, price, RaceChocobo.FeeAt);
         var step = choice.AfterRetirement ?? choice.Step;
-        var lines = new List<string>();
+        var lines = new List<StablePrice>();
         if (step?.Kind == BreedingStepKind.Cover)
         {
-            bool projected = step.Number < 9 && price > 0 && cost.Mgp == (9 - step.Number) * price;
-            var label = projected ? "PlanCost" : step.Number < 9 ? "Estimate" : cost.Partial ? "GroupEstimate" : "Estimate";
-            lines.Add($"{Text(label)}　{Money(cost.Mgp, cost.Gil)}");
+            bool promotion = cost.Mgp > 0;
+            string label = !promotion ? "预计配种费" : cost.Mgp == (9 - step.Number) * price ? Text("PlanCost") : Text("Estimate");
+            lines.Add(new(label, cost.Gil, promotion ? cost.Mgp : null,
+                promotion ? "含后续补证估算，不含传送费" : "按这对亲鸟估算，不含传送费"));
         }
         else if (step?.Kind == BreedingStepKind.BuyPermission)
         {
-            lines.Add($"{Text("NextCost")}　{Money(cost.Mgp, cost.Gil)} · {Text("Recalc")}");
+            lines.Add(new(Text("NextCost"), Mgp: cost.Mgp, Note: Text("Recalc")));
             if (GoalEstimate.PromotionReference(step, covers, buys, price, RaceChocobo.FeeAt(9)) is { } reference)
-                lines.Add($"{Text("PlanCost")}　{Money(reference.Mgp, reference.Gil)}");
+                lines.Add(new(Text("PlanCost"), reference.Gil, reference.Mgp));
         }
-        else lines.Add(Text("PendingCost"));
-        if (!running) lines.Add($"{Text(RaceCfg.AutoTrain == true ? "BreedCap" : "Cap")}　{Money(cost.MaxMgp, cost.MaxGil)} · {Text("Travel")}");
+        else lines.Add(new(Text("PendingCost")));
+        if (!running)
+            lines.Add(new(Text(RaceCfg.AutoTrain == true ? "BreedCap" : "Cap"), cost.MaxGil, cost.MaxMgp,
+                step?.Kind == BreedingStepKind.Cover ? null : "不含传送费"));
         return [.. lines];
     }
 
-    private static Flag? ReviewRetirement(GoalPlanner.Adult? own, BreedingStep? step, string[] costs, bool available)
+    private static Flag? ReviewRetirement(GoalPlanner.Adult? own, BreedingStep? step, StablePrice[] costs, bool available)
     {
         if (!available || own == null) { retirement.Reset(); return null; }
         string Identity(BreedingForm? f) => f == null ? "" : $"{f.Identity}-{f.SlotKey}-{f.ItemId}-{f.Capacity}-{f.Colour}";
         var key = $"{previewOwner}/{raisingMode}/{Identity(own.Stock)}/{own.ActualMask}/{step?.Kind}/" +
             $"{Identity(step?.Selected)}/{Identity(step?.Partner)}/{RaceCfg.GoalColour}/{RaceCfg.GoalRequirePerfect}/" +
-            $"{RaceCfg.GoalCoverLimit}/{RaceCfg.GoalBuyLimit}/{string.Join("/", costs)}";
+            $"{RaceCfg.GoalCoverLimit}/{RaceCfg.GoalBuyLimit}/{string.Join<StablePrice>("/", costs)}";
         return retirement.Bind(key);
     }
 
@@ -127,27 +128,25 @@ public unsafe partial class PluginUI
     {
         var step = choice.Step;
         var next = choice.AfterRetirement ?? step;
-        var forecast = blocker == null || step?.Kind != BreedingStepKind.Cover ? ReadOdds(step, covers, forms, goal) : null;
+        var forecast = DescribeOdds(StarOdds.ForPlan(choice, own, forms, StarTracker.History, goal), covers, goal, compared);
+        bool stalePair = next?.Kind == BreedingStepKind.Cover && forecast?.Pair == null;
+        if (stalePair) blocker ??= "配对信息已变化，正在重新核对证书。";
         var advice = new List<string>();
         if (step == null) blocker ??= Text(choice.Reason.ToString());
         else if (blocker == null)
         {
-            if (next is { Kind: BreedingStepKind.Cover, Selected: { } a, Partner: { } b } &&
-                GoalPlanner.Evaluate(a, b, goal) is { } pair)
-            {
-                advice.Add($"{Text("Best")} · {Text("PairCount")} {compared} {Text("Pairs")} → G{pair.Grade}");
-                if (forecast?.Pair == null)
-                {
-                    advice.Add(StockLabel(pair.Father)); advice.Add(StockLabel(pair.Mother));
-                }
-            }
-            else if (next is { Kind: BreedingStepKind.Register, Selected: { } young })
+            if (next is { Kind: BreedingStepKind.Register, Selected: { } young })
                 advice.Add(Text("Pick") + "　" + StockLabel(young));
-            string reason = step.Kind is BreedingStepKind.Wait or BreedingStepKind.Collect or BreedingStepKind.Race or BreedingStepKind.Retire
-                ? RaceChocobo.Describe(step) : Text(choice.Reason.ToString());
-            advice.Add(Text("First") + "　" + reason);
+            // The pair cards describe the reserved match. Keep any intervening
+            // race and irreversible retirement explicit before accepting consent.
+            if (step.Kind != BreedingStepKind.Cover)
+            {
+                string reason = step.Kind is BreedingStepKind.Wait or BreedingStepKind.Collect or BreedingStepKind.Race or BreedingStepKind.Retire
+                    ? RaceChocobo.Describe(step) : Text(choice.Reason.ToString());
+                advice.Add(Text("First") + "　" + reason);
+            }
         }
-        string[] prices = step == null ? [] : GoalCosts(choice, goal, covers, buys);
+        StablePrice[] prices = step == null || stalePair ? [] : GoalCosts(choice, goal, covers, buys);
         bool available = blocker == null && step != null;
         var approve = ReviewRetirement(own, next, prices, available);
         bool enabled = available && (own == null || approve is { On: true });
@@ -165,11 +164,11 @@ public unsafe partial class PluginUI
     {
         string? warning = !RaceChocobo.AreBagsLoaded ? Text("Unknown") : !MappingTheRealm.Available ? Text("Nav") :
             !RaceChocobo.CanCover ? RaceChocobo.UnlockCoveringText : null;
-        string[] costs = [];
+        StablePrice[] costs = [];
         if (RaceChocobo.AreBagsLoaded)
         {
             var (mgp, gil, manuals) = BreedingRun.EstimateCosts();
-            costs = [Loc.Format(GamesStrings.BreedingRunCostsXMGPYGilZForManuals, mgp.ToString("N0"), gil.ToString("N0"), manuals.ToString("N0"))];
+            costs = [new("预计费用", gil, mgp, "不含传送费"), new("技能教本上限", Mgp: manuals)];
         }
         bool ready = BreedingRun.CanStart && RaceChocobo.AreBagsLoaded;
         var approval = ReviewRetirement(own, step, costs, ready);

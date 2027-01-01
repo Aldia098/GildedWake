@@ -16,7 +16,8 @@ public abstract record Leg
     /// <summary>依次走过这些点，在最后一个点停住。</summary>
     public sealed record Walk(IReadOnlyList<Vector3> Points) : Leg;
 
-    public sealed record Jump(Leap Leap, int From, int To) : Leg;
+    // A retry must keep the collision-tested approach in both the planner and the runner.
+    public sealed record Jump(Leap Leap, int From, int To, bool Settle = false) : Leg;
 
     /// <summary>站在 <paramref name="Stand"/> 等弹射板触发。</summary>
     public sealed record Ride(Launch Launch, Vector3 Stand) : Leg;
@@ -76,6 +77,8 @@ public sealed class RoutePlanner
     private readonly Dictionary<(int From, int To), int> failures = [];
     private readonly HashSet<Pad> deadPads = [];
     private readonly float[] trouble;
+    private readonly List<Vector3> walkHazards = [];
+    private readonly List<Vector3> missedLandings = [];
     private readonly Pad[] pads;
     private readonly bool[] onPad;
 
@@ -98,6 +101,7 @@ public sealed class RoutePlanner
     /// <remarks>旁边几个站位跳同一个地方，结果多半一样，所以整片一起记。</remarks>
     public void ReportFailure(Leg.Jump jump)
     {
+        missedLandings.Add(jump.Leap.Landing);
         var target = graph.Nodes[jump.To];
         foreach (var from in graph.Near(graph.Nodes[jump.From], SimilarJump, SimilarJump))
         {
@@ -109,9 +113,12 @@ public sealed class RoutePlanner
     /// <summary>不再专门去拿这个奖牌；路过时碰到照样算拿到。</summary>
     public void GiveUp(int trophy) => trophyNodes[trophy] = -1;
 
+    internal static bool SameLanding(Vector3 a, Vector3 b) =>
+        Vector3.DistanceSquared(a, b) < SimilarJump * SimilarJump;
+
     /// <summary>这条路线还会不会跳到 <paramref name="failed"/> 的落点。</summary>
     public static bool Repeats(Route route, Leg.Jump failed) =>
-        route.Legs.OfType<Leg.Jump>().Any(jump => Vector3.Distance(jump.Leap.Landing, failed.Leap.Landing) < SimilarJump);
+        route.Legs.OfType<Leg.Jump>().Any(jump => SameLanding(jump.Leap.Landing, failed.Leap.Landing));
 
     /// <summary>实测容易出错的点位：起步就按失败过算，有别的路就换。</summary>
     public void Apply(Correction correction)
@@ -141,6 +148,7 @@ public sealed class RoutePlanner
     /// <summary>走到这里卡住或掉下去过：以后尽量绕开这一小片。</summary>
     public void ReportFailure(Vector3 spot)
     {
+        walkHazards.Add(spot);
         for (var i = 0; i < trouble.Length; i++)
         {
             if (Vector3.Distance(graph.Nodes[i], spot) < TroubleRadius)
@@ -313,11 +321,15 @@ public sealed class RoutePlanner
                         Flush(graph.Nodes[edge.Target]);
                     break;
                 case MoveKind.Jump:
-                    var leap = PreserveTakeoffs ? edge.Leap! : Rolling(edge.Leap!) ?? Direct(edge.Leap!) ?? edge.Leap!;
+                    // The alternative route can approach the same narrow landing from a
+                    // different node. Slow down only there, not on the rest of the course.
+                    bool settle = PreserveTakeoffs || failures.ContainsKey((node, edge.Target)) ||
+                        missedLandings.Any(x => SameLanding(x, edge.Leap!.Landing));
+                    var leap = settle ? edge.Leap! : Rolling(edge.Leap!) ?? Direct(edge.Leap!) ?? edge.Leap!;
                     if (leap.Stand != points[^1])
                         points.Add(leap.Stand);
                     Flush(leap.Landing);
-                    legs.Add(new Leg.Jump(leap, node, edge.Target));
+                    legs.Add(new Leg.Jump(leap, node, edge.Target, settle));
                     points.Add(graph.Nodes[edge.Target]);
                     break;
                 case MoveKind.Launch:
@@ -345,7 +357,7 @@ public sealed class RoutePlanner
             var path = Pull([.. points, stand]);
             var from = path.Count > 1 ? path[^2] : points[0];
             var approach = new Vector2(stand.X - from.X, stand.Z - from.Z);
-            return approach.Length() > 0.05f && Vector2.Dot(Vector2.Normalize(approach), leap.Direction) >= RollTurn && graph.CanStroll(from, stand)
+            return approach.Length() > 0.05f && Vector2.Dot(Vector2.Normalize(approach), leap.Direction) >= RollTurn && CanShorten(from, stand)
                 ? leap with { Stand = stand, Speed = graph.Speed }
                 : null;
         }
@@ -365,7 +377,7 @@ public sealed class RoutePlanner
             var half = JumpPhysics.Acceleration * leap.Seconds;
             var speed = MathF.Sqrt(half * half + 2 * JumpPhysics.Acceleration * offset.Length()) - half;
             var lift = from + new Vector3(direction.X, 0, direction.Y) * (JumpPhysics.RunUp(speed) + DirectSpare);
-            if (speed < MinDirect || speed > graph.Speed || graph.Nearest(lift, DirectReach, DirectHeight) is null || !graph.CanStroll(from, lift))
+            if (speed < MinDirect || speed > graph.Speed || graph.Nearest(lift, DirectReach, DirectHeight) is null || !CanShorten(from, lift))
                 return null;
 
             // 前面的路要一直走到 from，后面不再回站位。
@@ -391,7 +403,7 @@ public sealed class RoutePlanner
             var next = anchor + 1;
             for (var i = points.Count - 1; i > next; i--)
             {
-                if (Vector3.Distance(points[anchor], points[i]) < MaxPull && graph.CanStroll(points[anchor], points[i]) && !CrossesPad(points[anchor], points[i]))
+                if (Vector3.Distance(points[anchor], points[i]) < MaxPull && CanShorten(points[anchor], points[i]))
                     next = i;
             }
 
@@ -400,6 +412,24 @@ public sealed class RoutePlanner
         }
 
         return result;
+    }
+
+    // Pull must not straighten a detour back through the obstacle that prompted
+    // it. Only reject shortcuts. Original graph edges remain usable on a narrow path.
+    private bool CanShorten(Vector3 from, Vector3 to)
+    {
+        var offset = to - from;
+        float lengthSquared = offset.LengthSquared();
+        if (lengthSquared > 1e-6f)
+        {
+            foreach (var spot in walkHazards)
+            {
+                float t = Vector3.Dot(spot - from, offset) / lengthSquared;
+                if (t > 0 && t < 1 && Vector3.DistanceSquared(from + t * offset, spot) < TroubleRadius * TroubleRadius)
+                    return false;
+            }
+        }
+        return graph.CanStroll(from, to) && !CrossesPad(from, to);
     }
 
     private bool CrossesPad(Vector3 from, Vector3 to)

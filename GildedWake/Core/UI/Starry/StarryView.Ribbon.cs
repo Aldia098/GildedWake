@@ -94,9 +94,9 @@ public partial class PluginUI
             if (over) ImGui.SetTooltip("关闭窗口，任务继续运行");
         }
 
-        private static void Heart(Vector2 at, float size, uint color)
+        private static void Heart(Vector2 at, float size, uint color, float scale)
         {
-            float d = Math.Max(1, MathF.Floor(size / 8));
+            float d = MathF.Round(Math.Max(1, MathF.Floor(size / 8)) * 8 * scale) / 8;
             var p = Vector2.Round(at + (new Vector2(size) - new Vector2(8, 7) * d) * .5f);
             Fill(p + new Vector2(1, 0) * d, new Vector2(2, 1) * d, color);
             Fill(p + new Vector2(5, 0) * d, new Vector2(2, 1) * d, color);
@@ -131,7 +131,7 @@ public partial class PluginUI
                 right -= Measure(str) + gap;
                 Label(new(right, y), str, tint);
                 right -= icon;
-                if (heart) Heart(new(right, y), e, tint);
+                if (heart) Heart(new(right, y), e, tint, !Calm && !state.Held && state.Stamina <= 15 ? Pulse() : 1);
             }
             Stat(state.Readout, Gold, true);
             if (state.Stamina is float stamina)
@@ -191,19 +191,6 @@ public partial class PluginUI
             }
             _lastWalkFrame = now;
             return _previousPlatform + (_lastPlatform - _previousPlatform) * Math.Clamp((now - _lastLandingAt) / 285f, 0f, 1f);
-        }
-
-        private void Unfold(Vector2 origin, float w, float h)
-        {
-            long dt = Clock - _openedRibbonAt;
-            if (Calm || dt is < 0 or >= 210) return;
-            // A quick stepped reveal from the title down, without scaling the pixel art.
-            float start = MathF.Round(h * ((dt / 30 + 1) / 7f));
-            if (start >= h) return;
-            var edge = origin + new Vector2(0, start);
-            Fill(edge, new(w, h - start), Night);
-            Fill(edge, new(w, 2), Gold);
-            Fill(edge - new Vector2(0, 2), new(w, 2), Ink);
         }
 
         private static int DeckHeight(int i, int mode)
@@ -299,19 +286,13 @@ public partial class PluginUI
             return held ? ImGui.GetIO().MouseDelta.X : 0;
         }
 
-        public float Ribbon(RibbonStatus state)
+        private void RibbonContent(RibbonStatus state, Vector2 p, float w, float h, float top, float bar)
         {
-            var p = Vector2.Round(Cursor);
-            var size = ImGui.GetContentRegionAvail();
-            float w = Math.Max(1, MathF.Floor(size.X)), h = Math.Max(1, MathF.Floor(size.Y));
-            float bar = MathF.Max(4, MathF.Round(Em * .375f));
-            float top = MathF.Round(Math.Min(Em * 2.4f, h * .35f));
             var scene = p + new Vector2(0, top);
             Fill(p, new(w, h), Night);
             RibbonHeader(state, p, w, top);
             var sceneHeight = Math.Max(1, h - top - bar);
             RibbonScene(state, scene, w, sceneHeight);
-            Unfold(scene, w, sceneHeight);
             var baseLine = p + new Vector2(0, h - bar);
             if (state.Progress.HasValue)
             {
@@ -325,6 +306,27 @@ public partial class PluginUI
                 for (int i = 1; i < 10; i++) Fill(baseLine + new Vector2(MathF.Round(w * i / 10), 0), new(2, bar), Night, 205);
             }
             Inlay(p - new Vector2(3), new(w + 6, h + 6), state.Won ? Gold : Line, true);
+        }
+
+        public float Ribbon(RibbonStatus state)
+        {
+            var p = Vector2.Round(Cursor);
+            var size = ImGui.GetContentRegionAvail();
+            float w = Math.Max(1, MathF.Floor(size.X)), h = Math.Max(1, MathF.Floor(size.Y));
+            float bar = MathF.Max(4, MathF.Round(Em * .375f));
+            float top = MathF.Round(Math.Min(Em * 2.4f, h * .35f));
+            long age = Clock - _openedRibbonAt;
+            bool reveal = !Calm && age is >= 0 and < 210;
+            if (reveal)
+            {
+                // Six steps reveal the drawing without moving the title buttons.
+                float t = Steps(age, 210, 6);
+                float x = Math.Max(0, w * .04f * (1 - t) - 8 * Unit * t);
+                float bottom = Math.Max(0, h * .8f * (1 - t) - 8 * Unit * t);
+                ImGui.GetWindowDrawList().PushClipRect(p + new Vector2(x, 0), p + new Vector2(w - x, h - bottom), true);
+            }
+            try { RibbonContent(state, p, w, h, top, bar); }
+            finally { if (reveal) ImGui.GetWindowDrawList().PopClipRect(); }
 
             var widthChange = RibbonHandle(p, w, h);
             // Leave room for both title buttons and the resize handle.

@@ -222,9 +222,10 @@ internal static unsafe partial class GoldSaucerGateRunner
 
     private static void TickCore()
     {
-        // A failed navigation session cannot accept any more routes. Release the
-        // tour on its next tick, outside the route callback that reported the error.
-        if (!MappingTheRealm.Available || !Svc.ClientState.IsLoggedIn || characterId == 0 || Svc.PlayerState.ContentId != characterId)
+        // Release the tour outside navigation callbacks. A movement takeover
+        // must never schedule another NPC approach after the route retry delay.
+        if (!MappingTheRealm.Available || MappingTheRealm.InterruptedThisFrame ||
+            !Svc.ClientState.IsLoggedIn || characterId == 0 || Svc.PlayerState.ContentId != characterId)
         {
             Stop();
             return;

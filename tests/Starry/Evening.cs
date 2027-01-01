@@ -104,7 +104,7 @@ public unsafe partial class PluginUI
         }
         public IReadOnlyList<(uint Id, string Text)> Words = [];
         public RaisingMode Mode = RaisingMode.OnlyRace;
-        public bool Finished, NeedPair, OneFeed, Blocked, Busy;
+        public bool Finished, NeedPair, RetiringPair, OneFeed, Blocked, Busy;
         public uint First, LastName;
         public byte Colour;
         public readonly RetirementReview Review = new();
@@ -167,11 +167,17 @@ public unsafe partial class PluginUI
             }
             else
             {
-                var pair = new PairInfo(new("父鸟　G9 · #1", "橡果棕", 0x925A1C, () => "父鸟证书"),
-                    new("母鸟　G9 · #2", "苍白灰", 0xADAAA4, () => "母鸟证书"), "56.25%", "50%", "50%", "登记与羽色概率");
-                var consent = Review.Bind($"{Colour}/{Numbers.GetValueOrDefault("covers", 4)}/{Toggles.Contains("perfect")}");
-                view.ReviewPair(new(new(pair, null, null), [], ["预计配种费　6,525 金币", "本次上限　50,000 金币"], null,
-                    "更换赛鸟前需确认退役。", consent,
+                var pair = RetiringPair
+                    ? new PairInfo(new("父鸟　G9 · 背包 3-22", "素雪白", 0xE4DFD0, () => "配种 ×1"),
+                        new("母鸟　G9 · 背包 4-28", "橡果棕", 0x925A1C, () => "退役 ×8"), "56.25%", "50%", "28.13%", "已比较 539 组")
+                    : new PairInfo(new("父鸟　G9 · #1", "橡果棕", 0x925A1C, () => "父鸟证书"),
+                        new("母鸟　G9 · #2", "苍白灰", 0xADAAA4, () => "母鸟证书"), "56.25%", "50%", "28.13%", "登记与羽色概率");
+                var consent = Review.Bind($"{Colour}/{Numbers.GetValueOrDefault("covers", 4)}/{Toggles.Contains("perfect")}/{RetiringPair}");
+                StablePrice[] costs = [new("预计配种费", RetiringPair ? 3480 : 9071, Note: "按这对亲鸟估算，不含传送费"),
+                    new("本次上限", RetiringPair ? 41760 : 13920, RetiringPair ? 35400 : 0)];
+                view.ReviewPair(new(new(pair, null, null),
+                    RetiringPair ? ["下一步　在陆行鸟广场的竞赛陆行鸟训练师处让你的陆行鸟退役。此操作无法撤销。"] : [],
+                    costs, null, "未达标的新鸟会在 40 级后永久退役。达标后练到 50 级并保留。", consent,
                     new("StartGoal", "开始配种与巡回", consent.On ? () => Touch("startPair") : null, true),
                     new(null, "下一步", new("SingleErrand", "前往", () => Touch("single")))), docs);
             }

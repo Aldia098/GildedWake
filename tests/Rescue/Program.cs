@@ -26,6 +26,13 @@ if (args.Length > 0)
     }
 }
 
+// Measured manual platform positions and the floor beneath the tower. They
+// check scene alignment, not whether the automation caused any of these falls.
+var samples = new (Vector3 Platform, Vector3 Ground)[] {
+    (new(32.062f, 26.602f, 72.577f), new(23.381f, 4f, 74.916f)),
+    (new(27.246f, 15.683f, 48.519f), new(24.662f, 5.531f, 51.362f)),
+    (new(33.928f, 27.326f, 71.936f), new(40.129f, 4f, 71.268f))
+};
 var plans = 0;
 foreach (var site in new[] { RescueSite.Corel, RescueSite.Colossus })
 {
@@ -52,7 +59,21 @@ foreach (var site in new[] { RescueSite.Corel, RescueSite.Colossus })
             return path!;
         }
         var route = Plan(data.Course.Start);
+        if (site == RescueSite.Colossus)
+        {
+            var arrival = new Vector3(41.7732f, 13.0768f, 52.9709f);
+            Check(Vector3.Distance(data.Course.Start, arrival) < .35f, "actual entry height");
+            Check(Plan(arrival).Jumps > 0, "route at registration arrival");
+            foreach (var sample in samples)
+            {
+                Check(data.Graph.Nearest(sample.Platform, .8f, .3f) != null, "measured platform " + sample.Platform);
+                Check(Plan(sample.Platform).Jumps > 0, "can resume on real platform");
+                Check(!site.NearCourse(sample.Ground) &&
+                    planner.Plan(sample.Ground, new HashSet<int>(), 540)?.ReachesGoal != true, "floor is outside");
+            }
+        }
         Check(route.Seconds > 1 && route.Jumps >= 2 && route.Trophies.Count == 0, "not a trophy map");
+        StartChecks.Run(site, data, jog, Check);
         var feet = data.Course.Start;
         int landed = 0;
         foreach (var (leg,i) in route.Legs.Select((v,i)=>(v,i)))
@@ -88,8 +109,46 @@ var posted = new RescueEvent(RescueSite.Corel, 1600, false, false);
 var joined = posted with {Joined = true};
 var won = joined with {Finished = true};
 RescueFlow New(bool tour = true) => new(81, tour, tour ? 1570 : long.MaxValue);
-RescueStep Act(RescueFlow f, RescueEvent e, long now = 1110, bool off = false, bool retry = true, bool closing = false, bool loading = false, ulong player = 81, uint zone = 144, bool manual = false, bool talk = false)
-    => f.Decide(player, zone, now, e, loading, manual, closing, retry, off, talk);
+RescueStep Act(RescueFlow f, RescueEvent e, long now = 1110, bool off = false, bool retry = true, bool closing = false, bool loading = false, ulong player = 81, uint zone = 144, bool manual = false, bool talk = false, bool moving = false)
+    => f.Decide(player, zone, now, e, loading, manual, closing, retry, off, talk, moving);
+
+var tower = new RescueEvent(RescueSite.Colossus, 1600, true, false);
+var outside = tower with { Joined = false };
+foreach (var byKey in new[] { false, true })
+{
+    var tour = New();
+    Check(Act(tour, outside, 1000, off: true) == Approach, "tour to desk");
+    tour.Accepted(false);
+    Check(Act(tour, tower, 1001, off: true) == Climb && Act(tour, tower, 1012) == Climb, "entry and wait");
+    foreach (var t in new[] { 1130, 1181, 1327 })
+    {
+        if (byKey)
+        {
+            tour.TakeOver(thisClimb: true);
+            Check(Act(tour, tower, t - 6) == Manual && Act(tour, outside, t - 1) == Manual, "no midair interference");
+            Check(Act(tour, tower, t, off:true, moving:true) == Manual &&
+                  Act(tour, outside, t + 3, off:true, moving:true) == Manual, "do not fight player controls");
+        }
+        Check(Act(tour, tower, t + 4, off:true) == Hold && Act(tour, outside, t + 6, off:true) == Retry, "fall after release");
+        Check(!tour.Manual && Act(tour, tower, t + 7, off:true) == Approach &&
+              Act(tour, outside, t + 8, off:true) == Approach, "ignore lagging joined flag on floor");
+        Check(tour.CanAccept(t + 9, true, false, true), "retry allowed once");
+        tour.Accepted(true);
+        Check(Act(tour, tower, t + 10, off:true) == Approach && !tour.CanAccept(t + 10, true, false, true),
+            "wait until arrival without duplicate signup");
+        Check(Act(tour, tower, t + 11) == Climb, "rejoin at entry, same event");
+    }
+    Check(tour.Retries == 3 && Act(tour, outside, 1400, off:true) == Hold &&
+          Act(tour, outside, 1402, off:true) == Lost, "no fourth attempt");
+}
+foreach (var mode in new[] { "explicit", "disabled", "closing", "late", "local" })
+{
+    var tour = mode == "local" ? new RescueFlow(81, false, long.MaxValue, true) : New();
+    Check(Act(tour, tower) == Climb, "enter before takeover");
+    tour.TakeOver(thisClimb: mode != "explicit");
+    Check(Act(tour, outside, mode == "late" ? 1571 : 1150, off:true, retry:mode != "disabled",
+        closing:mode == "closing") == Cancel && tour.Retries == 0, "takeover respects " + mode);
+}
 
 var localRescue = new RescueFlow(81, false, long.MaxValue, hereOnly: true);
 Check(Act(localRescue, posted) == Cancel && !localRescue.CanAccept(1110,false,false,true),"local entry cannot approach or register");

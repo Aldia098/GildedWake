@@ -3,7 +3,9 @@ using Dalamud.Hooking;
 using Dalamud.Utility.Signatures;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
+using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using MappingTheRealm.Navigation.Terrain;
 using System;
 using System.Numerics;
@@ -47,7 +49,26 @@ internal sealed unsafe class ClientControls : IDisposable
     private float groundInputScale;
     private float yaw, pitch;
 
-    internal bool UserInput { get; private set; }
+    private readonly RouteInput movement = new();
+
+    internal RouteInputState ReadInput(long now, Vector3 position) =>
+        movement.Consume(now, position, destination, movement.Pending && HasMovementCommand());
+
+    // Read the game's movement bindings on the framework thread, never inside
+    // the movement callback. Use the same stick threshold as the race driver.
+    internal static bool HasMovementCommand()
+    {
+        var input = UIInputData.Instance();
+        return input != null && (MathF.Abs(input->GetAxisInput(3)) >= 40 ||
+            MathF.Abs(input->GetAxisInput(4)) >= 40 ||
+            input->IsInputIdDownIgnoreGamepadModifier(InputId.MOVE_FORE) ||
+            input->IsInputIdDownIgnoreGamepadModifier(InputId.MOVE_BACK) ||
+            input->IsInputIdDownIgnoreGamepadModifier(InputId.MOVE_LEFT) ||
+            input->IsInputIdDownIgnoreGamepadModifier(InputId.MOVE_RIGHT) ||
+            input->IsInputIdDownIgnoreGamepadModifier(InputId.MOVE_STRIFE_L) ||
+            input->IsInputIdDownIgnoreGamepadModifier(InputId.MOVE_STRIFE_R));
+    }
+
     internal (Vector3 Target, float Scale, bool Walking) RecordedInput
     {
         get
@@ -101,7 +122,7 @@ internal sealed unsafe class ClientControls : IDisposable
 
     private void SetMovement(bool enabled)
     {
-        if (!enabled) UserInput = false;
+        if (!enabled) movement.Reset();
         Toggle(ground, enabled);
         Toggle(flight, enabled);
     }
@@ -119,13 +140,13 @@ internal sealed unsafe class ClientControls : IDisposable
         if (state == ControlState.Released)
         {
             destination = position;
-            UserInput = false;
+            movement.Reset();
             return;
         }
 
         state = ControlState.Releasing;
         destination = position;
-        UserInput = false;
+        movement.Reset();
         RestoreWalking();
         Exception? failure = null;
         Disable(camera, ref failure);
@@ -187,10 +208,9 @@ internal sealed unsafe class ClientControls : IDisposable
     private void AdjustGround(void* controller, float* left, float* forward, float* turn, byte* strafe, byte* flags, byte additive)
     {
         ground.Original(controller, left, forward, turn, strafe, flags, additive);
-        if (state != ControlState.Driving) return;
-        UserInput = *left != 0 || *forward != 0;
-        if (additive != 0 || !canMove(controller) || !canTurn(controller) || UserInput) return;
-        if (Resolve(false) is not { } input) return;
+        // Additive calls can already contain the steering written on the base pass.
+        if (state != ControlState.Driving || additive != 0 || !canMove(controller) || !canTurn(controller)) return;
+        if (!movement.CanSteer(*left, *forward) || Resolve(false) is not { } input) return;
         *left = input.Left * groundInputScale;
         *forward = input.Forward * groundInputScale;
     }
@@ -199,8 +219,7 @@ internal sealed unsafe class ClientControls : IDisposable
     {
         flight.Original(controller, axes);
         if (state != ControlState.Driving) return;
-        UserInput = axes->Forward != 0 || axes->Left != 0 || axes->Up != 0;
-        if (UserInput || Resolve(true) is not { } input) return;
+        if (!movement.CanSteer(axes->Left, axes->Forward, axes->Up) || Resolve(true) is not { } input) return;
         axes->Left = input.Left;
         axes->Forward = input.Forward;
         axes->Up = input.Up;
@@ -209,7 +228,7 @@ internal sealed unsafe class ClientControls : IDisposable
     private void AdjustCamera(Camera* view, int mode, float horizontal, float vertical)
     {
         camera.Original(view, mode, horizontal, vertical);
-        if (mode != 0 || state != ControlState.Driving || view == null) return;
+        if (mode != 0 || state != ControlState.Driving || movement.Pending || view == null) return;
         var framework = Framework.Instance();
         if (framework == null) return;
         var elapsed = framework->FrameDeltaTime;

@@ -405,7 +405,7 @@ internal static unsafe class TriadSpareCards
             deadlineUtc = DateTime.UtcNow.AddMinutes(LimitMinutes);
             route = position == Vector3.Zero
                 ? Task.CompletedTask
-                : MappingTheRealm.PathToInteractable(GoldSaucerTerritoryId, position, CardSquareTraderId);
+                : MappingTheRealm.PathToInteractable(GoldSaucerTerritoryId, position, CardSquareTraderId, Stop);
         }
         else if (route is { IsCompleted: true })
         {

@@ -179,7 +179,7 @@ public partial class PluginUI
                 if (ImGui.IsItemVisible())
                 {
                     Tile(cell, new(col, h), hover);
-                    Art(StarNavigation.Symbol(entry), cell + new Vector2(7, 6) * u, new(32 * u));
+                    HoverArt(StarNavigation.Symbol(entry), cell + new Vector2(7, 6) * u, new(32 * u), hover);
                     var label = Ellipsis(entry.Label, (dims.X - (running ? 60 : 49) * u) * 16 / 15);
                     Print(cell + new Vector2(46, 15) * u, label, hover ? finish.Sun : Ink, 15f / 16);
                     if (hover && label != entry.Label) ImGui.SetTooltip(entry.Label);

@@ -172,7 +172,7 @@ internal static unsafe class TriadCupPrize
         }
         else if (route == null && Player.Interactable && !MappingTheRealm.IsPathing())
         {
-            route = MappingTheRealm.PathToInteractable(CardSquareTerritoryId, CardSquarePosition, TriadBattlehallCup.RecordkeeperBaseId);
+            route = MappingTheRealm.PathToInteractable(CardSquareTerritoryId, CardSquarePosition, TriadBattlehallCup.RecordkeeperBaseId, Stop);
         }
         else if (route is { IsCompleted: true })
         {

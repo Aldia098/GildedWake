@@ -112,7 +112,8 @@ public sealed class Autopilot : IDisposable
     private Task<Route?>? planning;
     private RoutePlanner? planner;
     private float speed;
-    private int failures;
+    private RunReport report = new();
+    private Vector3 plannedFrom;
     private readonly Dictionary<int, int> attempts = [];
     private (int Trophy, Leg.Jump Jump)? doubtful;
     private bool padFailed;
@@ -145,7 +146,8 @@ public sealed class Autopilot : IDisposable
     /// <summary>碰过但游戏没记上的奖牌。</summary>
     public IReadOnlySet<int> Missed => missed;
 
-    public int Failures => failures;
+    public int Failures => report.Total;
+    public string RoundSummary => $"奖牌 {collected.Count} 枚 · {report.Summary}";
 
     /// <summary>优先用游戏里的倒计时；读不到时按进场时间推算。</summary>
     public float RemainingSeconds => CourseReader.TimeLeft ?? MathF.Max(0, RoundSeconds - (float)roundClock.Elapsed.TotalSeconds);
@@ -187,7 +189,7 @@ public sealed class Autopilot : IDisposable
         plannedAt = 0;
         returns = 0;
         verifyClock.Restart();
-        failures = 0;
+        report = new RunReport();
         attempts.Clear();
         doubtful = null;
         hop = null;
@@ -216,6 +218,7 @@ public sealed class Autopilot : IDisposable
         runner.Cancel();
         CollisionCapture.ForceStreaming(default, -1);
         Enter(LeapPhase.Finished, reason);
+        Svc.Log.Information($"[跳跳乐] 关卡 {content}，{(Completed ? "已结算" : reason)}，{RoundSummary}，回收奖牌 {returns} 趟");
     }
 
     public void Dispose() => Stop();
@@ -267,7 +270,7 @@ public sealed class Autopilot : IDisposable
             case LeapPhase.Gate:
                 UpdateGate(player.Position);
                 break;
-            case LeapPhase.Building when building is { IsCompleted: true } && still.Elapsed.TotalSeconds >= StillSeconds:
+            case LeapPhase.Building when building is { IsCompleted: true } && !Jumping && still.Elapsed.TotalSeconds >= StillSeconds:
                 if (building.IsFaulted)
                 {
                     Svc.Log.Error(building.Exception, "生成路线图失败");
@@ -384,11 +387,12 @@ public sealed class Autopilot : IDisposable
         // 没拿到的都会排进这次规划，不用再为它们重算。
         replanDue = false;
         plannedAt = verifyClock.Elapsed.TotalSeconds;
+        plannedFrom = position;
         planning = Task.Run(() =>
         {
-            if (suspect is var (trophy, jump) && current.Plan(position, done.Append(trophy).ToHashSet(), budget) is { } without && !RoutePlanner.Repeats(without, jump))
+            if (suspect is var (trophy, jump) && current.Plan(position, done.Append(trophy).ToHashSet(), budget) is { ReachesGoal: true } without && !RoutePlanner.Repeats(without, jump))
             {
-                Journal.Write($"奖牌 {trophy} 连续 {TrophyAttempts} 次没跳到，放弃它");
+                Journal.Write($"前往奖牌 {trophy} 的同一落点已失败 {TrophyAttempts} 次，改走能到终点的路线");
                 current.GiveUp(trophy);
                 return without;
             }
@@ -404,6 +408,15 @@ public sealed class Autopilot : IDisposable
         {
             Svc.Log.Error(planning.Exception, "规划路线失败");
             Stop("规划路线失败，详情见日志");
+            return;
+        }
+
+        // The game can return us to the start while the route worker is running.
+        // Never steer towards an obsolete first waypoint or count a second miss.
+        if (Jumping || Vector3.DistanceSquared(position, plannedFrom) > 0.25f)
+        {
+            still.Restart();
+            Enter(LeapPhase.Recovering, "位置已变化，等待落稳");
             return;
         }
 
@@ -425,8 +438,8 @@ public sealed class Autopilot : IDisposable
         noRoute.Reset();
         Route = route;
         Journal.Write($"路线：{route.Trophies.Count} 个奖牌，终点 {route.ReachesGoal}，{route.Jumps} 跳，约 {route.Seconds:F0} 秒；剩余 {RemainingSeconds:F0} 秒（{(CourseReader.TimeLeft is null ? "推算" : "游戏倒计时")}）");
-        // 回去再拿不算失误，另起一个文件名，免得盖掉前面的轨迹。
-        runner.Start(route.Legs, speed, $"leap{content}-{failures:D2}{(returns > 0 ? $"-r{returns}" : string.Empty)}");
+        // 回去再拿奖牌单独计数。
+        runner.Start(route.Legs, speed, $"leap{content}-{Failures:D2}{(returns > 0 ? $"-r{returns}" : string.Empty)}");
         Enter(LeapPhase.Running, RunningMessage(route));
     }
 
@@ -464,14 +477,14 @@ public sealed class Autopilot : IDisposable
                 Stop("能拿的奖牌都拿了，但到不了终点");
                 break;
             case RunState.Failed:
-                failures++;
+                report.Record(runner.Problem);
+                Svc.Log.Information($"[跳跳乐] 关卡 {content}，第 {Failures} 次中断，{runner.FailedLeg}，{runner.Failure}，已获 {collected.Count} 枚，剩余 {RemainingSeconds:F0} 秒");
                 if (runner.Current is Leg.Jump jump)
                 {
                     planner!.ReportFailure(jump);
                     // 已经碰过的不是这一跳要去拿的：等确认的，和没记上、还没专门回去拿的。
                     var next = Route!.Trophies.FirstOrDefault(index => !collected.Contains(index) && !pending.ContainsKey(index) && (!missed.Contains(index) || retried.Contains(index)), -1);
-                    attempts[next] = attempts.GetValueOrDefault(next) + 1;
-                    if (next >= 0 && attempts[next] >= TrophyAttempts)
+                    if (report.MissedLanding(next, jump.Leap.Landing) >= TrophyAttempts)
                         doubtful = (next, jump);
                 }
                 else if (runner.Current is Leg.Ride ride)
@@ -550,9 +563,9 @@ public sealed class Autopilot : IDisposable
     private void UpdateRecovering(Vector3 position)
     {
         movement.Drive(null);
-        if (failures > MaxFailures || RemainingSeconds < ReserveSeconds)
+        if (Failures >= MaxFailures || RemainingSeconds < ReserveSeconds)
         {
-            Stop(failures > MaxFailures ? "失败次数太多，已停止" : "时间不够了，已停止");
+            Stop(Failures >= MaxFailures ? "失败次数太多，已停止" : "时间不够了，已停止");
             return;
         }
 
@@ -569,7 +582,7 @@ public sealed class Autopilot : IDisposable
             return;
         }
 
-        if (still.Elapsed.TotalSeconds >= StillSeconds)
+        if (!Jumping && still.Elapsed.TotalSeconds >= StillSeconds)
             BeginPlan(position);
     }
 

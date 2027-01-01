@@ -12,7 +12,7 @@ internal sealed record RescueSite(byte Location, string Key, string Name, uint E
     internal static readonly RescueSite Corel = new(3, "Corel", "科瑞尔山 · 圆形广场",
         4982056, 4982057, new(-17.273f, 3.283f, -83.233f), new(-34.6896f, 18.0247f, -58.1259f), 5.66f);
     internal static readonly RescueSite Colossus = new(1, "Colossus", "巨人柱 · 奇妙广场",
-        4982059, 4982058, new(49.601f, 4f, 45.089f), new(29.5436f, 31.3003f, 57.9532f), 14.36f);
+        4982059, 4982058, new(49.601f, 4f, 45.089f), new(29.5436f, 31.3003f, 57.9532f), 13.077f);
 
     internal static RescueSite? Identify(byte location, uint marker)
     {
@@ -24,7 +24,7 @@ internal sealed record RescueSite(byte Location, string Key, string Name, uint E
 
     internal bool OnSummit(Vector3 pos) => Math.Abs(pos.Y - Summit.Y) <= 1.25f && Vector3.Distance(pos, Summit) <= 3.2f;
     internal bool AtDesk(Vector3 pos) => Math.Abs(pos.Y - Desk.Y) < 3f && Vector3.Distance(pos, Desk) < 6f;
-    internal bool NearCourse(Vector3 pos) => pos.Y > Floor - 1.8f && pos.Y < Summit.Y + 5f &&
+    internal bool NearCourse(Vector3 pos) => pos.Y > Floor - 1f && pos.Y < Summit.Y + 5f &&
         new Vector2(pos.X - Summit.X, pos.Z - Summit.Z).LengthSquared() < 21 * 21;
 
     internal bool ExpectedNpc(bool chick, uint npc, Vector3 pos) => chick
@@ -59,17 +59,26 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
     internal bool Entered { get; private set; }
     internal bool SpokeToChick { get; set; }
     internal bool Manual { get; private set; }
-    internal void TakeOver() => Manual = Entered && !SpokeToChick;
+    // Directional input gives the player this climb. The explicit button gives
+    // them the whole session, including what happens after a fall.
+    internal bool ManualAttempt { get; private set; }
+    internal void TakeOver(bool thisClimb = false)
+    {
+        if (!Entered || SpokeToChick || Manual) return;
+        Manual = true;
+        ManualAttempt = thisClimb && !hereOnly;
+        lost = -1;
+    }
     internal bool Resume(ulong character, long now, RescueEvent live)
     {
         if (!Manual || character != owner || live.End != End || now >= End || live.Site != Site ||
             !live.Joined || live.Finished) return false;
-        Manual = false;
+        Manual = ManualAttempt = false;
+        lost = -1;
         return true;
     }
     private long missing = -1;
     private long lost = -1;
-    private bool awaitingReentry;
     private bool retryPending;
     private bool accepted;
 
@@ -85,14 +94,14 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
         // A manual attempt may have happened before this controller was started.
         if (again && !retryPending) Retries++;
         accepted = true;
-        retryPending = false;
+        // Keep retryPending until a joined player is actually back on the course.
     }
 
     internal static bool ExactQuestion(string shown, string expected) =>
         !string.IsNullOrWhiteSpace(expected) && string.Equals(shown.Trim(), expected.Trim(), StringComparison.Ordinal);
 
     internal RescueStep Decide(ulong player, uint zone, long now, RescueEvent e, bool loading,
-        bool giveBack, bool finishOnly, bool allowRetry, bool groundedOffCourse, bool ownDialogue)
+        bool giveBack, bool finishOnly, bool allowRetry, bool groundedOffCourse, bool ownDialogue, bool moving = false)
     {
         if (player == 0 || player != owner || giveBack) return RescueStep.Cancel;
         if (loading) return RescueStep.Hold;
@@ -121,14 +130,20 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
             return now - missing < 5 ? RescueStep.Hold : RescueStep.Interrupted;
         }
         missing = -1;
-        if (Manual) return e.Joined && !groundedOffCourse ? RescueStep.Manual : RescueStep.Cancel;
         var mayEnter = !finishOnly && now < latestEntry && End - now > Margin;
-        if (awaitingReentry)
+        if (Manual)
+        {
+            if (e.Joined && !groundedOffCourse) { lost = -1; return RescueStep.Manual; }
+            if (!ManualAttempt || !allowRetry || !mayEnter || Retries >= RetryLimit) return RescueStep.Cancel;
+            // Never steer back while the player is still moving or in mid-air.
+            if (!groundedOffCourse || moving) { lost = -1; return RescueStep.Manual; }
+        }
+        if (retryPending && (!e.Joined || groundedOffCourse))
         {
             if (!mayEnter || !allowRetry) return RescueStep.Lost;
-            if (!e.Joined) awaitingReentry = false;
-            else if (!groundedOffCourse) awaitingReentry = false;
-            else return RescueStep.Approach;
+            // IsJoined can lag behind a fall and can flicker during the walk back.
+            // Only the platform, not a stale flag at ground level, ends the retry.
+            return RescueStep.Approach;
         }
         if (e.Joined && (!Entered || !groundedOffCourse))
         {
@@ -137,7 +152,6 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
             lost = -1;
             return RescueStep.Climb;
         }
-        if (!Entered && retryPending && !allowRetry) return RescueStep.Lost;
         if (!Entered) return mayEnter ? RescueStep.Approach : RescueStep.Expired;
         // Filter momentary director/height changes during a fall or the final conversation.
         if (lost < 0) lost = now;
@@ -145,11 +159,11 @@ internal sealed class RescueFlow(ulong owner, bool tour, long latestEntry, bool 
         if (SpokeToChick) return RescueStep.Unconfirmed;
         if (!allowRetry || !mayEnter || Retries >= RetryLimit) return RescueStep.Lost;
         Retries++;
+        Manual = ManualAttempt = false;
         retryPending = true;
         accepted = false;
         Entered = false;
         lost = -1;
-        awaitingReentry = e.Joined;
         return RescueStep.Retry;
     }
 

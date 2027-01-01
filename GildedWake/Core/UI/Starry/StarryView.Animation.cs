@@ -108,11 +108,6 @@ public partial class PluginUI
 
         private void Painting(NavItem key, Vector2 pos, Vector2 box)
         {
-            Fill(pos, box, Night);
-            DotPaper(pos, box);
-            float width = MathF.Floor(Math.Min(box.X - 4, (box.Y - 4) * 160 / 112));
-            var size = new Vector2(width, MathF.Floor(width * 112 / 160));
-            var corner = pos + (box - size) * .5f;
             var art = key switch
             {
                 NavItem.ChocoboRacing => Race.Poster,
@@ -120,6 +115,16 @@ public partial class PluginUI
                 _ => StarNavigation.Find(key).Art
             };
             int pose = key == NavItem.Cliffhanger && RescuePose >= 0 ? RescuePose : StageFrame;
+            Painting(art, pos, box, pose);
+        }
+
+        private void Painting(string art, Vector2 pos, Vector2 box, int pose)
+        {
+            Fill(pos, box, Night);
+            DotPaper(pos, box);
+            float width = MathF.Floor(Math.Min(box.X - 4, (box.Y - 4) * 160 / 112));
+            var size = new Vector2(width, MathF.Floor(width * 112 / 160));
+            var corner = pos + (box - size) * .5f;
             Art("stage-" + art, corner, size, frame: pose);
             Inlay(pos, box, Line, false);
         }

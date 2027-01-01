@@ -38,6 +38,7 @@ internal static class StandingSpot
         List<Vector3> cutOff = [];
         do
         {
+            token.ThrowIfCancellationRequested();
             // MappingTheRealm can end a flight before it knows the floor there.
             if (isBuilding())
             {
@@ -46,11 +47,13 @@ internal static class StandingSpot
 
             foreach (Vector3 spot in look().Where(spot => cutOff.All(other => Vector3.Distance(other, spot) > CutOff)))
             {
+                token.ThrowIfCancellationRequested();
                 bool reachable = await canReach(spot);
                 token.ThrowIfCancellationRequested();
                 if (reachable)
                 {
                     await stand(spot);
+                    token.ThrowIfCancellationRequested();
                     return;
                 }
 

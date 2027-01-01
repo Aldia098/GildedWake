@@ -68,7 +68,7 @@ public partial class PluginUI
                 Fill(origin + new Vector2(d, d), new(18 * d, 8 * d), tint);
                 Fill(origin + new Vector2(0, 2 * d), new(20 * d, 6 * d), tint);
                 Fill(origin + new Vector2(2 * d, 9 * d), new(16 * d, d), enabled ? 0x409D9Du : Ocean);
-                var knob = origin + new Vector2(enabled ? 12 * d : 2 * d, 2 * d);
+                var knob = origin + new Vector2(MathF.Round((2 + 10 * SwitchPosition(key, enabled)) * d), 2 * d);
                 Fill(knob, new(6 * d, 6 * d), enabled ? Night : Ink);
                 Fill(knob + new Vector2(0, 6 * d), new(6 * d, d), enabled ? 0x68C9C3u : Ocean);
                 if (over && run.Arrival.Hint != null) ImGui.SetTooltip(run.Arrival.Hint);

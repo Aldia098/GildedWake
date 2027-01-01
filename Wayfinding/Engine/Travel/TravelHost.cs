@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Plugin;
 using MappingTheRealm.Ipc;
+using MappingTheRealm.Navigation.Movement;
 using MappingTheRealm.WorldTravel.Enums;
 
 using Mender = (uint BaseId, string Name, uint TerritoryId, System.Numerics.Vector3 Position);
@@ -247,9 +248,17 @@ internal sealed partial class TravelHost : IDisposable
         }
     }
 
-    internal void RecordInputStop(Vector3 position) =>
-        Volatile.Read(ref latestReport)?.Record("Stopped by movement input",
-            $"The character was moved by hand or by another plugin at {position}. \"Cancel on manual movement\" is on.", updateStatus: false);
+    internal void RecordInputStop(Vector3 position, RouteInputState input)
+    {
+        // Cancel the entire request, not just the current ground candidate.
+        var report = Volatile.Read(ref latestReport);
+        StopActiveRoute();
+        var reason = input == RouteInputState.MovementCommand
+            ? "检测到移动指令，已交还控制"
+            : "其他移动输入持续占用且未向目标前进，已停止寻路";
+        report?.Record("Stopped by movement input", $"{reason} · {position}", updateStatus: false);
+        Svc.Log.Information("[夜航] {Reason} · {Position}", reason, position);
+    }
 
     private async Task<T> ExecuteRouteAsync<T>(string? owner, Func<RealmNavigator, CancellationToken, Task<T>> run, TravelReport report,
         MovementOptions? movementOptions, CancellationTokenSource route)

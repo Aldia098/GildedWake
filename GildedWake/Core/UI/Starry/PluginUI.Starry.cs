@@ -68,7 +68,14 @@ public unsafe partial class PluginUI
     private void PrepareStarryLayout()
     {
         if (_sized) return;
-        Size = new Vector2(1186, 746) * (GuideScale / Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale);
+        float host = Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale;
+        int scale = GuideMetrics.Upgrade(C.GuideScale, host);
+        if (scale != C.GuideScale)
+        {
+            C.GuideScale = scale;
+            C.Save();
+        }
+        Size = new Vector2(1186, 746) * (GuideScale / host);
         _sized = true;
     }
 
@@ -183,10 +190,25 @@ public unsafe partial class PluginUI
         DrawMapProgress();
         if (ParkQuest.IsRunning) view.StatusLine($"任务引导　{ParkQuest.Status}");
         if (AutoRetainerPause.WaitingForPlayer) view.StatusLine("请手动处理雇员窗口，退出传唤铃后继续。");
+        void DrawFooter()
+        {
+            var now = GoldSaucerGateTimeline.Now;
+            var next = GoldSaucerGateTimeline.Current(now);
+            string phase = next.State switch
+            {
+                TimelineState.Entry => "报名中",
+                TimelineState.InProgress => "进行中",
+                _ => "下一场"
+            };
+            long remaining = Math.Max(0, next.EndsAt - now);
+            view.GuideFooter(phase, next.Gate.Name.Localized, $"{remaining / 60:00}:{remaining % 60:00}",
+                StarEnabled(NavItem.GateRunner));
+        }
+
         var selected = _stars.Current;
         var space = view.PageSpace(selected);
         using (var body = ImRaii.Child($"###StarBody{selected}", space, false,
-                   view.PageFlags(selected)))
+                   view.PageFlags))
         {
             if (body)
             {
@@ -195,20 +217,10 @@ public unsafe partial class PluginUI
                     ImGui.SetScrollY(0);
                     _scrollTop = false;
                 }
-                if (_stars.Current == NavItem.Home)
+                if (selected == NavItem.Home)
                 {
-                    var now = GoldSaucerGateTimeline.Now;
-                    var next = GoldSaucerGateTimeline.Current(now);
-                    string phase = next.State switch
-                    {
-                        TimelineState.Entry => "报名中",
-                        TimelineState.InProgress => "进行中",
-                        _ => "下一场"
-                    };
-                    long remaining = Math.Max(0, next.EndsAt - now);
                     view.Guide(pins, StarEnabled, palette, C.PanoramicGuide, ReadGuideBird, DescribeArea, IsArmed);
-                    view.GuideFooter(phase, next.Gate.Name.Localized, $"{remaining / 60:00}:{remaining % 60:00}",
-                        StarEnabled(NavItem.GateRunner));
+                    if (view.InlineFooter) DrawFooter();
                 }
                 else
                 {
@@ -217,6 +229,7 @@ public unsafe partial class PluginUI
                 }
             }
         }
+        if (selected == NavItem.Home && !view.InlineFooter) DrawFooter();
         view.Directory(C.ShowDebugUi, StarEnabled, pins);
         // Applying the request after the child is closed prevents a click from reaching a new page.
         if (_stars.Stop) StopEverything();

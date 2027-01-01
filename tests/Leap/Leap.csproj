@@ -7,7 +7,7 @@
     <LeapDir>../../GildedWake/Games/Leap</LeapDir>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="$(LeapDir)/Engine/Nav/*.cs;$(LeapDir)/Engine/TrophyTable.cs;$(LeapDir)/Engine/CourseIds.cs;$(LeapDir)/LeapFlow.cs;$(LeapDir)/LeapFinish.cs" />
+    <Compile Include="$(LeapDir)/Engine/Nav/*.cs;$(LeapDir)/Engine/TrophyTable.cs;$(LeapDir)/Engine/CourseIds.cs;$(LeapDir)/Engine/RunReport.cs;$(LeapDir)/Engine/Runner.cs;$(LeapDir)/LeapFlow.cs;$(LeapDir)/LeapFinish.cs" />
     <EmbeddedResource Include="$(LeapDir)/Courses/*.nav;$(LeapDir)/Courses/fixes.json" LogicalName="Saucy.Leap.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

@@ -73,7 +73,11 @@ public partial class PluginUI
             var inner = Vector2.Round(Cursor - origin);
             var dims = size - 2 * inner;
             Solid(origin + inner, dims, finish.Base);
-            Corners(origin + inner, dims, 14 * u, 3 * u);
+            float corner = 14 * u;
+            Corners(origin + inner, dims, corner, 3 * u);
+            // The page child owns the scrollbar and its hit area. End both
+            // above the gold corners, even when the window scale is fractional.
+            pageBottom = MathF.Floor(origin.Y + size.Y - inner.Y - corner - 1);
             dl.PopClipRect();
         }
 
@@ -223,7 +227,7 @@ public partial class PluginUI
                     for (int i = -1; i <= 1; i++)
                         Solid(sprite + new Vector2(0, (7 + 5 * i) * u), new(iconSize, 2 * u), over ? finish.Sun : finish.Sub);
                 }
-                else Art(art, sprite, new(iconSize));
+                else HoverArt(art, sprite, new(iconSize), over);
                 if (icons)
                 {
                     if (over) ImGui.SetTooltip(text);
@@ -243,7 +247,7 @@ public partial class PluginUI
             float brand = (textOnly ? 74 : small ? 122 : 149) * u;
             var homeSize = new Vector2(brand, logo);
             if (Hit("Home", Point(margin, logo), homeSize, out bool homeOver)) nav.Requested = NavItem.Home;
-            if (!textOnly) Art("seal", Point(margin, logo), new(logo));
+            if (!textOnly) HoverArt("seal", Point(margin, logo), new(logo), homeOver);
             float brandX = textOnly ? margin : margin + logo + 11.5f * u;
             Print(Point(brandX, (small ? 18 : 22) * u), "金碟夜航", homeOver ? finish.Aqua : Ink,
                 small ? 18f / 16 : 1.5f, tracking: small ? 0 : .04f, raised: true);
@@ -258,18 +262,19 @@ public partial class PluginUI
             if (w > 455 * u && coin >= left + 16 * u)
             {
                 Solid(Point(divider, 27 * u), new(MathF.Max(1, u), 27 * u), finish.Rail);
-                Art("mgp", Point(coin, 25 * u), new(25 * u));
+                bool coinOver = false;
                 Print(Point(coin + 31 * u, balanceSize * u), balance, finish.Sun, balanceSize / 16);
                 if (label > 0) Print(Point(coin + 37 * u + digits, 14 * u), "金碟币", finish.Sub, .875f, false);
                 if (session != null)
                 {
-                    if (Hit("Balance", at + new Vector2(coin, 0), new(divider - coin, h), out bool over))
+                    if (Hit("Balance", at + new Vector2(coin, 0), new(divider - coin, h), out coinOver))
                     {
                         nav.Close();
                         Present("Snapshot");
                     }
-                    if (over) ImGui.SetTooltip($"本次 {extra:+#,0;-#,0;0} 金碟币　点击查看明细");
+                    if (coinOver) ImGui.SetTooltip($"本次 {extra:+#,0;-#,0;0} 金碟币　点击查看明细");
                 }
+                HoverArt("mgp", Point(coin, 25 * u), new(25 * u), coinOver);
                 right = coin;
             }
             else if (homeOver && small) ImGui.SetTooltip($"{balance} 金碟币");

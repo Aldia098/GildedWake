@@ -446,15 +446,18 @@ internal sealed partial class RouteExecutor : IDisposable
                 if (groundSnap) RecordRouteActivity("Trying ground snap", $"{point}, {Vector3.Distance(point, center)} yalms from request");
                 await PathToAsync(territoryId, point, [], token, areaContains: groundSnap ? null : p => AtApproach(p, point),
                     transportOnly: transportOnly, vistaWalk: walk).ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
                 attempts++;
                 completed = true;
             }
             catch (RouteNotFoundException)
             {
+                token.ThrowIfCancellationRequested();
                 return false;
             }
             catch (RouteStepFailedException error)
             {
+                token.ThrowIfCancellationRequested();
                 attempts++;
                 Svc.Log.Warning("MappingTheRealm area approach to {Position} failed: {Reason}", point, error.Message);
             }
@@ -517,6 +520,7 @@ internal sealed partial class RouteExecutor : IDisposable
             if (await TryCandidateAsync(point).ConfigureAwait(false)) return;
         }
 
+        token.ThrowIfCancellationRequested();
         if (!retried && await localNavigation.RefreshCollision("no route", token).ConfigureAwait(false) != updates &&
             stopVersion == Volatile.Read(ref routeStopVersion))
         {
@@ -525,6 +529,7 @@ internal sealed partial class RouteExecutor : IDisposable
                 interactionApproach, groundSnap, retried: true).ConfigureAwait(false);
             return;
         }
+        token.ThrowIfCancellationRequested();
         throw new AreaRouteNotFoundException($"Could not reach ground within {radius} yalms of {center} after {attempts} route attempt(s) from {candidates.Length} ground candidate(s).");
     }
 

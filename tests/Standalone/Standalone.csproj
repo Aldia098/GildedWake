@@ -10,7 +10,9 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- Test the actual decision logic, without loading the game or starting the plugin. -->
+    <Compile Include="../../Wayfinding/Engine/Movement/RouteInput.cs" />
     <Compile Include="../../GildedWake/Core/VenturePolicy.cs" />
+    <Compile Include="../../GildedWake/IPC/RouteOwners.cs" />
     <Compile Include="../../GildedWake/Quests/QuestRoute.cs" />
     <Compile Include="../../GildedWake/Games/OtherGames/SlicePlanner.cs" />
     <EmbeddedResource Include="../../GildedWake/Quests/Ids.json" LogicalName="ExpectedQuestIds.json" />

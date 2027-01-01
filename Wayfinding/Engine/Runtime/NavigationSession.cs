@@ -18,6 +18,7 @@ internal sealed partial class NavigationSession : IDisposable
     internal GroundMeshManager Ground { get; }
     internal RouteFollower Follower { get; }
     internal MovementQueue Movement { get; }
+    internal bool InterruptedThisFrame { get; private set; }
     internal TravelHost Travel { get; }
     internal ZoneGeneration Generation { get; }
     private sealed class ZoneBuilder(NavigationSession session) : IZoneBuilder
@@ -53,7 +54,11 @@ internal sealed partial class NavigationSession : IDisposable
             Movement = shutdown.Own(new MovementQueue(Territory, Follower));
             shutdown.Prepend(Movement.Stop);
             Travel = shutdown.Own(new TravelHost(plugin, new LocalNavigation(Territory, Follower, Movement), storage.Shared));
-            Follower.OnInputStop += Travel.RecordInputStop;
+            Follower.OnInputStop += (position, input) =>
+            {
+                InterruptedThisFrame = true;
+                Travel.RecordInputStop(position, input);
+            };
         }
         catch (Exception error)
         {
@@ -77,8 +82,11 @@ internal sealed partial class NavigationSession : IDisposable
             Territory.AnnounceGround();
             Generation.Update();
         }
+        InterruptedThisFrame = false;
         Follower.Update(framework);
-        Movement.Update();
+        // A pending local repath must not re-enable steering after a takeover.
+        if (InterruptedThisFrame) Movement.Stop();
+        else Movement.Update();
         if (Travel.IsPathing && Travel.LatestReport is { } report && Svc.Objects.LocalPlayer is { } player)
         {
             var cursor = Follower.Cursor;

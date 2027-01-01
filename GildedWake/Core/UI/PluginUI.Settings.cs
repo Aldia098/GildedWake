@@ -26,12 +26,13 @@ public unsafe partial class PluginUI
             Setting(C.PanoramicGuide, on => C.PanoramicGuide = on),
             Setting(C.GuideReduceMotion, on => C.GuideReduceMotion = on),
             Math.Clamp(C.GuidePalette, 0, 2), i => { C.GuidePalette = i; C.Save(); },
-            Options(C.GuideScale, GuideMetrics.Options, i => C.GuideScale = i),
+            Options(C.GuideScale - 1, GuideMetrics.Options, i => C.GuideScale = i + 1),
             new(labels[language], labels, i => SetLanguage(i == 0 ? string.Empty : languages[i - 1].Code)),
             Svc.ClientState.IsLoggedIn ? "已连接" : "等待登录",
             () =>
             {
-                C.GuideScale = C.GuidePalette = 0;
+                C.GuideScale = GuideMetrics.FollowHost;
+                C.GuidePalette = 0;
                 C.GuideReduceMotion = C.PanoramicGuide = false;
                 C.Save();
             }));

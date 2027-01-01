@@ -201,6 +201,12 @@ public sealed unsafe class Signup(Func<bool> othersBusy)
 
     private void UpdateWalking(GFateDirector* director, Vector3 position)
     {
+        if (walkTask != null && (walkTask.IsCanceled || MappingTheRealm.InterruptedThisFrame))
+        {
+            GiveUp("移动已中断，本次停止自动报名");
+            return;
+        }
+
         var npc = Npc(director);
         if (npc is not null && Vector3.Distance(position, npc.Position) <= TalkDistance)
         {
@@ -221,7 +227,7 @@ public sealed unsafe class Signup(Func<bool> othersBusy)
             stepClock.Restart();
             return;
         }
-        if (walkTask is { IsFaulted: true } or { IsCanceled: true })
+        if (walkTask is { IsFaulted: true })
         {
             StopWalking();
             Retry("寻路中断");

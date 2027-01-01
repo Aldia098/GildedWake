@@ -16,11 +16,14 @@ internal static class MappingTheRealm
     private static long lastUse;
     private static uint lastTerritory;
     private const long KeepWarmMs = 120000;
+    private static readonly RouteOwners Owners = new();
     private static Task npcWalk = Task.CompletedTask;
     private static CancellationTokenSource? npcWalkCancel;
 
     // Inspecting a status or opening the guide must not start a map build.
     public static bool Available => failure == null;
+    internal static bool MovementHeld => Nav.Movement.ClientControls.HasMovementCommand();
+    internal static bool InterruptedThisFrame => session?.InterruptedThisFrame == true;
     internal static string Status => failure != null ? "初始化失败" : session == null ? "待命" :
         IsWaitingForMap() || MapProgress != null ? "准备地图" : IsPathing() ? "移动中" : "就绪";
 
@@ -82,7 +85,13 @@ internal static class MappingTheRealm
                 Shutdown();
                 return;
             }
+            Owners.BeforeUpdate();
             session.Update(framework);
+            if (session.InterruptedThisFrame)
+            {
+                npcWalkCancel?.Cancel();
+                Owners.TakeOver(static ex => Svc.Log.Warning(ex, "[夜航] 停止当前移动任务时发生异常。"));
+            }
         }
         catch (Exception ex) { Fault(ex); }
     }
@@ -113,16 +122,16 @@ internal static class MappingTheRealm
     public static Task MoveTo(Vector3 destination) =>
         StartRoute(() => Routes.Go(destination));
 
-    public static Task PathToArea(uint territoryId, Vector3 position, float radius) =>
-        StartRoute(() => Routes.Within(territoryId, position, radius));
+    public static Task PathToArea(uint territoryId, Vector3 position, float radius, Action onManual) =>
+        StartRoute(() => Routes.Within(territoryId, position, radius), onManual);
 
-    public static Task PathToInteractable(uint territoryId, Vector3 position, uint baseId) =>
+    public static Task PathToInteractable(uint territoryId, Vector3 position, uint baseId, Action? onManual = null) =>
         StartRoute(() => Svc.Data.GetExcelSheet<ENpcBase>().HasRow(baseId)
             ? StartNpcWalk(territoryId, position)
-            : Routes.Interactable(territoryId, position, baseId));
+            : Routes.Interactable(territoryId, position, baseId), onManual);
 
-    public static Task PathToNearestEobj(uint[] objectIds) =>
-        StartRoute(() => Routes.NearestObject(objectIds));
+    public static Task PathToNearestEobj(uint[] objectIds, Action onManual) =>
+        StartRoute(() => Routes.NearestObject(objectIds), onManual);
 
     private static Task StartNpcWalk(uint territoryId, Vector3 npc)
     {
@@ -143,8 +152,9 @@ internal static class MappingTheRealm
         ? StandingSpot.HasPath(fly => Routes.Calculate(here, spot, fly, token), spot, Routes.CanFlyHere)
         : Task.FromResult(false);
 
-    private static Task StartRoute(Func<Task> start)
+    private static Task StartRoute(Func<Task> start, Action? onManual = null)
     {
+        if (InterruptedThisFrame) return Task.FromCanceled(new CancellationToken(true));
         if (!Available)
         {
             return Task.FromException(new InvalidOperationException("内置寻路不可用。", failure));
@@ -159,6 +169,7 @@ internal static class MappingTheRealm
         try
         {
             var route = start();
+            Owners.Track(route, onManual);
             route.ContinueWith(static t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
             return route;
         }
@@ -170,6 +181,7 @@ internal static class MappingTheRealm
 
     public static void Stop()
     {
+        Owners.Clear();
         try
         {
             npcWalkCancel?.Cancel();

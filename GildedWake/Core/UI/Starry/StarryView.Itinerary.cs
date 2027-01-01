@@ -63,7 +63,7 @@ public partial class PluginUI
             if (over || active) Border(at, size, 2 * u, over ? finish.Sun : finish.Aqua);
             float mid = size.Y * .5f;
             CheckMark(at + new Vector2(13 * u, mid - 10 * u), active);
-            Art(item.Art, at + new Vector2(43 * u, mid - 15 * u), new(30 * u));
+            HoverArt(item.Art, at + new Vector2(43 * u, mid - 15 * u), new(30 * u), over);
             float scale = Stacked ? 14f / 16 : 1;
             string shown = Ellipsis(item.Label, (size.X - 90 * u) / scale);
             Print(at + new Vector2(82 * u, mid - 8 * scale * u), shown, active ? finish.Aqua : Ink, scale, false);
@@ -147,7 +147,7 @@ public partial class PluginUI
                     {
                         if (Hit("Add" + page, p, s, out bool over)) plan.Add(page);
                         Tile(p, s, over, n > 0);
-                        Art(StarNavigation.Symbol(game), p + new Vector2(9, 11) * Unit, new(33 * Unit));
+                        HoverArt(StarNavigation.Symbol(game), p + new Vector2(9, 11) * Unit, new(33 * Unit), over);
                         LineText(p + new Vector2(50 * Unit, 0), s - new Vector2(57 * Unit, 0), game.Label + (n > 0 ? $" ×{n}" : ""),
                             n > 0 ? finish.Aqua : Ink, 14);
                     });
@@ -172,7 +172,7 @@ public partial class PluginUI
                         }
                         Solid(p, s, over ? finish.Inner : finish.Low);
                         Border(p, s, u, over ? finish.Aqua : finish.Thin);
-                        Art(entry.Art, p + new Vector2(14, 8) * u, new(32 * u));
+                        HoverArt(entry.Art, p + new Vector2(14, 8) * u, new(32 * u), over);
                         LineText(p + new Vector2(59 * u, 0), s - new Vector2(146 * u, 0), entry.Label, Ink, 15);
                         LineText(p + new Vector2(s.X - 91 * u, 0), new(78 * u, s.Y), row.Clock, finish.Aqua, 15, 1);
                         if (over) ImGui.SetTooltip($"{entry.Label}　{row.Hint}　{(row.Joined ? "已加入巡回" : "未加入巡回")}");

@@ -104,7 +104,7 @@ internal static class RetainerBellTrip
                 {
                     if (!MappingTheRealm.IsPathing())
                     {
-                        route = MappingTheRealm.PathToNearestEobj(AutoRetainerPause.CityBellBaseIds);
+                        route = MappingTheRealm.PathToNearestEobj(AutoRetainerPause.CityBellBaseIds, Stop);
                     }
 
                     return;
@@ -137,7 +137,7 @@ internal static class RetainerBellTrip
 
                 if (route == null && !MappingTheRealm.IsPathing())
                 {
-                    route = MappingTheRealm.PathToInteractable(target.Territory, target.Position, target.BaseId);
+                    route = MappingTheRealm.PathToInteractable(target.Territory, target.Position, target.BaseId, Stop);
                 }
 
                 if (route is { IsCompleted: true } || now >= deadlineUtc)

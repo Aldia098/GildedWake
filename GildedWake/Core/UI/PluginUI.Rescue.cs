@@ -18,6 +18,8 @@ public partial class PluginUI
             : NextEventClock(Framework.Module.GateType.Cliffhanger);
         var subtitle = RescueSession.Place ?? live.Site?.Name ?? "沿平台攀登 · 营救雏鸟";
         string? notice = !MappingTheRealm.Available ? "请先走近报名员。攀登时按方向键可接手。" : null;
+        if (active && !local && cfg.RescueRetry)
+            notice = "方向键接手本轮，失足后仍可重报。「手动接管」会一并暂停重报。";
         var run = SessionFor(page, open ? "开始营救" : "只等下一场营救", active ? "" : RescueSession.Message);
         Key? extra = null;
         if (active)

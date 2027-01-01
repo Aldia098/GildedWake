@@ -133,7 +133,7 @@ public unsafe partial class PluginUI
             Active ? "配种与巡回" : "单步办理";
         string status = discard ? "正在处理背包中的旧证书。" : Loc.T(BreedingRun.IsRunning ? BreedingRun.Status : StableErrand.Status);
         var lines = new List<string>();
-        string[] quote = [];
+        StablePrice[] quote = [];
         Forecast? forecast = null;
         if (Leveling)
         {
@@ -159,7 +159,7 @@ public unsafe partial class PluginUI
                 lines.Add("目标羽色　" + (Target.Colour == 0 ? Text("Any") : ColourLabel(Target.Colour)));
                 if (Current is { Step.Kind: not (BreedingStepKind.Race or BreedingStepKind.Wait) } current)
                     quote = GoalCosts(current, Target, CoversLeft, PurchasesLeft, true);
-                lines.Add($"{Text("Spent")}　{Money(SpentMgp, SpentGil)}");
+                quote = [.. quote, new(Text("Spent"), SpentGil, SpentMgp)];
                 lines.Add(Loc.Format(Text("Remaining"), CoversLeft, PurchasesLeft));
             }
         }

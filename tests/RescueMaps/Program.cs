@@ -43,8 +43,13 @@ foreach (var (site, name, entry, target, layer, x, z) in new[] {
         var v = p.Translation;
         var r = p.Rotation;
         var s = p.Scale;
+        // LGB applies the local X, then Y, then Z rotations to row vectors.
+        // Yaw/pitch/roll rotates the tilted Colossus around the wrong vertical axis.
+        // Match the main navigation loader (SceneFiles.EulerRotation, z*y*x).
         var transform = Matrix4x4.CreateScale(s.X, s.Y, s.Z)
-                        * Matrix4x4.CreateFromYawPitchRoll(r.Y, r.X, r.Z)
+                        * Matrix4x4.CreateRotationX(r.X)
+                        * Matrix4x4.CreateRotationY(r.Y)
+                        * Matrix4x4.CreateRotationZ(r.Z)
                         * Matrix4x4.CreateTranslation(v.X, v.Y, v.Z);
         ReadMesh(game.GetFile<FileResource>(e.CollisionAssetPath)!.Data, transform, e.Attribute,
             e.AttributeMask, obj.InstanceId, triangles);
@@ -53,6 +58,10 @@ foreach (var (site, name, entry, target, layer, x, z) in new[] {
         new(x - 17, start.Y - 1, z - 17), new(x + 17, finish.Y + 3, z + 17));
     if (terrain.GroundBelow(finish.X, finish.Z, finish.Y + 1, finish.Y - 3) is not { } y ||
         Math.Abs(y - finish.Y) > 0.2f) throw new InvalidDataException("Goal surface changed");
+    // The summit is on the axis of rotation, so it alone cannot validate orientation.
+    if (site == 1 && (terrain.GroundBelow(start.X, start.Z, start.Y + 1, start.Y - 1) is not { } entryFloor ||
+                      MathF.Abs(entryFloor - start.Y) > .05f))
+        throw new InvalidDataException("Colossus starting platform is misaligned");
     foreach (var speed in new[] { 6f, 7.2f })
     {
         var g = new NavGraph(terrain, speed, start, []);

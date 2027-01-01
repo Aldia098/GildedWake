@@ -101,6 +101,7 @@ internal sealed partial class Package
             if (!stale().IsCanceled)
                 throw new InvalidDataException("Cancelled route callback entered the map loader.");
             CheckRouteAssembly(plugin);
+            CheckInputStop();
             if ((bool)ipc.GetProperty("Available", Members)!.GetValue(null)! ||
                 (bool)ipc.GetMethod("IsPathing", Members)!.Invoke(null, null)!)
                 throw new InvalidDataException("Failed initialization did not disable movement.");

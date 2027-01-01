@@ -14,7 +14,7 @@ internal sealed class MotionDriver : IDisposable
     private int diveAttempts;
     private static unsafe delegate* unmanaged<void*, byte> dive;
 
-    internal bool UserInput => controls.UserInput;
+    internal RouteInputState ReadInput(long now, Vector3 position) => controls.ReadInput(now, position);
     internal (Vector3 Target, float Scale, bool Walking) RecordedInput => controls.RecordedInput;
     internal void RestoreWalking() => controls.RestoreWalking();
     internal void Idle(Vector3 position) => controls.Release(position);

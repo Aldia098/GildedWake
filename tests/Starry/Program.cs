@@ -44,14 +44,15 @@ public unsafe partial class PluginUI
             Vector2 measured = default;
             var book = new GuideNameBook();
             string lastPoster = "";
+            bool trackIcons = false;
             var sceneArt = new List<(string Art, Vector2 At, Vector2 End, Vector2 Uv)>();
             var view = new StarryView(nav, (art, min, max, color, uvMin, uvMax) =>
             {
                 if (art.StartsWith("stage-")) lastPoster = art;
-                if (art.StartsWith("stage-") || art.StartsWith("road") || art.StartsWith("breeze") || art.Contains("-flag") || art is "promenade" or "slice" or "runner")
+                if (trackIcons || art.StartsWith("stage-") || art.StartsWith("road") || art.StartsWith("breeze") || art.Contains("-flag") || art is "promenade" or "slice" or "runner")
                     sceneArt.Add((art, min, max, uvMin));
                 if (recordInk && art == "instruments") ink.Add((min, max, color, uvMin, uvMax));
-                if (nav.Minimized) stripInk.Add((art, min, max, uvMin, uvMax));
+                if (nav.Minimized || art is "gil" or "mgp") stripInk.Add((art, min, max, uvMin, uvMax));
                 Render.Image(art, min, max, color, uvMin, uvMax);
             });
             view.UseSize = Render.UseSize;
@@ -81,7 +82,7 @@ public unsafe partial class PluginUI
             testRace.LoadStable(fixture.RootElement);
             testRace.Bird = passport; testRace.Words = nameRows;
             float? targetScroll = null;
-            float pageScroll = 0;
+            float pageScroll = 0, maxScroll = 0, pageEnd = 0, contentWidth = 0, railSpace = 0;
             float uiScale = 1;
             var typeRuns = new List<(string Text, int X, int Y, int Size)>();
             Vector2 windowAt = Vector2.Zero;
@@ -115,9 +116,14 @@ public unsafe partial class PluginUI
 
                         view.Header(maxRank ? 557677 : 330786, 1260, current == NavItem.Home, active, palette, session: examples?.Money, progressPage: () => NavItem.GateRunner);
                         ImGui.BeginChild("###Body" + current, view.PageSpace(current), false,
-                            view.PageFlags(current));
+                            view.PageFlags);
                         if (targetScroll is { } scrollY) { ImGui.SetScrollY(scrollY); targetScroll = null; }
                         pageScroll = ImGui.GetScrollY();
+                        maxScroll = ImGui.GetScrollMaxY();
+                        contentWidth = ImGui.GetContentRegionAvail().X;
+                        var bodyEdge = ImGui.GetWindowPos() + ImGui.GetWindowSize();
+                        pageEnd = bodyEdge.Y;
+                        railSpace = bodyEdge.X - ImGui.GetWindowDrawList().GetClipRectMax().X;
                         if (current == NavItem.Home)
                         {
                             view.Guide(pins, Enabled, palette, wide, () => maxRank
@@ -128,10 +134,10 @@ public unsafe partial class PluginUI
                                     "arcade" => new("游乐机", "6 台", "已加入巡回", "1 / 6"),
                                     "triad" => new("自动选牌", "开启", "已加入巡回", "是"),
                                     "gate" => new("参加活动", "3 项", "空档项目", "2 项"),
+                                    "lotto" => new("仙人微彩", "关闭", "每周选号", "随机"),
                                     "mahjong" => new("当前牌桌", "东风战4人亲友桌（不带食断）", "停止条件", "3 次第一名"),
                                     _ => new("项目", "", "状态", "")
                                 });
-                            view.GuideFooter("下一场", maxRank ? "空军装甲驾驶员" : "快刀斩魔", maxRank ? "12:58" : "08:08", active);
                         }
                         else
                         {
@@ -164,7 +170,10 @@ public unsafe partial class PluginUI
                             }
                             else if (current != NavItem.Debug) testRace.Draw(current);
                         }
+                        void DrawFooter() => view.GuideFooter("下一场", maxRank ? "空军装甲驾驶员" : "快刀斩魔", maxRank ? "12:58" : "08:08", active);
+                        if (current == NavItem.Home && view.InlineFooter) DrawFooter();
                         ImGui.EndChild();
+                        if (current == NavItem.Home && !view.InlineFooter) DrawFooter();
                         view.Directory(debug, Enabled, pins);
                     }
                 }
@@ -288,11 +297,74 @@ public unsafe partial class PluginUI
                     foreach (var dest in Samples.Destinations)
                     {
                         Page(dest);
+                        Check((maxScroll > 0) == (railSpace > 3), $"{dest} unexpected rail at {x}x{y}");
                         Capture(dest.ToString());
                     }
                 }
+                // A short page must release the rail on resize, also when the active
+                // banner is visible. A long page keeps a usable rail above the resize grip.
+                active = true;
+                examples.Money.Apply(s => s.ChocoboRaceMGP += 36000);
+                foreach (var (x, scale) in new[] { (1170, 1f), (2268, 1.75f) })
+                {
+                    width = x; Render.Density = uiScale = scale;
+                    foreach (var dest in new[] { NavItem.Stats, NavItem.ChocoboBreeding, NavItem.Home })
+                    {
+                        int small = (int)(430 * scale);
+                        height = small; Page(dest);
+                        void CheckRail(bool visible)
+                        {
+                            Check((maxScroll > 0) == visible && (railSpace > 3) == visible,
+                                $"{dest} {width}x{height} range={maxScroll}, rail={railSpace}, expected={visible}");
+                            Check(pageEnd < height - 24 * scale, $"{dest} body covers corner {pageEnd}/{height}");
+                        }
+                        CheckRail(true);
+                        var tour = dest == NavItem.Home ? clicks["Tour"].At : default;
+                        var narrowWidth = contentWidth;
+                        targetScroll = 100000; Settle();
+                        Check(Math.Abs(maxScroll - pageScroll) < 1, $"{dest} cannot reach bottom at {width}x{height}: {pageScroll} / {maxScroll}");
+                        if (dest == NavItem.Home)
+                            Check(tour == clicks["Tour"].At && tour.Y >= pageEnd && tour.Y < height,
+                                "tour controls moved with or under the scrolling guide");
+                        if (scale == 1) Save($"{dest}-scrolled");
+                        height = (int)(1440 * scale); Settle();
+                        CheckRail(false);
+                        Check(pageScroll == 0, $"{dest} stale scroll position");
+                        if (dest != NavItem.Home)
+                            Check(Math.Abs(narrowWidth - contentWidth) <= 1, $"{dest} shifted {narrowWidth} to {contentWidth}");
+                        if (scale == 1 && dest == NavItem.Stats)
+                        {
+                            height = 896; Settle(); CheckRail(false);
+                            Save("Stats-expanded");
+                        }
+                        height = small; Settle();
+                        CheckRail(true);
+                    }
+                }
+                // Keep the same page open between sizes, including pages that
+                // expand with available height, at each fixed scale in settings.
+                foreach (float scale in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })
+                {
+                    width = (int)(1170 * scale); Render.Density = uiScale = scale;
+                    foreach (var dest in Samples.Destinations)
+                    {
+                        height = (int)(365 * scale); Page(dest);
+                        float smallRange = maxScroll;
+                        Check((maxScroll > 0) == (railSpace > 3), $"{dest} rail mismatch {width}x{height}");
+                        height = (int)(1750 * scale); Settle();
+                        Check(maxScroll == 0 && railSpace <= 3, $"{dest} forced rail {width}x{height} range={maxScroll} rail={railSpace}");
+                        height = (int)(365 * scale); Settle();
+                        Check(Math.Abs(maxScroll - smallRange) <= 1 && (maxScroll > 0) == (railSpace > 3),
+                            $"{dest} wrong range after resize {smallRange} to {maxScroll} at {width}x{height}");
+                    }
+                }
+                examples.Money = new();
+                active = false;
                 width = 1170; height = 748; Render.Density = uiScale = 1;
                 Check(Samples.Destinations.Order().SequenceEqual(StarIndex.Where(e => e.Key != NavItem.Debug).Select(e => e.Key).Order()), "missing production page");
+                trackIcons = true;
+                CheckMotion(nav, view, examples, Page, Frame, Click, Save, Check, clicks, sceneArt, typeRuns);
+                trackIcons = false;
                 Page(NavItem.Home); Click("Menu"); Capture("Home-library"); Click("FoldMenu");
                 Click("Balance"); Capture("Home-log"); Click("FullStats");
                 Check(nav.Requested == NavItem.Stats && !nav.ToggleTour, "balance must navigate only");
@@ -360,7 +432,14 @@ public unsafe partial class PluginUI
                 io.AddKeyEvent(ImGuiKey.ModCtrl, true); Settle(); Click("ResetStats");
                 io.AddKeyEvent(ImGuiKey.ModCtrl, false); Settle();
                 Check(examples.Money.Income == 0 && examples.Life.Income == 340, "scope reset changed lifetime");
-                Page(NavItem.Settings);
+                height = 960; Page(NavItem.Settings);
+                Click("GuideScale"); Settle();
+                Check(clicks.Keys.Count(id => id.StartsWith("GuideScaleOption")) == 6, "scale list is incomplete");
+                Save("Settings-scale"); Click("GuideScaleOption4");
+                Check(examples.Last == "175%", "fixed scale was remapped");
+                Click("GuideScale"); Click("GuideScaleOption0");
+                Check(examples.Last == "跟随卫月", "cannot follow the host");
+                height = 748; Settle();
                 Click("Palette2"); Check(examples.Palette == 2, "theme selection");
                 Click("Layout1"); Check(examples.Wide, "panoramic guide");
                 Click("Calm"); Check(!examples.Calm, "motion setting");
@@ -479,6 +558,19 @@ public unsafe partial class PluginUI
                 Click("NameLast"); Capture("ChocoboBreeding-secondName"); Click("Word" + chineseRows[2].Id);
                 Check(examples.First == chineseRows[0].Id && examples.LastName == chineseRows[2].Id, "name controls");
                 Click("CoverLimits"); Click("SeeForms"); Capture("ChocoboBreeding-forms"); Click("BackToStable");
+                targetScroll = 100000; Settle();
+                foreach (string label in new[] { "56.25%", "50%", "28.13%", "9,071", "13,920", "本胎达标" })
+                    Check(typeRuns.Any(item => item.Text == label), $"missing estimate {label}");
+                Check(stripInk.Count(x => x.Art == "gil") == 2 && stripInk.Any(x => x.Art == "mgp"), "missing price icons");
+                Save("Pair-forecast");
+                examples.RetiringPair = true; examples.Numbers["covers"] = 12;
+                examples.Toggles.Add("buy"); Settle(); targetScroll = 100000; Settle();
+                foreach (string label in new[] { "素雪白", "橡果棕", "3,480", "41,760", "35,400" })
+                    Check(typeRuns.Any(item => item.Text == label), $"missing retirement estimate {label}");
+                Save("Pair-retirement");
+                width = 440; Settle(); targetScroll = 100000; Settle(); Save("Pair-compact");
+                width = 1170; examples.RetiringPair = false; examples.Numbers.Remove("covers");
+                examples.Toggles.Remove("buy"); Settle();
                 Click("StartGoal"); Check(examples.Last != "startPair", "retire without approval");
                 Click("ApproveRetire"); Check(examples.Review.Approved, "missing retirement approval");
                 Click("PerfectBird"); Settle(); Check(!examples.Review.Approved, "new plan kept approval");
@@ -809,9 +901,19 @@ public unsafe partial class PluginUI
                 if (selection == 20) Save("native-home-forest");
             }
             view.Race = default;
-            Check(GuideMetrics.Scale(2, 0) == 1.75f && GuideMetrics.Scale(2, 1) == 2 && GuideMetrics.Scale(1, 0) == 1, "local guide scaling");
-            Check(GuideMetrics.Scale(1.5f, 0) == 1.5f && GuideMetrics.Scale(2, 2) == 1 && GuideMetrics.Scale(1, 6) == 2, "size overrides");
-            width = 2048; height = 1309; Render.Density = uiScale = GuideMetrics.Scale(2, 0);
+            Check(GuideMetrics.Options.SequenceEqual(new[] { "跟随卫月", "100%", "125%", "150%", "175%", "200%" }),
+                "one host preference and five unique fixed sizes");
+            foreach (float host in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f })
+            {
+                int migrated = GuideMetrics.Upgrade(0, host);
+                Check(GuideMetrics.Scale(host, migrated) == MathF.Min(host, 1.75f), "preserve size on upgrade");
+                Check(GuideMetrics.Scale(host, GuideMetrics.FollowHost) == host, "uncapped host scale");
+                for (int value = 1; value <= GuideMetrics.Options.Length; value++)
+                    Check(GuideMetrics.Upgrade(value, host) == value &&
+                        (value == 1 || GuideMetrics.Scale(host, value) == 1f + (value - 2) * .25f), "preserve saved scale");
+            }
+            Check(GuideMetrics.Upgrade(-1, 2) == 1 && GuideMetrics.Upgrade(7, 1) == 1, "invalid preference fallback");
+            width = 2048; height = 1309; Render.Density = uiScale = GuideMetrics.Scale(2, GuideMetrics.Upgrade(0, 2));
             maxRank = true;
             Settle(); CheckChrome(); Save("native-hall-175");
             nav.ShowLibrary(); Settle(); Save("native-menu-175");
@@ -1106,7 +1208,7 @@ public unsafe partial class PluginUI
             current = NavItem.Cliffhanger; view.Calm = false; width = 1104; height = 610;
             view.RescuePose = 7; view.RescueEast = false; Settle(); Save("native-rescue");
             view.RescuePose = 15; view.RescueEast = true; Settle(); Save("native-colossus"); view.RescueEast = false; view.RescuePose = -1;
-            Check(Render.Drawn == 89, "missing a sheet, icon, map, promenade or course: " + Render.Drawn);
+            Check(Render.Drawn == 90, "missing a sheet, icon, map, promenade or course: " + Render.Drawn);
             current = NavItem.LeapOfFaith; view.Calm = false; width = 1104; height = 610;
             Settle(); Save("native-leap"); examples = null;
             current = NavItem.Settings; nav.ShowLibrary(); nav.Query = "投篮"; width = 1060; height = 690; active = true;
@@ -1203,7 +1305,7 @@ public unsafe partial class PluginUI
             strip = RibbonStatus.RaceStrip(view.Race, null, null, "排队中");
             Frame();
             Check(strip.Fraction == 0 && stripInk.Single(a => a.Art == "runner").A.X < oldX && !view.Race.InRace, "queue did not return to start");
-            Check(Render.Drawn == 133, "missing miniature imagery " + Render.Drawn);
+            Check(Render.Drawn == 134, "missing miniature imagery " + Render.Drawn);
             Click("CloseWindow"); Check(nav.CloseWindow && !nav.Minimized && nav.Library && !nav.Stop, "ribbon X");
             nav.Minimized = true;
             Click("Restore");

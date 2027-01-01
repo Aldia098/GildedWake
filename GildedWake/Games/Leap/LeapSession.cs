@@ -137,7 +137,7 @@ internal static class LeapSession
                         Stop("等待关卡超时，已交还控制。");
                     return;
                 case LeapAction.Left:
-                    Stop(pilot.Completed ? $"已完成 · 奖牌 {pilot.Collected.Count} 枚 · 失误 {pilot.Failures} 次" : "已离开跳跳乐。");
+                    Stop(pilot.Completed ? $"已完成 · {pilot.RoundSummary}" : "已离开跳跳乐。");
                     return;
                 case LeapAction.Register:
                     signup.Update();
@@ -154,7 +154,7 @@ internal static class LeapSession
                     var scored = pilot.Completed;
                     pilot.Update(settings.LeapAutoLeave);
                     if (!scored && pilot.Completed)
-                        Svc.Chat.Print($"跳跳乐已结算 · 奖牌 {pilot.Collected.Count} 枚 · 失误 {pilot.Failures} 次");
+                        Svc.Chat.Print($"跳跳乐已结算 · {pilot.RoundSummary}");
                     if (running && !pilot.Active && !pilot.Completed)
                         Svc.Chat.Print(pilot.Message);
                     return;

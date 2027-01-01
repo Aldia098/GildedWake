@@ -84,7 +84,8 @@ public sealed unsafe class Movement : IDisposable
         if (additive != 0 || !inputEnabled1(self) || !inputEnabled2(self))
             return;
 
-        if (UserInput || *left != 0 || *forward != 0)
+        if (!float.IsFinite(*left) || !float.IsFinite(*forward)) return;
+        if (UserInput || MathF.Abs(*left) > .001f || MathF.Abs(*forward) > .001f)
         {
             UserInput = true;
             return;

@@ -58,7 +58,7 @@ public partial class PluginUI
                 float y = head + extra + i * (row + 8 * u + extra);
                 Attribute(i, profile.Stats[i], pos + new Vector2(0, y), inner);
             }
-            JoinBelow(origin, (stacked ? h + gap + statsHeight : h) + PageGap * u);
+            EndPanel(origin, stacked ? h + gap + statsHeight : h);
             PassportDialog(profile);
         }
 
@@ -87,9 +87,9 @@ public partial class PluginUI
                 if (w > 270 * u)
                 {
                     var glint = pos + new Vector2(w * (side == 0 ? .15f : .85f), (side == 0 ? 32 : 39) * u);
-                    uint tint = !Calm && (Clock / 630 % 2 == side) ? finish.Sun : finish.Edge;
-                    Solid(glint - new Vector2(5, 1) * u, new Vector2(10, 2) * u, tint);
-                    Solid(glint - new Vector2(1, 5) * u, new Vector2(2, 10) * u, tint);
+                    byte opacity = Gleam(side);
+                    Fill(glint - new Vector2(5, 1) * u, new Vector2(10, 2) * u, finish.Sun, opacity);
+                    Fill(glint - new Vector2(1, 5) * u, new Vector2(2, 10) * u, finish.Sun, opacity);
                 }
             }
             var nameAt = pos + new Vector2(0, (WindowWidth <= 580 ? 124 : Narrow ? 128 : 130) * u);

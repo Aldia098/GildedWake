@@ -381,7 +381,8 @@ public partial class PluginUI
             }
             if (over && choice.Hint != null) ImGui.SetTooltip(choice.Hint);
             using var colors = DeskColors();
-            using var styles = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, new Vector2(5 * u))
+            using var styles = ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, new Vector2(13 * u, 5 * u))
+                .Push(ImGuiStyleVar.SelectableTextAlign, new Vector2(0, .5f))
                 .Push(ImGuiStyleVar.ItemSpacing, new Vector2(0, 3 * u))
                 .Push(ImGuiStyleVar.PopupRounding, 0f);
             float w = Math.Max(100 * u, s.X);
@@ -401,6 +402,7 @@ public partial class PluginUI
                 {
                     string name = choice.Labels[i];
                     bool picked = choice.Current == name;
+                    using var text = ImRaii.PushColor(ImGuiCol.Text, Shade(picked ? finish.Aqua : Ink));
                     bool choose = ImGui.Selectable(name + "###Pick" + i, picked, ImGuiSelectableFlags.None, new(0, 32 * u));
 #if STARRY_TEST
                     if (Trace != null && ImGui.IsItemVisible())
@@ -408,7 +410,7 @@ public partial class PluginUI
 #endif
                     if (picked && ImGui.IsWindowAppearing()) ImGui.SetScrollHereY(.5f);
                     if (choose && enabled) choice.Select?.Invoke(i);
-                    if (ImGui.IsItemHovered() && Measure(name) > w - 15 * u) ImGui.SetTooltip(name);
+                    if (ImGui.IsItemHovered() && Measure(name) > ImGui.GetItemRectSize().X) ImGui.SetTooltip(name);
                 }
             }
             finally { ImGui.EndPopup(); }
@@ -482,6 +484,18 @@ public partial class PluginUI
             }
         }
 
+        // Put the gap *between* sections. ImGui excludes ItemSpacing after the
+        // final item, so the page ends at its shadow, above the corner gutter.
+        private void EndPanel(Vector2 origin, float height)
+        {
+            const int shadow = 4;
+            float spacing = (PageGap - shadow) * Unit;
+            using var gap = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(0, spacing));
+            // Truncating a negative screen Y after scrolling would otherwise
+            // round a fractional row differently above and below the viewport.
+            Advance(Vector2.Round(origin), MathF.Round(height + PageGap * Unit) - spacing);
+        }
+
         private void FormSection(Action<Form> build)
         {
             float u = Unit;
@@ -492,7 +506,7 @@ public partial class PluginUI
             float h = (f.H + 2 * pad) * u;
             PanelFrame(at, new(w, h));
             f.Draw(at + new Vector2(pad * u));
-            JoinBelow(at, h + PageGap * u);
+            EndPanel(at, h);
         }
 
         // .game-sheet, .play-poster and .print-slot from the approved guide. Heights
@@ -564,12 +578,12 @@ public partial class PluginUI
                 slot.Draw(topLeft + new Vector2(0, 11 * u));
             }
             float sky = poster - artHeight - 2 * inset - (slot.H > 0 ? slot.H + 21 : 0);
-            if (!Stacked && sky > 24) Promenade(at, bounds, sky * u);
+            if (!Stacked && sky >= 42) Promenade(at, bounds, sky * u);
             var start = Stacked ? at + new Vector2(0, (poster + 13) * u) : at + new Vector2((left + gap) * u, 0);
             PanelFrame(start, new(right * u, h * u));
             float extra = h - 2 * pad - form.H;
             form.Draw(start + new Vector2(pad, pad + (top || form.HasSpaces ? 0 : extra / 2)) * u, extra);
-            JoinBelow(at, start.Y - at.Y + (h + PageGap) * u);
+            EndPanel(at, start.Y - at.Y + h * u);
         }
 
         private void ShadePage()
@@ -672,7 +686,7 @@ public partial class PluginUI
                 using (var paper = ImRaii.PushColor(ImGuiCol.ChildBg, Vector4.Zero))
                 using (var child = ImRaii.Child("###DialogRows" + id,
                     new Vector2(w - pad * 2, Math.Max(20, h - top - foot - inset.Y)) * u, false,
-                    scroll ? ImGuiWindowFlags.AlwaysVerticalScrollbar : ImGuiWindowFlags.NoScrollbar))
+                    scroll ? ImGuiWindowFlags.None : ImGuiWindowFlags.NoScrollbar))
                 {
                     if (child)
                     {

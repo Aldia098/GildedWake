@@ -825,7 +825,8 @@ internal static unsafe class StableErrand
 
         if (EzThrottler.Throttle("Saucy.Stable.Route", 5000))
         {
-            route = MappingTheRealm.PathToInteractable(territory, LayoutPositions.Get(territory, npcId), npcId);
+            route = MappingTheRealm.PathToInteractable(territory, LayoutPositions.Get(territory, npcId), npcId,
+                static () => { BreedingRun.Stop(); Stop(); });
         }
     }
 

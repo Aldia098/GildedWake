@@ -34,11 +34,12 @@ public partial class PluginUI
     private sealed record PairInfo(ParentInfo Father, ParentInfo Mother, string Stars, string Colour, string Success, string Help);
     private sealed record Forecast(PairInfo? Pair, string? Odds, string? Details);
     private sealed record Errand(Flag? Retire, string Description, Key? Action);
-    private sealed record Estimate(Forecast? Forecast, string[] Advice, string[] Costs, string? Blocker, string? Consent,
+    private readonly record struct StablePrice(string Label, int? Gil = null, int? Mgp = null, string? Note = null);
+    private sealed record Estimate(Forecast? Forecast, string[] Advice, StablePrice[] Costs, string? Blocker, string? Consent,
         Flag? Approve, Key Start, Errand? Single);
     private sealed record Certificate(string Label, string? Coat, uint? Colour, string Status, string Sire, string Dam, string Ability, bool Selected);
     private sealed record Documents(int Total, Func<Certificate[]> List, Action? Discard, string? Warning);
-    private sealed record StableProgress(string Heading, bool Leveling, string Status, string[] Notes, string[] Costs, Forecast? Forecast,
+    private sealed record StableProgress(string Heading, bool Leveling, string Status, string[] Notes, StablePrice[] Costs, Forecast? Forecast,
         int Spent, int Budget, Key Stop);
 
     private sealed partial class StarryView
@@ -182,7 +183,7 @@ public partial class PluginUI
                     f.Info("饲料支出", $"{state.Spent:N0} / {state.Budget:N0} 金碟币");
                     f.Row(19, (p, s) => Gauge(p, s, ExperienceMeter, Math.Clamp(100f * state.Spent / state.Budget, 0, 100)), 6);
                 }
-                foreach (var cost in state.Costs) f.Text(cost, 14, finish.Sun);
+                foreach (var cost in state.Costs) StableCost(f, cost);
                 if (state.Leveling) f.Actions(Go("ToRace", "查看比赛", NavItem.ChocoboRacing), state.Stop);
                 else f.Actions(state.Stop);
             });
@@ -202,6 +203,7 @@ public partial class PluginUI
                         float u = Unit;
                         Solid(p, s, finish.Low);
                         Border(p, s, u, finish.Thin);
+                        if (ImGui.IsMouseHoveringRect(p, p + s)) ImGui.SetTooltip(parent.Details());
                         var line = new Vector2(s.X - 28 * u, stack ? s.Y * .5f : s.Y);
                         p.X += 14 * u;
                         LineText(p, line, parent.Label, finish.Sub, 16, shadow: false);
@@ -214,19 +216,62 @@ public partial class PluginUI
                             Border(chip, new(18 * u), u, finish.Rail);
                             x += 25 * u;
                         }
-                        LineText(p + new Vector2(x, 0), new(line.X - x, line.Y), parent.Coat, Ink, 16, stack ? 0 : 1);
-                        if (ImGui.IsMouseHoveringRect(p, p + line)) ImGui.SetTooltip(parent.Details());
+                        LineText(p + new Vector2(x, 0), new(line.X - x, line.Y), parent.Coat, finish.Aqua, 16, stack ? 0 : 1);
                     });
                 });
-                f.Columns(3, 118, (i, c) =>
+                f.Columns(3, 96, (i, c) =>
                 {
                     var (label, amount) = i switch { 0 => ("登记全 4 星", pair.Stars), 1 => ("命中羽色", pair.Colour), _ => ("本胎达标", pair.Success) };
-                    Stat(c, label, amount);
-                });
-                f.Foldout("PairOdds", "概率说明", "", body => body.Text(pair.Help));
+                    Stat(c, label, amount, pair.Help);
+                }, max: f.W < 312 ? 1 : 3);
             }
             else if (value.Odds != null) f.Info("全 4 星预估", value.Odds);
             if (value.Details != null) f.Text(value.Details, 14);
+        }
+
+        private void StableCost(Form f, StablePrice price)
+        {
+            if (price.Gil == null && price.Mgp == null)
+            {
+                f.Text(price.Label, 15, finish.Sun);
+                return;
+            }
+
+            float u = Unit;
+            string gil = price.Gil?.ToString("N0") ?? "";
+            string mgp = price.Mgp?.ToString("N0") ?? "";
+            float Span(string amount, string name) => amount.Length == 0 ? 0 :
+                28 + (Measure(amount) + Measure(name)) / u + 8;
+            float gold = Span(gil, "金币"), tokens = Span(mgp, "金碟币");
+            float gap = gold > 0 && tokens > 0 ? 14 : 0;
+            float sums = gold + gap + tokens;
+            float prefix = Measure(price.Label) / u + 14;
+            bool labelAbove = prefix + sums > f.W, twoLines = sums > f.W;
+            bool inlineNote = price.Note != null && !labelAbove &&
+                prefix + sums + 16 + FaceWidth(price.Note, 14 / 16f) / u <= f.W;
+            if (labelAbove) f.Text(price.Label, 16);
+            f.Row(twoLines ? 57 : 26, (p, s) =>
+            {
+                if (!labelAbove) LineText(p, new(prefix * u, s.Y), price.Label, finish.Sub, 16, shadow: false);
+                var at = p + new Vector2(labelAbove ? 0 : prefix * u, 0);
+                void Amount(string icon, string value, string unit, uint ink)
+                {
+                    Art(icon, at + new Vector2(0, 2 * u), new(22 * u));
+                    at.X += 27 * u;
+                    float w = Measure(value) + 2 * u;
+                    LineText(at, new(w, 26 * u), value, ink, 16);
+                    at.X += w + 6 * u;
+                    LineText(at, new(Measure(unit) + 3 * u, 26 * u), unit, Ink, 16);
+                }
+                if (gold > 0) Amount("gil", gil, "金币", 0xFF9588u);
+                if (tokens > 0)
+                {
+                    at = p + (twoLines ? new Vector2(0, 31) : new Vector2((labelAbove ? 0 : prefix) + gold + gap, 0)) * u;
+                    Amount("mgp", mgp, "金碟币", finish.Sun);
+                }
+                if (inlineNote) LineText(p, s, price.Note!, finish.Sub, 14, 1, false);
+            }, labelAbove ? 4 : null);
+            if (!inlineNote && price.Note != null) f.Text(price.Note, 14, before: 4);
         }
 
         private void OneStep(Form f, Errand? single)
@@ -246,12 +291,12 @@ public partial class PluginUI
             {
                 f.Heading("下一胎预估", docs == null ? null : ViewForms(docs.Total, true));
                 if (plan.Forecast is { } forecast) Odds(f, forecast);
-                foreach (var line in plan.Advice) f.Text(line, 16);
-                foreach (var line in plan.Costs) f.Text(line, 15, finish.Sun);
+                foreach (var cost in plan.Costs) StableCost(f, cost);
+                foreach (var line in plan.Advice) f.Text(line, 15);
                 if (plan.Blocker is { } blocker) f.Text(blocker, 15, finish.Sun, note: true);
+                if (plan.Approve is { } flag) f.Check("ApproveRetire", "确认允许退役并更换当前赛鸟（无法撤销）", flag);
+                f.Actions(Go("OpenTour", "巡回安排", NavItem.GateRunner), plan.Start, plan.Approve == null ? null : 16);
                 if (plan.Consent is { } warning) f.Text(warning, 14);
-                if (plan.Approve is { } flag) f.Check("ApproveRetire", "确认允许退役并更换当前赛鸟", flag);
-                f.Actions(Go("OpenTour", "巡回安排", NavItem.GateRunner), plan.Start);
                 OneStep(f, plan.Single);
             });
             if (docs != null) CertificatesDialog(docs);

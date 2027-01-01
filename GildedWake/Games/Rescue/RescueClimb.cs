@@ -18,7 +18,8 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
     private RoutePlanner? planner;
     private Route? route;
     private Task<Plan>? planning;
-    private long restUntil, waitSince, searchSince;
+    private long restUntil, waitSince;
+    private Vector3? unmatched;
     private bool jog;
     private Vector3 origin;
     private int failures;
@@ -86,7 +87,7 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
                 if (runner.Current is Leg.Jump jump) planner!.ReportFailure(jump);
                 else if (runner.Current is Leg.Walk) planner!.ReportFailure(runner.FailedAt);
                 previousJumps += route!.LandedJumps(Math.Min(route.Legs.Count, runner.Remaining + 1));
-                Svc.Log.Debug($"[小雏鸟] {site.Key} {runner.Failure}");
+                Svc.Log.Information($"[小雏鸟] {site.Key} {runner.FailedLeg}，{runner.Failure}");
             }
             else previousJumps += route!.Jumps;
             route = null;
@@ -101,8 +102,11 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
             if (air) restUntil = tick + 250;
             return null;
         }
-        if (searchSince == 0) searchSince = tick;
-        if (tick - searchSince > 8500) return "找不到可靠落脚点，已交还控制。";
+        // A missing node is not a lost session. Stop steering, but let RescueFlow
+        // observe a subsequent fall and take the player back to the registration desk.
+        // Do not run the same search every frame while the feet are stationary.
+        if (unmatched is { } last && jog == fast && Vector3.DistanceSquared(last, feet) < .04f) return null;
+        unmatched = null;
         if (planning == null)
         {
             if (jog != fast) { map = null; planner = null; jog = fast; }
@@ -123,8 +127,11 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
         if (Vector3.DistanceSquared(origin, feet) > 0.25f || jog != fast) return null;
         if (plan.Route is not { ReachesGoal: true, Legs.Count: > 0 } path)
         {
-            restUntil = tick + 650;
-            Message = "等待可站立的平台";
+            movement?.Release();
+            unmatched = feet;
+            restUntil = tick + 450;
+            Message = "未识别到平台，可移到平台内侧后点「继续营救」";
+            Svc.Log.Information($"[小雏鸟] {site.Key} 未找到到顶路线，脚下 {feet:F2}，跑速 {map.Graph.Speed:F1}，剩余 {remaining} 秒");
             return null;
         }
         if (remaining < path.Seconds + 2) return "剩余时间不够到达雏鸟，已交还控制。";
@@ -132,9 +139,8 @@ internal sealed class RescueClimb(RescueSite site) : IDisposable
         movement ??= new Movement();
         runner ??= new Runner(movement) { PreserveTakeoffs = true };
         route = path;
-        searchSince = 0;
         runner.Start(path.Legs, map.Graph.Speed, $"rescue-{site.Key}-{failures}");
-        Svc.Log.Debug($"[小雏鸟] {site.Key} {map.Graph.Speed:F1} m/s · {path.Jumps} jumps · {path.Seconds:F1}s");
+        Svc.Log.Information($"[小雏鸟] {site.Key} 从 {feet:F2} 出发，跑速 {map.Graph.Speed:F1}，{path.Jumps} 跳，预计 {path.Seconds:F1} 秒");
         Message = "开始攀登";
         return null;
     }

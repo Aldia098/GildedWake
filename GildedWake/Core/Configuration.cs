@@ -83,7 +83,7 @@ public class Configuration : IPluginConfiguration
 
     public bool PanoramicGuide { get; set; }
     public int GuidePalette { get; set; }
-    public int GuideScale { get; set; }
+    public int GuideScale { get; set; } = PluginUI.GuideMetrics.FollowHost;
     public bool GuideReduceMotion { get; set; }
     public List<string> StarryPinned { get; set; } = [];
 

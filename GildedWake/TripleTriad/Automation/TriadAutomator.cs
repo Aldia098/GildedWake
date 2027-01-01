@@ -47,20 +47,6 @@ internal static class TriadAutomator
         {
             TriadRematchAutomation.ClearRematchPending();
             TriadRunSession.EnsureAutomationSessionForMatchPrep();
-
-            if (!TriadRunSession.ShouldContinue())
-            {
-                if (TriadRematchAutomation.PendingRegistrationDismiss)
-                {
-                    if (TriadMatchRegistrationAutomation.TryDismiss())
-                    {
-                        TriadRematchAutomation.ClearPendingRegistrationDismiss();
-                    }
-                }
-
-                return;
-            }
-
             TriadMatchRegistrationAutomation.Tick();
             return;
         }

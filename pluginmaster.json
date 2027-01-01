@@ -3,7 +3,7 @@
     "Author": "Aldia098",
     "Name": "金碟夜航 · GildedWake",
     "InternalName": "GildedWake",
-    "AssemblyVersion": "0.1.0.13",
+    "AssemblyVersion": "0.1.0.14",
     "Description": "从导览图进入赛鸟比赛与培养、机遇巡回、九宫幻卡、街机、多玛方城战、魔光键影和仙人彩。内置寻路、机遇走位、雇员续派和任务引导。\n/gwake 打开面板，/gwake status 查看状态，/gwake stop 停止任务。\n请避免同时开启多个控制同一玩法的插件。",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/Aldia098/GildedWake",
@@ -21,13 +21,13 @@
     "LoadPriority": 0,
     "Punchline": "一张像素导览图，串起金碟游乐场的七个区域。",
     "AcceptsFeedback": true,
-    "Changelog": "更新导览侧栏、功能页的像素预览和任务小窗，悬停玩法入口即可预览对应场景。快刀斩魔主画面的竹子加长两节，小窗只移除幕布两侧的装饰竹。空军装甲驾驶员的主画面和小窗都移除了红叉气球。保留原有活动逻辑和设置。",
-    "IconUrl": "https://raw.githubusercontent.com/Aldia098/GildedWake/v0.1.0.13/GildedWake/Icon.png",
+    "Changelog": "修复「集卡之旅」拿齐当前对手的奖励卡后，仍停在挑战窗口等待超时的问题。现在会主动点「放弃」，确认窗口关闭后继续前往下一站。",
+    "IconUrl": "https://raw.githubusercontent.com/Aldia098/GildedWake/v0.1.0.14/GildedWake/Icon.png",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.13/GildedWake.zip",
-    "DownloadLinkUpdate": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.13/GildedWake.zip",
-    "DownloadLinkTesting": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.13/GildedWake.zip",
-    "LastUpdate": 1798838482
+    "DownloadLinkInstall": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.14/GildedWake.zip",
+    "DownloadLinkUpdate": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.14/GildedWake.zip",
+    "DownloadLinkTesting": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.14/GildedWake.zip",
+    "LastUpdate": 1798840493
   }
 ]

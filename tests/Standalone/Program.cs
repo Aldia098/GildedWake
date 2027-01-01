@@ -16,6 +16,7 @@ if (args.Length is < 2 or > 4)
 using var kit = new Package(args[0], args[1], args.ElementAtOrDefault(3));
 var plugin = kit.CheckPlugin();
 RouteInputTests.Run();
+TriadCardTourTests.Run();
 kit.CheckFirstRoute(plugin);
 kit.CheckNpcApproach(plugin);
 kit.CheckMap(args.ElementAtOrDefault(2));

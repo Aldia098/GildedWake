@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 namespace Saucy.TripleTriad;
 
+internal enum TriadRequestAction { Wait, Challenge, Decline }
+
 internal sealed class TriadCardTourPlan(Func<IEnumerable<int>> buildRound)
 {
     private const int LosingMatches = 10;
@@ -17,8 +19,20 @@ internal sealed class TriadCardTourPlan(Func<IEnumerable<int>> buildRound)
 
     public int Left => round?.Count ?? 0;
 
-    public static bool ShouldMoveOn(int matches, int wins, int matchesWithoutCard, int limit) =>
-        matchesWithoutCard >= limit || IsLosing(matches, wins);
+    public static bool ShouldMoveOn(int matches, int wins, int matchesWithoutCard, int limit, bool hasMissingCard) =>
+        !hasMissingCard || matchesWithoutCard >= limit || IsLosing(matches, wins);
+
+    // A request can outlive the result window. Decide from the visit, even if
+    // the result handler never saw an open window to mark for dismissal.
+    public static TriadRequestAction DecideRequest(int? visitNpc, int? requestNpc, bool isTournament, bool keepPlaying)
+    {
+        if (isTournament || visitNpc == null || requestNpc != visitNpc)
+        {
+            return TriadRequestAction.Wait;
+        }
+
+        return keepPlaying ? TriadRequestAction.Challenge : TriadRequestAction.Decline;
+    }
 
     private static bool IsLosing(int matches, int wins) => matches >= LosingMatches && wins < LosingWins;
 

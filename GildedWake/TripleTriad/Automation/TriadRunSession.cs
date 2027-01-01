@@ -386,7 +386,7 @@ internal static class TriadRunSession
         }
     }
 
-    public static void StopAfterCurrentMatch()
+    public static void StopAfterCurrentMatch(bool resultReceived = false)
     {
         if (TriadMapNavigation.IsNavigationActive)
         {
@@ -394,8 +394,10 @@ internal static class TriadRunSession
         }
 
         var isMatchOpen = TriadUiState.IsBoardVisible() || TriadUiState.IsResultVisible() || TriadUiState.IsMatchRegistrationVisible();
-        // Between two windows of a starting match the run would end here and leave the board unplayed.
-        if (!ModuleEnabled || stopAfterCurrentMatch || (!isMatchOpen && (TriadUiState.IsPrepDeckSelectVisible() || IsOccupied())))
+        // Don't interrupt a starting match between windows. Once the result
+        // has arrived, the same gap belongs to the end of the previous game.
+        if (!ModuleEnabled || stopAfterCurrentMatch ||
+            (!resultReceived && !isMatchOpen && (TriadUiState.IsPrepDeckSelectVisible() || IsOccupied())))
         {
             return;
         }

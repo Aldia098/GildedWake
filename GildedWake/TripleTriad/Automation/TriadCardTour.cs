@@ -72,6 +72,15 @@ internal static class TriadCardTour
 
     public static bool HasWon(int cardId) => IsRunning && wonCards.Contains(cardId);
 
+    internal static TriadRequestAction GetRequestAction()
+    {
+        var prep = uiReaderPrep.cachedState;
+        var opponent = uiReaderPrep.HasMatchRequestUI && !string.IsNullOrWhiteSpace(prep.npc)
+            ? TriadRun.preGameNpc?.Id : null;
+        return TriadCardTourPlan.DecideRequest(isVisiting ? target?.npcId : null, opponent,
+            prep.isTournament, !isDone && TriadRunSession.ShouldContinue());
+    }
+
     public static void Start()
     {
         if (IsRunning)
@@ -155,10 +164,12 @@ internal static class TriadCardTour
         }
 
         SetDeadline(StallMinutes);
-        if (TriadCardTourPlan.ShouldMoveOn(visitMatches, visitWins, matchesWithoutCard, C.TriadCardTourMatchLimit))
+        // Count drops from this tour even before the new cards have been registered.
+        if (TriadCardTourPlan.ShouldMoveOn(visitMatches, visitWins, matchesWithoutCard,
+                C.TriadCardTourMatchLimit, HasMissingCard(target)))
         {
             isDone = true;
-            TriadRunSession.StopAfterCurrentMatch();
+            TriadRunSession.StopAfterCurrentMatch(resultReceived: true);
         }
     }
 
@@ -278,6 +289,23 @@ internal static class TriadCardTour
         if (DutyConfirmHelper.IsQueued() || (Svc.Condition[ConditionFlag.BoundByDuty56] && !TriadBattlehallDoor.IsInside))
         {
             isInterrupted = true;
+        }
+
+        if (!TriadRunSession.ModuleEnabled && visitMatches > 0 && DateTime.UtcNow <= deadlineUtc)
+        {
+            // Ownership can refresh after the result callback. Keep this visit
+            // through the gap between windows while the NPC is still busy.
+            isDone = isDone || !HasMissingCard(target!);
+            if (isDone && TriadUiState.IsMatchRegistrationVisible())
+            {
+                TriadMatchRegistrationAutomation.Tick();
+                return;
+            }
+
+            if (isDone && !isInterrupted && IsOccupied())
+            {
+                return;
+            }
         }
 
         if (TriadRunSession.ModuleEnabled || TriadMapNavigation.IsNavigationActive)

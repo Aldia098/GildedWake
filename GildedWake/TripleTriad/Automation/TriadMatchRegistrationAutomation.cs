@@ -10,6 +10,7 @@ namespace Saucy.TripleTriad;
 internal static unsafe class TriadMatchRegistrationAutomation
 {
     private const int MatchAcceptRetryCooldownFrames = 15;
+    private const int DismissRetryMs = 750;
     private const string DismissThrottleKey = "TriadRequestQuit";
 
     private const string MatchingWindowName = "LovmConfirm"; // Shared by Lord of Verminion (1) and Triple Triad (2)
@@ -22,8 +23,31 @@ internal static unsafe class TriadMatchRegistrationAutomation
 
     public static void Tick()
     {
-        TriadRewardDropTracker.ResetSnapshot();
-        TryAccept();
+        var action = GetRequestAction();
+        if (action == TriadRequestAction.Challenge)
+        {
+            TriadRewardDropTracker.ResetSnapshot();
+            TryAccept();
+        }
+        else if (action == TriadRequestAction.Decline && TryDismiss())
+        {
+            TriadRematchAutomation.ClearPendingRegistrationDismiss();
+        }
+    }
+
+    private static TriadRequestAction GetRequestAction()
+    {
+        if (TriadCardTour.IsRunning)
+        {
+            return TriadCardTour.GetRequestAction();
+        }
+
+        if (TriadRunSession.ShouldContinue())
+        {
+            return TriadRequestAction.Challenge;
+        }
+
+        return TriadRematchAutomation.PendingRegistrationDismiss ? TriadRequestAction.Decline : TriadRequestAction.Wait;
     }
 
     public static void TickMatching()
@@ -46,50 +70,21 @@ internal static unsafe class TriadMatchRegistrationAutomation
 
         var addon = &request->AtkUnitBase;
 
-        if (!EzThrottler.Throttle(DismissThrottleKey))
+        if (!IsAddonReady(addon) || !EzThrottler.Check(DismissThrottleKey))
         {
             return false;
         }
 
-        try
+        // Click Quit once and let the client finish the NPC interaction. Hiding
+        // the window locally does not confirm a decline and can mask a retry.
+        var quit = new AddonMaster.TripleTriadRequest(addon).QuitButton;
+        if (!AddonButton.TryClick(addon, quit))
         {
-            addon->FireCallbackInt(1);
-            addon->Update(0);
-            if (!addon->IsVisible)
-            {
-                return true;
-            }
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Verbose(ex, "[TriadMatchRegistrationAutomation] Request FireCallbackInt(1) failed");
+            return false;
         }
 
-        try
-        {
-            new AddonMaster.TripleTriadRequest(addon).Quit();
-            addon->Update(0);
-            if (!addon->IsVisible)
-            {
-                return true;
-            }
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Verbose(ex, "[TriadMatchRegistrationAutomation] AddonMaster Quit failed");
-        }
-
-        try
-        {
-            addon->Close(true);
-            addon->Update(0);
-        }
-        catch (Exception ex)
-        {
-            Svc.Log.Verbose(ex, "[TriadMatchRegistrationAutomation] Registration Close(true) failed");
-        }
-
-        return !addon->IsVisible;
+        EzThrottler.Throttle(DismissThrottleKey, DismissRetryMs);
+        return !TriadUiState.IsMatchRegistrationVisible();
     }
 
     private static void TryAccept()

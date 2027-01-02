@@ -157,7 +157,7 @@ public partial class PluginUI
                         });
                     if (plan.SkillCap is { } cap)
                         f.Check("ApproveLessons", cap > 0 ? "自动购换技能并购买缺少道具" : "自动更换后天技能",
-                            (plan.ApproveLessons ?? default) with { Hint = "只换后天技能，优先使用背包里的教材和遗忘水。" });
+                            (plan.ApproveLessons ?? default) with { Hint = "G9 前按需学习经验值提高 III。\nG9 后按目标选育并更换后天技能。\n优先使用背包道具，缺少时按预算补买。" });
                 }
                 if (plan.Note is { } note) f.Text(note, 16, finish.Aqua);
                 var training = plan.Training;

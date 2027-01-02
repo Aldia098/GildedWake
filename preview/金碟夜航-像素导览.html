@@ -2060,7 +2060,7 @@ function birdMedal(){
 }
 ;
 // 金碟夜航. The transparent mark uses a 48 px master. The launcher has its own 64 px night tile.
-const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.14',owner:'Aldia098'};
+const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.15',owner:'Aldia098'};
 function wakeArt(framed=false){
  const {c,g,b,l,p,star,path,cut}=inkGrid(framed?64:48,framed?64:48);
  const ink='#100e25',bronze='#d47938',amber='#ffb54c',
@@ -2968,7 +2968,7 @@ function forestPortrait(d){
  b(0,57,160,55,'#072732');
  for(let j=0;j<22;j++)leaves(rng(161),49+rng(22),.7+rng(6)*.11,['#09242d','#0e3f38','#206441','#468040']);
  g.drawImage(oakBower(f,true),-16,0);
- g.drawImage(woodcutterCabin(f,true),102,2);
+ forestHillside(d);
  for(let x=0;x<=160;x+=11)leaves(x,1+rng(5),1.2,['#072a2b','#10432f','#216039','#48933b']);
  for(let x of [7,18,40,53,111,130,156]){
   const y=8+rng(11),u=x+R(2*sin(t+x));
@@ -2976,12 +2976,6 @@ function forestPortrait(d){
  }
  for(let j=0;j<12;j++){
   const u=57+j*5+R(4*sin(t+j)),v=17+rng(33)+4*cos(t+j);glint(u,v,j*2,Y,2)
- }
- // The cabin is farther up the slope. Two ledges, ferns and cap clusters
- // connect it to the foot of the interactive tree.
- for(let i=0;i<4;i++){
-  const x=106+i*12,y=60-i*2;
-  b(x,y,14,4,'#573030');b(x,y,14,1,'#947743');b(x+2,y+1,9,1,'#6f513a')
  }
  b(0,84,160,28,'#3e2330');b(0,86,160,13,'#683427');
  for(let i=0;i<73;i++){
@@ -2996,6 +2990,39 @@ function forestPortrait(d){
  for(let x=-3;x<175;x+=10)leaves(x,109+rng(5),1.35,['#0a1d2a','#103936','#17603a','#328840']);
  for(let i=0;i<22;i++)fern(rng(160),107+rng(8),4+rng(8),i%2);
  prop('logs',144,94,27,20);cap(14,106,5);cap(6,108,3);cap(88,111,3);cap(96,109,4)
+}
+// In the portrait the cabin is uphill from the track. The turf meets
+// the sill and the footpath widens as it winds down behind the ferns.
+function forestHillside(d){
+ const {b,p,g,f}=d,{fern,leaves}=grovePlants(d);
+ const fir='#0e4036',moss='#245e3a',grass='#467c3e';
+ p([[103,80],[114,58],[123,52],[147,51],[159,54],[159,85],[103,85]],'#0b3433');
+ p([[110,71],[119,54],[137,52],[159,54],[159,67],[144,72],[115,80]],fir);
+ p([[114,64],[122,53],[159,54],[155,58],[140,62],[132,59]],moss);
+ g.drawImage(woodcutterCabin(f,true),0,0,56,53,102,2,56,53);
+ // Broken stone footing just below the side wall.
+ b(137,53,15,3,'#202430');
+ for(const [x,w] of [[138,4],[143,3],[147,5]]){
+  b(x,53,w,2,'#40353a');b(x,54,w-1,1,'#675043')
+ }
+ // The threshold casts a short shadow. Only the top steps catch lamplight.
+ p([[127,55],[135,55],[130,59],[139,62],[144,64],[144,67],[134,72],[130,76],[133,83],
+    [116,83],[116,76],[122,72],[134,67],[134,65],[124,62],[122,60],[122,58]],'#452f33');
+ p([[128,55],[134,55],[129,58],[129,60],[141,63],[143,65],[143,67],[130,73],[127,77],
+    [128,81],[118,81],[117,76],[134,68],[136,66],[135,64],[125,61],[123,59]],'#75503a');
+ p([[128,55],[134,55],[128,59],[139,63],[142,65],[140,67],[136,68],[138,65],
+    [126,61],[123,59]],'#8a5937');
+ for(const [x,y,w] of [[127,55,8],[125,57,6],[124,59,4],[129,61,3],[135,63,4],[140,65,2],[136,68,3],[128,71,4],[124,74,2]])
+  b(x,y,w,1,y<60?'#d08b44':'#ab7040');
+ const bush=['#0a3030',fir,moss,grass];
+ for(const [x,y,k] of [[117,60,.53],[146,58,.65],[156,56,.72],[152,65,.85],[121,68,.76],[145,73,.89],[157,70,1],[135,79,.9]])
+  leaves(x,y,k,bush);
+ for(const [x,y,w] of [[119,58,3],[136,57,4],[150,57,3],[125,65,3],[147,67,5],[135,73,2],[131,76,5]])
+  b(x,y,w,1,grass);
+ for(const [x,y,w] of [[128,66,3],[146,62,4],[149,63,5],[122,69,4],[132,74,3]]){
+  b(x-1,y,w+2,2,'#143536');b(x,y-1,w,2,'#435453');b(x+1,y-1,w-2,1,'#72775d')
+ }
+ fern(119,65,4);fern(151,64,5);fern(138,75,4)
 }
 function quarryPortrait(d){
  const {b,p,o,l,path,cut,glint,glow,lantern,play,I,C,G,Y,A}=d;

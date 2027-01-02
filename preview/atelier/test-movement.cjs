@@ -117,6 +117,29 @@ async function inspect(page){
    for(const narrow of [false,true])for(let i=0;i<48;i++)panoramaFrame('air',i/2,narrow,atelier);
   }finally{starPlate=originalTarget}
   if(mainTargets<300)throw Error('Too few moving targets');
+  // The warm footpath must run continuously from the doorstep to the
+  // front bank. Check the composed portrait so foreground poses count.
+  for(let f=0;f<storyFrames;f++){
+   const w=26,h=23;
+   const hill=frameArt('axe',f).getContext('2d').getImageData(120,54,w,h).data;
+   const trail=new Uint8Array(w*h);
+   for(let i=0;i<trail.length;i++){
+    const j=i*4;
+    trail[i]=hill[j]>hill[j+1]&&hill[j+1]>hill[j+2]
+   }
+   const path=[131-120]; // door at x=131
+   let grounded=false;
+   while(path.length){
+    const i=path.pop();
+    if(!trail[i])continue;
+    if(i>=w*(h-1)){grounded=true;break}
+    trail[i]=0;
+    if(i%w>0)path.push(i-1);
+    if(i%w<w-1)path.push(i+1);
+    path.push(i+w)
+   }
+   if(!grounded)throw Error('Detached woodland cabin at frame '+f)
+  }
   // Protect the actual lamp, hollow and roof silhouettes. Scan all widths:
   // the moving pointer and the spinning blade extend past their resting poses.
   const groveZones={

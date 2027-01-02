@@ -1,5 +1,5 @@
 // 金碟夜航. The transparent mark uses a 48 px master. The launcher has its own 64 px night tile.
-const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.14',owner:'Aldia098'};
+const wake={zh:'金碟夜航',en:'GildedWake',version:'0.1.0.15',owner:'Aldia098'};
 function wakeArt(framed=false){
  const {c,g,b,l,p,star,path,cut}=inkGrid(framed?64:48,framed?64:48);
  const ink='#100e25',bronze='#d47938',amber='#ffb54c',

@@ -4,7 +4,7 @@
 
 一个面向 FF14 国服金碟游乐场的像素导览插件。点选地图上的七个区域，进入比赛、培养、小游戏或机遇任务。常用的子菜单可以单独收藏。
 
-**国服卫月 API 15 · v0.1.0.14**　[下载本地安装包](https://github.com/Aldia098/GildedWake/releases/latest/download/GildedWake.zip) · [版本记录](https://github.com/Aldia098/GildedWake/releases) · [离线预览](#浏览器预览) · [构建说明](#构建与检查)
+**国服卫月 API 15 · v0.1.0.15**　[下载本地安装包](https://github.com/Aldia098/GildedWake/releases/latest/download/GildedWake.zip) · [版本记录](https://github.com/Aldia098/GildedWake/releases) · [离线预览](#浏览器预览) · [构建说明](#构建与检查)
 
 ## 卫月安装
 

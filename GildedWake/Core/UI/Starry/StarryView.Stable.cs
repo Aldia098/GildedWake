@@ -152,7 +152,7 @@ public partial class PluginUI
                     if (plan.Skill is { } skill && plan.Learned is { } learned)
                         f.Columns(2, 210, (i, c) =>
                         {
-                            if (i == 0) c.LinkField("Hereditary", "先天技能", skill.Name, () => OpenHeredity(false), true);
+                            if (i == 0) c.LinkField("Hereditary", "先天技能", skill.Name, () => OpenHeredity(false), true, hint: "G9 前优先升代，按需学习经验值提高 III。\nG9 后筛选羽色、星级和先天技能。\n达标后再学习指定后天技能。");
                             else c.LinkField("Learned", "后天技能", learned.Name, () => OpenHeredity(true), true);
                         });
                     if (plan.SkillCap is { } cap)

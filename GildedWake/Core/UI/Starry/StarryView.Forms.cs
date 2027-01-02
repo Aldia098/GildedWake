@@ -139,7 +139,7 @@ public partial class PluginUI
                     if (over && flag.Hint != null) ImGui.SetTooltip(flag.Hint);
                 }, before);
             }
-            public void Text(string text, int size = 15, uint? color = null, float? before = null, bool note = false)
+            public void Text(string text, int size = 15, uint? color = null, float? before = null, bool note = false, string? hint = null)
             {
                 if (string.IsNullOrWhiteSpace(text)) return;
                 var lines = view.Wrap(text, W - (note ? 34 : 0), size);
@@ -154,6 +154,7 @@ public partial class PluginUI
                         p.X += 17 * Unit;
                     }
                     view.WriteLines(p, s, lines, size, step, color ?? view.finish.Sub);
+                    if (hint != null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(p, p + s)) ImGui.SetTooltip(hint);
                 }, before);
             }
             public void Select(string id, string label, Pick choice, bool stacked = false, float? before = null)
@@ -192,10 +193,10 @@ public partial class PluginUI
                     view.EditCount(id, value, p + new Vector2(left, 0), new(s.X - left, s.Y));
                 });
             }
-            public void LinkField(string id, string label, string value, Action? open, bool stacked = false, uint? chip = null)
+            public void LinkField(string id, string label, string value, Action? open, bool stacked = false, uint? chip = null, string? hint = null)
             {
                 bool stack = stacked || W - Measure(label) / Unit < 138;
-                if (stack) Text(label, view.FieldFont);
+                if (stack) Text(label, view.FieldFont, hint: hint);
                 Row(42, (p, s) =>
                 {
                     float u = Unit;
@@ -216,6 +217,7 @@ public partial class PluginUI
                         open == null ? view.finish.Sub : over ? view.finish.Aqua : Ink, view.Stacked ? 14 : 16);
                     view.LineText(p + new Vector2(s.X - 28 * u, 0), new(15 * u, s.Y), "›", view.finish.Aqua, 20, .5f);
                     if (open == null) Fill(p, s, view.finish.Low, 121);
+                    if (over && hint != null) ImGui.SetTooltip(hint);
                 }, stack ? (view.Stacked ? 6 : 4) : null);
             }
             public void Button(Key key, float? before = null)

@@ -225,6 +225,8 @@ async function measure(browser, [w, h, scale]) {
     set('hereditary', breedingSkills.indexOf('体力消耗降低III'));
     set('learned', breedingSkills.indexOf('超级冲刺'));
     const lessonLabel = field('allowLessons').closest('label');
+    const hereditaryHint = field('hereditary').closest('.field').title;
+    const stages = hereditaryHint.includes('G9 后筛选羽色、星级和先天技能') && hereditaryHint.includes('达标后再学习指定后天技能') && !document.querySelector('#main').innerText.includes('G9 后筛选羽色、星级和先天技能');
     const hint = lessonLabel.title.includes('G9 前按需学习经验值提高 III') && lessonLabel.title.includes('G9 后按目标选育');
     const above = lessonLabel.getBoundingClientRect();
     const after = field('train').closest('label').getBoundingClientRect();
@@ -245,10 +247,10 @@ async function measure(browser, [w, h, scale]) {
     set('learned', breedingSkills.indexOf('起跑冲刺'));
     const missing = !field('allowLessons') && disabled();
     set('mode', 2);
-    return [hint, quote, separate, guarded, enabled, reset, missing, !field('hereditary') && !field('allowLessons'),
+    return [stages, hint, quote, separate, guarded, enabled, reset, missing, !field('hereditary') && !field('allowLessons'),
       before.bottom <= above.top + 1 && above.bottom <= after.top + 1];
   });
-  assert.deepEqual(lessons, Array(9).fill(true), 'Skill approval at ' + w);
+  assert.deepEqual(lessons, Array(10).fill(true), 'Skill approval at ' + w);
   await page.evaluate(() => {
     s = initial(); s.mode = 1; s.train = true;
     s.hereditary = breedingSkills.indexOf('体力消耗降低III');

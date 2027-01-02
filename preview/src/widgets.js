@@ -6,7 +6,7 @@ const grid=(contents,cl='')=>`<div class="gr ${cl}">${contents.join('')}</div>`;
 const info=(l,v)=>`<div class="info"><span>${l}</span><span class="value">${v}</span></div>`;
 const stat=(l,v)=>`<div class="tile"><span class="num">${v}</span><span>${l}</span></div>`;
 const actions=(...a)=>`<div class="actions">${a.join('')}</div>`;
-const field=(l,v)=>`<div class="field"><span>${l}</span>${v}</div>`;
+const field=(l,v,hint='')=>`<div class="field"${hint?` title="${hint}"`:''}><span>${l}</span>${v}</div>`;
 const check=(key,name,checked=s[key],extra='',hint='')=>`<label class="check"${hint?` title="${hint}"`:''}><input type="checkbox" data-key="${key}" ${checked?'checked':''} ${extra}><span class="ck"></span>${name}</label>`;
 const pick=(key,items,selected=s[key])=>`<span class="choice"><select data-key="${key}" aria-label="${({rescueMap:'预演场地',rescueDemo:'预演情况',leapMap:'预演关卡',track:'赛道',type:'比赛目标',mode:'培养方式',sprint:'超级冲刺',lane:'偏好路线',focus:'训练重点',mini:'小游戏'})[key]||key}">${items.map((item,i)=>`<option value="${i}" ${i===selected?'selected':''}>${item}</option>`).join('')}</select></span>`;
 const count=(key,min=1,max=99)=>`<div class="counter">${btn('−','dec:'+key,'',`aria-label="减少" ${s[key]<=min?'disabled':''}`)}<output>${s[key]}</output>${btn('+','inc:'+key,'',`aria-label="增加" ${s[key]>=max?'disabled':''}`)}</div>`;
@@ -71,7 +71,7 @@ function plan(items=[]){
 function skillField(key,label,other){
  const group=i=>breedingSkills[i].replace(/[IV]+$/,'');
  return field(label,`<span class="choice"><select data-key="${key}" aria-label="${label}">${breedingSkills.map((name,i)=>
-  i&&group(i)===group(s[other])?'':`<option value="${i}" ${i===s[key]?'selected':''}>${name}</option>`).join('')}</select></span>`)
+  i&&group(i)===group(s[other])?'':`<option value="${i}" ${i===s[key]?'selected':''}>${name}</option>`).join('')}</select></span>`,key==='hereditary'?'G9 前优先升代，按需学习经验值提高 III。&#10;G9 后筛选羽色、星级和先天技能。&#10;达标后再学习指定后天技能。':'')
 }
 // This offline sample has a G9 racer and no spare books or water.
 // In game the price and stock come from the character and the shop.

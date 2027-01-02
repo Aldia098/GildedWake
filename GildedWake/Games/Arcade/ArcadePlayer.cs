@@ -37,6 +37,7 @@ internal abstract unsafe class ArcadePlayer(GoldSaucerArcadeMachine machine, uin
     private readonly string throttleKey = $"Saucy.{GoldSaucerArcadeMachineHelper.GetModuleName(machine)}";
 
     public GoldSaucerArcadeMachine Machine => machine;
+    internal int RibbonStage { get; private protected set; }
 
     private bool IsEnabled => GoldSaucerArcadeMachineHelper.IsEnabled(machine);
 
@@ -82,6 +83,7 @@ internal abstract unsafe class ArcadePlayer(GoldSaucerArcadeMachine machine, uin
 
     public void ResetSession(bool unregisterMachines = true)
     {
+        RibbonStage = 0;
         ArcadeMachineSession.ResetRunState(machine);
         ArcadeMachineGate.ClearFlow(scope);
         if (unregisterMachines)
@@ -127,12 +129,14 @@ internal abstract unsafe class ArcadePlayer(GoldSaucerArcadeMachine machine, uin
 
                 if (!TryConfirmStart() && TryGetWindow(out var window))
                 {
+                    if (RibbonStage == 0) RibbonStage = 1;
                     Play(window);
                 }
 
                 return;
             }
 
+            RibbonStage = 0;
             if (Svc.Condition[ConditionFlag.OccupiedInQuestEvent] &&
                 ArcadeMachineGate.IsUnrelatedQuestOccupancy(scope, HasMinigameUi, IsMachineNearby))
             {

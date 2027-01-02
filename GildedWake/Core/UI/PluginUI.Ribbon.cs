@@ -154,14 +154,23 @@ public partial class PluginUI
     private RibbonStatus ReadRibbon(GuideRace race)
     {
         var task = CurrentRibbonTask(race);
-        if (GoldSaucerGateRunner.BreedingWait is { } wait)
+        if ((GoldSaucerGateRunner.BreedingWait ?? BreedingRun.ActiveWait) is { } wait)
         {
             var remaining = wait.Step.At - DateTime.Now;
             string timer = remaining <= TimeSpan.Zero ? "可领鸟" : $"领鸟 {Math.Floor(remaining.TotalMinutes):0}:{remaining.Seconds:00}";
-            if (task.Item == NavItem.GateRunner) return new(NavItem.ChocoboBreeding, "等待雏鸟成长", timer);
+            if (task.Item is NavItem.GateRunner or NavItem.ChocoboBreeding && !StableErrand.IsRunning)
+                return WithMeter(new(NavItem.ChocoboBreeding, "等待雏鸟成长", timer),
+                    RibbonMeter.Countdown(Math.Max(0, remaining.TotalSeconds), 30 * 60, "领鸟", "凭证上的领鸟倒计时"));
             task = task with { Extra = timer };
         }
-        return task;
+        var meter = SessionMeter(task.Item);
+        if (BoardMeter(task.Item) is { } board)
+        {
+            if (string.IsNullOrEmpty(task.Extra))
+                task = task with { Extra = meter?.Label ?? task.Readout };
+            meter = board;
+        }
+        return WithMeter(task, meter);
     }
 
     // Observe the top-level session and its active child. A pinned page or an enabled

@@ -29,8 +29,9 @@ public unsafe class MiniCactpot : Module
     private bool wasTargetingBroker;
     private bool sawResult;
     internal static int Completed { get; private set; }
+    internal static int Revealed { get; private set; }
     private static bool SingleDone => !C.ScratchAllTickets && Completed > 0;
-    internal static void ResetBatch() => Completed = 0;
+    internal static void ResetBatch() => Completed = Revealed = 0;
 
     public override string Name => "Mini Cactpot";
 
@@ -72,6 +73,7 @@ public unsafe class MiniCactpot : Module
     private void OnPreFinalize(AddonEvent type, AddonArgs args)
     {
         if (sawResult) ++Completed;
+        Revealed = 0;
         sawResult = false;
         ticketFlow.Mark();
         MinigameInputPacing.Reset(ref lotteryBoardReadyUtc);
@@ -223,6 +225,7 @@ public unsafe class MiniCactpot : Module
         var stage = GetStage(addon);
         ReadBoardState(addon, scratchState);
         var revealed = CountRevealed(scratchState);
+        Revealed = stage == 5 ? 5 : Math.Clamp(revealed, 0, 4);
 
         if (stage == 5)
         {

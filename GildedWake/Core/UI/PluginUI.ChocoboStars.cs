@@ -31,7 +31,8 @@ public unsafe partial class PluginUI
         if (count > 0)
             hint = $"{Text("Best")} · {Text("PairCount")} {count} {Text("Pairs")} → G{pair.Grade}\n{hint}";
         return new(new(GuideParent(pair.Father), GuideParent(pair.Mother), StarPercent(pair.Registered),
-            goal.Colour == 0 ? "不限" : StarPercent(pair.Colour), StarPercent(pair.Success), hint), null, null);
+            goal.Colour == 0 ? "不限" : StarPercent(pair.Colour), StarPercent(pair.Success), hint,
+            goal.Ability == 0 ? null : StarPercent(pair.Ability)), null, null);
     }
 
     private static string ForecastHelp(StarOdds.Forecast forecast, int covers, GoalPlanner.Goal goal)
@@ -39,6 +40,8 @@ public unsafe partial class PluginUI
         var detail = Text("StarHelp");
         if (forecast.NextPair is { } pair)
         {
+            if (goal.Ability != 0)
+                detail += $"\n先天技能　{RaceChocobo.AbilityName(goal.Ability)}　{StarPercent(pair.Ability)}（按双亲等概率传承估算）";
             if (goal.Colour != 0)
             {
                 detail += $"\n{Text("Colour")} {StarPercent(pair.Colour)}";
@@ -47,7 +50,9 @@ public unsafe partial class PluginUI
             }
             var tries = Math.Min(covers, pair.Uses);
             if (tries > 1)
-                detail += $"\n{Text("StarGroup")} ×{tries}   ·   {Text("StarAny")} {StarPercent(StarOdds.Cumulative(pair.Registered, tries))}";
+                detail += goal.Ability != 0
+                    ? $"\n本组 {tries} 胎至少一次达标　{StarPercent(pair.Any(tries))}"
+                    : $"\n{Text("StarGroup")} ×{tries}   ·   {Text("StarAny")} {StarPercent(StarOdds.Cumulative(pair.Registered, tries))}";
         }
         return detail;
     }

@@ -33,6 +33,7 @@ internal sealed unsafe class ClawPlayer(GoldSaucerArcadeMachine machine, uint[] 
         }
 
         var button = phase == MovingRight ? RightButtonNodeId : UpButtonNodeId;
+        RibbonStage = phase;
         if (data[IsHoldingOffset] == 0)
         {
             if (IsReady(window) && EzThrottler.Throttle("Saucy.MooglesPaw.Hold", 300))
@@ -48,6 +49,7 @@ internal sealed unsafe class ClawPlayer(GoldSaucerArcadeMachine machine, uint[] 
         if (claw >= *(short*)(prize + (phase == MovingRight ? PrizeXOffset : PrizeYOffset)))
         {
             SendButtonEvent(window, button, AtkEventType.ButtonClick, phase);
+            RibbonStage = phase + 1;
         }
     }
 

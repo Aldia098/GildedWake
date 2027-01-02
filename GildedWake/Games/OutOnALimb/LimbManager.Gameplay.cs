@@ -15,6 +15,7 @@ public unsafe partial class LimbManager
     private const string StartMenuThrottleKey = "Saucy.OutOnALimb.StartMenu";
 
     public bool IsInActiveMinigame => HasLimbMinigameUi();
+    internal int? SwingsLeft { get; private set; }
 
     private static bool HasLimbMinigameUi() =>
         (TryGetAddonByName<AtkUnitBase>("MiniGameAimg", out var aimg) && IsAddonReady(aimg)) ||
@@ -68,6 +69,7 @@ public unsafe partial class LimbManager
             if (TryGetAddonByName<AtkUnitBase>("MiniGameBotanist", out var addon) && IsAddonReady(addon))
             {
                 var reader = new ReaderMiniGameBotanist(addon);
+                SwingsLeft = reader.SwingsLeft is > 0 and <= 10 and var left ? (int)left : null;
                 var hitPending = GetHitPending(addon);
 
                 if (PendingCursor != null && OldHitPending && !hitPending)

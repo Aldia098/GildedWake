@@ -18,6 +18,7 @@ internal sealed class TriadCardTourPlan(Func<IEnumerable<int>> buildRound)
     private int roundMatches;
 
     public int Left => round?.Count ?? 0;
+    public int Total { get; private set; }
 
     public static bool ShouldMoveOn(int matches, int wins, int matchesWithoutCard, int limit, bool hasMissingCard) =>
         !hasMissingCard || matchesWithoutCard >= limit || IsLosing(matches, wins);
@@ -56,6 +57,7 @@ internal sealed class TriadCardTourPlan(Func<IEnumerable<int>> buildRound)
                                            failedVisits.GetValueOrDefault(npcId) < MaxFailedVisits &&
                                            losingVisits.GetValueOrDefault(npcId) < MaxLosingVisits)
         ];
+        Total = round.Count;
         return round.Count > 0 ? round[0] : null;
     }
 

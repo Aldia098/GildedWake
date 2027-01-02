@@ -79,7 +79,7 @@ const expanded = [
   ['Timeline', 'tournamentTimes', { 'go:OpenTournament': 'NextOpen', 'go:BattlehallCup': 'NextCup' }],
   ['Deck', 'optimize', { 'deckWorkers': 'EditWorkers', 'deckTimeout': 'EditTimeout', 'showDeckChat': 'DeckChat', 'skipCleared': 'SkipRivals', 'pauseForQuest': 'PauseQuests' }],
   ['ChocoboBreeding', 'training', { 'targetStat:0': 'TrainStat0', 'targetStat:2': 'TrainStat2', 'targetStat:4': 'TrainStat4', 'start:raise': 'Raise', 'targetStat:1': 'TrainStat1', 'targetStat:3': 'TrainStat3' }],
-  ['ChocoboBreeding', 'costs', { 'inc:covers': 'MoreCovers', 'buy': 'BuyForms', 'dec:covers': 'LessCovers' }],
+  ['ChocoboBreeding', 'costs', { hereditary: 'Hereditary', learned: 'Learned', 'inc:covers': 'MoreCovers', 'buy': 'BuyForms', 'dec:covers': 'LessCovers' }],
 ];
 
 async function measure(browser, [w, h, scale]) {
@@ -177,7 +177,7 @@ async function measure(browser, [w, h, scale]) {
       await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       if (fold === 'tournamentTimes') document.getElementById('window-content').scrollTop = 10000;
       const found = {};
-      for (const el of document.querySelectorAll('#main .folded :is([data-act], [data-key]), #main .actions [data-act]')) {
+      for (const el of document.querySelectorAll('#main .folded :is([data-act], [data-key]), #main .actions [data-act], #main select:is([data-key="hereditary"], [data-key="learned"])')) {
         const id = el.dataset.act || el.dataset.key;
         const box = el.closest('.check') || el;
         const r = box.getBoundingClientRect();
@@ -211,6 +211,36 @@ async function measure(browser, [w, h, scale]) {
       errors.push(state + ' missing title ' + expected.title + ' at ' + expected.size + 'px');
     modalChecks++;
   }
+  const lessons = await page.evaluate(() => {
+    s = initial();
+    s.mode = 1;
+    go('ChocoboBreeding');
+    const field = key => document.querySelector('#main [data-key="' + key + '"]');
+    const set = (name, value) => {
+      const el = field(name);
+      el.value = String(value);
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    set('hereditary', breedingSkills.indexOf('体力消耗降低III'));
+    set('learned', breedingSkills.indexOf('超级冲刺'));
+    const above = field('allowLessons').closest('label').getBoundingClientRect();
+    const after = field('train').closest('label').getBoundingClientRect();
+    const before = field('learned').getBoundingClientRect();
+    const disabled = () => document.querySelector('#main [data-act="start:raise"]').disabled;
+    const quote = document.querySelector('#main').innerText.includes('4,050');
+    const separate = !Array.from(field('learned').options).some(x => x.text.startsWith('体力消耗降低'));
+    const guarded = disabled();
+    field('allowLessons').click();
+    const enabled = !disabled();
+    set('learned', breedingSkills.indexOf('模仿'));
+    const reset = !field('allowLessons').checked && disabled();
+    set('learned', breedingSkills.indexOf('起跑冲刺'));
+    const missing = !field('allowLessons') && disabled();
+    set('mode', 2);
+    return [quote, separate, guarded, enabled, reset, missing, !field('hereditary') && !field('allowLessons'),
+      before.bottom <= above.top + 1 && above.bottom <= after.top + 1];
+  });
+  assert.deepEqual(lessons, Array(8).fill(true), 'Skill approval at ' + w);
   await page.close();
   assert.ok(typeChecks >= 240, 'Insufficient typography coverage at ' + w + ' (' + typeChecks + ')');
   assert.deepEqual(errors, [], 'Guide geometry changed at ' + w + ' ' + errors.join('\n'));

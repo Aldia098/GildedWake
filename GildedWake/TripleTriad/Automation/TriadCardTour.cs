@@ -69,6 +69,7 @@ internal static class TriadCardTour
     }
 
     public static string Progress => Loc.Format(GamesStrings.CardTourProgressXCardsXMatchesXNPCsLeft, wonCards.Count, matches, plan.Left);
+    internal static (int Done, int Total) RoundProgress => (plan.Total - plan.Left, plan.Total);
 
     public static bool HasWon(int cardId) => IsRunning && wonCards.Contains(cardId);
 

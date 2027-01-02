@@ -63,9 +63,9 @@ internal static unsafe class MahjongSession
     private static bool finishWhenOut;
 
     public static int RemainingMatches => Math.Max(0, Math.Max(1, Cfg.MatchCount) - matchesDone);
+    internal static double SecondsLeft => Math.Max(0, Math.Max(1, Cfg.MinutesToPlay) * 60d - (Environment.TickCount64 - startedAt) / 1000d);
 
-    public static int MinutesLeft =>
-        (int)Math.Ceiling(Math.Max(0, (Math.Max(1, Cfg.MinutesToPlay) * 60000L) - (Environment.TickCount64 - startedAt)) / 60000.0);
+    public static int MinutesLeft => (int)Math.Ceiling(SecondsLeft / 60);
 
     private static bool IsDone =>
         !GoldSaucerGateRunner.Owns(ModuleNames.Mahjong) && (Cfg.StopByTime ? MinutesLeft == 0 : RemainingMatches == 0);

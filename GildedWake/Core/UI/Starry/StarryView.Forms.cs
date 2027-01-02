@@ -549,12 +549,17 @@ public partial class PluginUI
             if (!Stacked)
             {
                 h = Math.Max(h, poster);
-                // Sticky up to the end of this sheet, never over the next section.
-                // On short screens keep the full caption and ticket reachable.
-                poster = Math.Clamp(frameSize.Y / u - 20 - 115, poster, h);
-                float roomAbove = ImGui.GetWindowPos().Y + 10 * u - at.Y;
-                if (poster * u + 10 * u <= ImGui.GetWindowHeight())
-                    posterAt.Y += Math.Clamp(roomAbove, 0, (h - poster) * u);
+                // The timetable has a fixed filter ticket and a growing night sky.
+                // Measure both columns from the same rows, including after filtering.
+                if (item == NavItem.Timeline) poster = h;
+                else
+                {
+                    // Other posters follow the viewport until the end of the sheet.
+                    poster = Math.Clamp(frameSize.Y / u - 135, poster, h);
+                    float roomAbove = ImGui.GetWindowPos().Y + 10 * u - at.Y;
+                    if (poster * u + 10 * u <= ImGui.GetWindowHeight())
+                        posterAt.Y += Math.Clamp(roomAbove, 0, (h - poster) * u);
+                }
             }
             var baseAt = posterAt + new Vector2(inset * u);
             var bounds = new Vector2(left, poster) * u;

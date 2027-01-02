@@ -93,7 +93,8 @@ Check(Evaluate(good, good, goal) == null && Evaluate(first, zero, goal) == null,
 Check(Evaluate(acorn, pumpkin with { Female = true }, goal) == null, "two permits");
 Check(Evaluate(acorn, good with { Capacity = 0 }, goal) == null, "empty capacity");
 Check(Evaluate(good with { Pedigree = 7 }, acorn, goal) is { Grade: 8, Success: 0 }, "grade cap");
-Check(Evaluate(good with { Ability = 0 }, zero, goal)!.Ability == 0.5, "independent skill");
+Check(Evaluate(good with { Ability = 30 }, zero, goal with { Ability = 58 })!.Ability == 0.5, "independent skill");
+Check(Evaluate(good with { Ability = 0 }, zero, goal) is { Ability: 1, Success: 0.09375 }, "no skill filter preserves star odds");
 Check(!Valid(good with { SireStars = [1,2] }) && !Valid(good with { DamStars = [1,2,3,4,5] }), "invalid reading");
 Check(good.SlotKey == 0 && Same(good, good with { SireStars = [..good.SireStars!] }), "slot zero");
 Check(!Same(good, good with { SlotKey = 1 }) && !Same(good, good with { Colour = 3 }) &&
@@ -229,6 +230,272 @@ Check(PlanGoal(pedigreeGoal, [permit], starter, retire:false).Step == null, "pro
 Check(PlanGoal(pedigreeGoal, [], starter with { Rank = 40 }, buys:0).Step == null, "no retirement without a mate");
 Check(PlanGoal(pedigreeGoal, [], starter with { Rank = 40 }, covers:0).Step == null, "no unused purchase after cover limit");
 Check(PlanGoal(pedigreeGoal, [parent, permit, proof, proof]).Step == null, "conflicting receipts block automation");
+{
+    var names = new Dictionary<byte, string> { [52] = "模仿", [53] = "模仿II", [54] = "模仿III",
+        [44] = "经验值提高", [45] = "经验值提高II", [46] = "经验值提高III", [58] = "超级冲刺" };
+    const string prompt = "要让竞赛陆行鸟遗忘“模仿”吗？\n※需要消耗一个“遗忘水”。";
+    var mimic = new OwnChocobo(12, 5, 0, true, false, 52);
+    var wash = ChocoboBreedingPlan.GetSteps(mimic, [], now)[0];
+    bool Forget(string shown, byte learned = 52, byte keep = 0, bool trainer = true) =>
+        TrainerAbility.CanForget(wash, learned, keep, shown, trainer, "遗忘水", names);
+    Check(wash is { Kind: BreedingStepKind.UnlearnAbility, Number: 52 } && Forget(prompt), "two-character client question for Mimic");
+    Check(!Forget(prompt, 53) && !Forget(prompt, 0) && !Forget(prompt, keep: 52) && !Forget(prompt, trainer:false) &&
+          !Forget(prompt.Replace("模仿","模仿II")) && !Forget(prompt.Replace("模仿","模仿 Ⅲ")) &&
+          !Forget("丢弃模仿教材吗？") && !Forget(prompt.Replace("遗忘水","其他道具")), "never guess the current slot, tier or question");
+    foreach (var (id, name) in names)
+    {
+        var question = prompt.Replace("模仿", name);
+        Check(TrainerAbility.CanForget(wash with { Number = id }, id, 0, question, true, "遗忘水", names) &&
+            TrainerAbility.Named($"称赞它的“{name}”", names) == id, "exact local names for praise and forgetting");
+    }
+    Check(TrainerAbility.CanTeach(wash, 0, 46, "要学会“经验值提高 III”吗？", names) &&
+        !TrainerAbility.CanTeach(wash, 52, 46, "经验值提高III", names) &&
+        !TrainerAbility.CanTeach(wash, 0, 46, "经验值提高II", names), "teach only the correct manual to an empty learned slot");
+    var path = new[] {
+        ChocoboBreedingPlan.NextStableAction(true, false, false, false),
+        ChocoboBreedingPlan.NextStableAction(true, false, true, false),
+        ChocoboBreedingPlan.NextStableAction(true, false, true, true),
+        ChocoboBreedingPlan.NextStableAction(false, false, false, true),
+        ChocoboBreedingPlan.NextStableAction(true, true, false, false) };
+    Check(path.SequenceEqual([StableAction.BuyLethe,StableAction.BuyManual,StableAction.Unlearn,StableAction.Teach,StableAction.Done]) &&
+        ChocoboBreedingPlan.GetSteps(mimic with { NeedsDressage=false, LearnedDressage=true }, [], now)[0] is { Kind: BreedingStepKind.Race, Number: 40 } &&
+        ChocoboBreedingPlan.GetSteps(mimic with { Rank=40 }, [], now)[0].Kind == BreedingStepKind.Retire,
+        "G9 preparation through training and parent retirement");
+
+}
+{
+    var skillOnly = new Goal(0, 30, RequirePerfect:false);
+    var exact = new Goal(1, 30);
+    var dam = Bird(true,"44444","44444",colour:1) with { SlotKey=uint.MaxValue, Ability=29 };
+    var sire = Bird(false,"44444","44444",FormKind.Permission,colour:2);
+    var racer = new Adult(dam, 40, Perfect, Learned:30);
+    var qualified = racer with { Stock=dam with { Ability=30 }, Learned=0 };
+    Check(!Achieved(racer,exact) && Achieved(qualified,exact) && !Achieved(qualified with { ActualMask=15 },exact) &&
+        !Achieved(qualified with { Stock=qualified.Stock with { Colour=2 } },exact), "all three properties are required, learned slot never counts");
+    Check(Achieved(qualified with { ActualMask=0,Stock=qualified.Stock with { Colour=2 } }, skillOnly) &&
+        !Achieved(qualified with { Stock=qualified.Stock with { Pedigree=8 } },skillOnly), "a G8 is not a completed colour selection");
+    Check(PlanGoal(exact,[sire],racer,retire:false).Reason == Reason.Protected &&
+        PlanGoal(exact,[],racer,buys:0).Step == null && PlanGoal(exact,[sire],racer,covers:0).Step == null, "never retire without consent, stock and budget");
+    var transfer = PlanGoal(exact,[sire],racer);
+    Check(transfer.Step is { Kind: BreedingStepKind.Retire, Selected.Ability:29 } &&
+        transfer.AfterRetirement is { Kind: BreedingStepKind.Cover, Selected.Ability:30 } &&
+        StarOdds.ForPlan(transfer,racer,[sire],[],exact)?.NextPair is { Colour:0.5, Ability:0.5, Success:0.25 },
+        "use learned skill only on a matching projected certificate");
+    Check(StarOdds.ForPlan(transfer, racer with { Learned=0 }, [sire], [], exact) == null &&
+        !MatchesBird(racer.Certificate(exact),dam,exact) && MatchesBird(racer.Certificate(exact),qualified.Stock,exact), "recheck learned source and returned certificate");
+    Check(PlanGoal(exact,[sire],racer with { Learned=0 },buys:0).Reason == Reason.NoAbility &&
+        PlanGoal(exact,[sire],racer with { Learned=0 },buys:1).Step?.Kind == BreedingStepKind.BuyPermission &&
+        PlanGoal(exact,[sire],racer with { Stock=dam with { Ability=0 } }).Reason == Reason.Unknown,
+        "stop or use an authorized permit, never retire on zero inheritance odds");
+    Check(PlanGoal(exact,[sire],qualified with { Rank=1 }).Step is { Kind:BreedingStepKind.Race,Number:50 } &&
+        PlanGoal(exact,[sire],qualified with { Rank=50 }).Reason == Reason.Finished &&
+        PlanGoal(levelOnly,[],racer).Step is { Kind:BreedingStepKind.Race,Number:50 }, "protect graduating racer and level-only mode");
+    var stock = qualified.Stock with { SlotKey=101 };
+    var preferred = sire with { SlotKey=102, Ability=30 };
+    var eligible = ready with { Ability=30, SlotKey=103 };
+    Check(PlanGoal(exact,[ready,eligible],covers:0).Step?.Selected == eligible &&
+        PlanGoal(exact,[ready,stock,sire,preferred]).Step?.Partner == preferred &&
+        Evaluate(stock,preferred,exact) is { Ability:1, Colour:0.5, Success:0.5 }, "filter fledglings, then prefer both matching parents");
+
+}
+// A selection can use one retirement lesson and a separate lesson for the winning bird.
+// Recreate the plan from stock/receipts after each application restart.
+{
+    var target = new Goal(1, 30, Learned:58, Selection:true, LearnedFamily:new HashSet<byte> {58},
+        InheritedFamily:new HashSet<byte> {28,29,30});
+    var dam = new Adult(Bird(true,"44444","44444",colour:1) with { Ability=6, SlotKey=uint.MaxValue },40,Perfect,52);
+    var sire = Bird(false,"44444","44444",FormKind.Permission) with { Ability=57 };
+    var match = dam with { Stock=dam.Stock with { Ability=30 }, Rank=50 };
+    Decision ChooseNextBird(Adult? current, BreedingForm[] forms, bool authorized=true, int covers=4, int buys=0, bool retire=true) =>
+        Next(current,forms,Assess(forms,target),target,now,covers,buys,retire,allowParentLesson:authorized);
+    SkillQuote Quote(Adult? current, bool source=false, int water=0, byte book=0, SelectionProgress? state=null) =>
+        SkillQuote.Estimate(target,current,source,state,water,10,x=>x==book,x=>x==58?1610:2420);
+    var quote = Quote(dam);
+    Check(quote is { Parent: { Skill:30, Manual:2420, Water:10 }, Final: { Skill:58, Manual:1610, Water:10 }, Total:4050,Issue:null }
+        && Quote(dam,water:1,book:30) is { Parent.Total:0, Final.Total:1620 }
+        && Quote(dam,water:2,book:58) is { Parent.Total:2420, Final.Total:0 }, "budget books separately and never reuse a single water");
+    Check(Quote(dam,true).Parent == default && Quote(dam with { Learned=30 }).Parent == default &&
+        Quote(dam with { Stock=dam.Stock with { Ability=29 } }).Parent == default &&
+        Quote(match) is { Parent.Skill:0,Final.Total:1620 } && Quote(match with { Learned=58 }) == default,
+        "do not overwrite an existing source or a matching skill");
+    Check(SkillQuote.Estimate(levelOnly,dam,false,null,0,0,_=>false,_=>0)==default &&
+        SkillQuote.Estimate(target with { Selection=false },dam,false,null,0,0,_=>false,_=>0)==default,
+        "no selection spending authorization in other modes");
+    var overlap = target with { Learned=29, LearnedFamily=target.InheritedFamily };
+    Check(overlap.Conflicting && PlanGoal(overlap,[sire],match).Step==null &&
+        SkillQuote.Estimate(overlap,match,false,null,0,10,_=>true,_=>2420).Issue!=null,
+        "different tiers in one family cannot occupy both slots");
+    Check(SkillQuote.Estimate(target with { Learned=47 },match,true,null,1,10,_=>false,_=>0).Issue!=null &&
+        SkillQuote.Estimate(target with { Learned=47 },match,true,null,1,10,_=>true,_=>0).Issue==null,
+        "missing shop price requires an owned manual");
+    var choice = ChooseNextBird(dam,[sire]);
+    var lesson = new Lesson(30,52,true);
+    Check(choice.Reason==Reason.PrepareParent && choice.Step?.Lesson==lesson &&
+        StarOdds.ForPlan(choice,dam,[sire],[],target)?.NextPair is { Success:0.25 },
+        "review includes the exact future pairing before spending a book");
+    Check(ChooseNextBird(dam,[sire],false).Step==null && ChooseNextBird(dam,[sire],covers:0).Step==null &&
+        ChooseNextBird(dam,[sire],retire:false).Step==null && ChooseNextBird(dam,[]).Step==null &&
+        ChooseNextBird(dam,[],buys:1).Step is { Kind:BreedingStepKind.BuyPermission, Selected.Ability:6 } &&
+        ChooseNextBird(dam with { Rank=39 },[sire]).Step is { Kind:BreedingStepKind.Race, Number:40 } &&
+        ChooseNextBird(dam,[sire with {Ability=30}]).Step is { Kind:BreedingStepKind.Retire },
+        "secure a pairing and reach rank 40 before replacing a parent skill");
+    Check(lesson.Action(52,false,false)==StableAction.BuyManual &&
+        lesson.Action(52,false,true)==StableAction.BuyLethe && lesson.Action(52,true,true)==StableAction.Unlearn &&
+        lesson.Action(0,false,true)==StableAction.Teach && lesson.Action(30,false,false)==StableAction.Done &&
+        lesson.MayForget(52,true,true) && !lesson.MayForget(52,false,true) &&
+        !lesson.MayForget(52,true,false) && !lesson.MayForget(53,true,true),
+        "never consume water before checking target manual, slot and ability");
+    Check(ChooseNextBird(dam with { Learned=30 },[sire],false) is { Step.Kind:BreedingStepKind.Retire, AfterRetirement.Selected.Ability:30 },
+        "newly learned skill becomes the approved certificate");
+    Check(ChooseNextBird(match,[],covers:0,retire:false) is { Reason:Reason.TeachFinal, Step.Lesson: { Parent:false,Skill:58,Previous:52 }} &&
+        ChooseNextBird(match with { Learned=0 },[]).Step?.Lesson?.Previous==0 && ChooseNextBird(match with { Learned=58 },[]).Reason==Reason.Finished &&
+        ChooseNextBird(match with { ActualMask=-1 },[]).Reason==Reason.Unknown && ChooseNextBird(match with { Rank=7, Learned=58 },[]).Reason==Reason.Level,
+        "only the matching full-star bird learns the final skill, keep it even at rank 50");
+    var state = SelectionProgress.For(target);
+    state.CoverLimit=state.BuyLimit=1;
+    Check(!quote.Parent.Allows(lesson,true,11,state) && !quote.Parent.Allows(lesson,false,2421,state) &&
+        !quote.Final.Allows(lesson,false,1610,state) && quote.Parent.Allows(lesson,true,10,state) &&
+        !Quote(dam,water:1,book:30).Parent.Allows(lesson,true,10,state),
+        "reject another manual, extra purchases for owned items and higher prices");
+    Check(state.Reserve(true,false,2420) && state.Reserve(true,true,10) && !state.Reserve(true,true,10) &&
+        !state.Reserve(true,false,2420) && state.ReservePair(true,2950) && !state.ReservePair(true,2950),
+        "one reservation per item and permit");
+    SelectionProgress Reload(SelectionProgress previous)
+    {
+        var cfg = new ChocoboRacingSettings { BreedingPlans = { [456] = previous } };
+        var copy = System.Text.Json.JsonSerializer.Deserialize<ChocoboRacingSettings>(System.Text.Json.JsonSerializer.Serialize(cfg))!;
+        Check(copy.BreedingPlans.Count==1 && copy.BreedingPlans.ContainsKey(456) && !copy.BreedingPlans.ContainsKey(457),
+            "another character cannot resume this plan");
+        return copy.BreedingPlans[456];
+    }
+    state = Reload(state);
+    var washed = dam with { Learned=0 };
+    Check(state.Matches(target) && !state.Matches(target with { Colour=2 }) && !state.Matches(target with { Learned=0 }) &&
+        !state.Matches(target with { RequirePerfect=false }) && !state.Matches(levelOnly) &&
+        state.PermitsLeft(1)==0 && state.Mgp==5380 && !quote.Parent.Allows(lesson,true,10,state) &&
+        Quote(washed,book:30,state:state) is { Issue:null, Parent.Total:0 } && Quote(washed,state:state).Issue!=null &&
+        ChooseNextBird(washed,[sire]).Step?.Lesson?.Action(0,false,true)==StableAction.Teach, "restart between forgetting and teaching");
+    state.ParentTaught=true;
+    Check(state.ReservePair(false,3480) && !state.ReservePair(false,3480), "reserve the last cover only once");
+    state=Reload(state);
+    var hatched = ready with { Ability=30 };
+    Check(state.ParentTaught && state.Gil==3480 && state.CoversLeft(1)==0 && state.CoversLeft(2)==1 &&
+        Quote(dam,state:state).Parent.Skill==0 &&
+        ChooseNextBird(null,[proof],covers:0).Step?.Kind==BreedingStepKind.Wait &&
+        ChooseNextBird(null,[proof with { ReadyAt=now }],covers:0).Step?.Kind==BreedingStepKind.Collect &&
+        ChooseNextBird(null,[hatched],covers:0).Step?.Kind==BreedingStepKind.Register &&
+        ChooseNextBird(null,[sire],covers:0).Reason==Reason.Budget, "resume the paid final receipt before checking limits");
+    Check(state.Reserve(false,false,1610) && state.Reserve(false,true,10) && state.Mgp==7000 &&
+        !state.Reserve(false,false,1610) && !state.Reserve(false,true,10), "winner has an independent capped lesson");
+    state.FinalTaught=true;
+    Check(Quote(match,state:state).Issue!=null && Quote(match with { Learned=58 },state:state)==default,
+        "never replace the winning bird twice");
+    // Start from every possible pedigree with the wrong colour, non-perfect stats
+    // and an unrelated learned ability. Graduation rules must not leak into G1..G8.
+    for (int grade = 1; grade < 9; grade++)
+    {
+        var student = dam with { Rank=22, ActualMask=0, Stock=dam.Stock with { Pedigree=grade, Colour=2 } };
+        var trained = student with { Learned=ExperienceIII };
+        var rankForty = trained with { Rank=40 };
+        var order = new Lesson(ExperienceIII,52,false,grade);
+        Decision Climb(Adult? bird, BreedingForm[] bag, bool unlocked=true, int covers=10, int buys=0, bool consent=true) =>
+            Next(bird,bag,Assess(bag,target),target,now,covers,buys,consent,allowParentLesson:true,canCover:unlocked);
+        Check(Climb(student,[sire],false) is { Promoting:true, Reason:Reason.Experience, Step.Kind:BreedingStepKind.TeachTarget } step &&
+            step.Step.Lesson==order && order.MayForget(52,true,true) && !order.MayForget(53,true,true), "prepare Dressage III at G"+grade);
+        Check(Climb(student,[],buys:1).Step?.Lesson==order && Climb(student,[]).Reason==Reason.NoMate &&
+            Climb(student,[sire],covers:0).Reason==Reason.Budget && Climb(student,[sire],consent:false).Reason==Reason.Protected,
+            "no unwanted spending at G"+grade);
+        Check(Climb(trained,[sire],false).Step is { Kind:BreedingStepKind.Race,Number:40 } &&
+            Climb(student with {Stock=student.Stock with {Ability=44}},[sire]).Step?.Kind==BreedingStepKind.Race &&
+            Climb(student with {Stock=student.Stock with {Ability=46}},[sire]).Step?.Kind==BreedingStepKind.Race &&
+            Climb(student with {Learned=45},[sire]).Step?.Lesson?.Skill==46 &&
+            Climb(rankForty,[sire],false).Step?.Kind==BreedingStepKind.UnlockCovering, "avoid duplicate family and unlock after 40");
+        var retire = Climb(rankForty,[sire]);
+        Check(retire is { Promoting:true, Step.Kind: BreedingStepKind.Retire, AfterRetirement.Selected.Ability:46 } &&
+            StarOdds.ForPlan(retire,rankForty,[sire],[],target)?.NextPair?.Grade==grade+1 &&
+            Climb(student with {Rank=40},[sire]).Step?.Kind==BreedingStepKind.Retire,
+            "do not spend on a retiring bird, preview real pairing G"+grade);
+        var certificate = rankForty.Certificate(target) with { SlotKey=(uint)(800+grade) };
+        var promotedBird = ready with { Pedigree=grade+1, Colour=2, Ability=57 };
+        Check(Climb(null,[certificate,sire]).Step is {Kind:BreedingStepKind.Cover} cover && cover.Number==grade+1 &&
+            Climb(null,[certificate,promotedBird],covers:0).Step?.Selected==promotedBird,
+            "match a higher generation and register it even when the roll misses G"+grade);
+        int mask = ExperienceMask(student,grade,10);
+        Check(mask == 512-(1<<grade) && ExperienceMask(student,grade,1)==order.Bit &&
+            ExperienceMask(rankForty,grade,10)==(mask & ~order.Bit) && ExperienceMask(trained,grade,1)==0,
+            "budget only grades remaining at G"+grade);
+    }
+    var atSeven = dam with { Stock=dam.Stock with {Pedigree=7}, Rank=5 };
+    var xpLimit = ExperienceMask(atSeven,7,3);
+    var initial = SkillQuote.Estimate(target,atSeven,false,null,0,10,_=>false,i=>i==58?1610:2420,xpLimit,0,true);
+    var owned = SkillQuote.Estimate(target,atSeven,false,null,2,10,_=>false,i=>i==58?1610:2420,xpLimit,1,true);
+    Check(initial is { Issue:null,Experience.Total:4860, Parent.Total:2430,Final.Total:1620,Total:8910 } &&
+        owned is { Experience.Total:2420,Parent.Total:2430,Final.Total:1620,Total:6470 }, "only charge for missing books and water");
+    var xpPlan = SelectionProgress.For(target);
+    var seven = new Lesson(ExperienceIII,52,false,7);
+    var eight = seven with { Generation=8 };
+    Check(initial.For(seven).Allows(seven,false,2420,xpPlan) && !initial.For(seven).Allows(seven,false,2421,xpPlan) &&
+        !initial.For(seven).Allows(eight with {Generation=9},true,10,xpPlan) && !owned.For(seven).Allows(seven,true,10,xpPlan) &&
+        xpPlan.Reserve(seven,false,2420) && xpPlan.Reserve(seven,true,10), "quote bound to generation, price and inventory");
+    xpPlan = Reload(xpPlan);
+    Check(!initial.For(seven).Allows(seven,false,2420,xpPlan) && !xpPlan.Reserve(seven,true,10) &&
+        !owned.For(eight).Allows(eight,false,2420,xpPlan) && initial.For(eight).Allows(eight,false,2420,xpPlan),
+        "restarting does not replenish a generation or spend beyond the book count");
+    xpPlan.MarkTaught(seven);
+    xpPlan=Reload(xpPlan);
+    Check(xpPlan.Taught(seven) && !xpPlan.Taught(eight) && !xpPlan.ParentTaught && !xpPlan.FinalTaught &&
+        xpPlan.Mgp==2430 && initial.For(lesson).Allows(lesson,false,2420,xpPlan) && ExperienceMask(dam,9,4)==0,
+        "G9 parent and winner keep independent authorization after Dressage");
+    var colourOnly = new Goal(1,Selection:true);
+    Check(SkillQuote.Estimate(colourOnly,atSeven,false,null,0,10,_=>false,_=>2420,xpLimit).Experience.Total==4860 &&
+        SkillQuote.Estimate(colourOnly,dam,false,null,0,10,_=>false,_=>2420)==default &&
+        Next(atSeven,[sire],Assess([sire],colourOnly),colourOnly,now,4,0,true).Step?.Lesson==seven,
+        "leveling applies with both final skills unrestricted");
+    var retiredSeven = atSeven.Stock with { SlotKey=820, Ability=30 };
+    var retiredNine = dam.Stock with { SlotKey=821 };
+    Check(TrainingGrades(null,[retiredSeven],1)==0 && TrainingGrades(null,[retiredSeven,proof],1)==eight.Bit &&
+        TrainingGrades(null,[retiredSeven],2)==eight.Bit && TrainingGrades(null,[retiredNine],5)==0 &&
+        TrainingGrades(null,[proof],2)==12 && TrainingGrades(atSeven,[sire],2)==xpLimit,
+        "a receipt is paid for already, a fresh covering uses a slot, a permit is not a parent");
+    Check(ChooseNextBird(dam,[sire,retiredSeven]).Step?.Lesson==lesson &&
+        ChooseNextBird(null,[retiredNine,sire],covers:2).Step is { Kind:BreedingStepKind.Cover,Number:9 } &&
+        ChooseNextBird(null,[retiredNine,sire],covers:1).Step==null &&
+        ChooseNextBird(null,[retiredNine,sire,ready with {Ability=6}]).Step?.Kind==BreedingStepKind.Register,
+        "resume with a retired G9, without regressing to low grade stock or spending the last cover on a parent");
+    var receiptOnly = SelectionProgress.For(target);
+    receiptOnly.CoverLimit=9;
+    for (int g=1; g<=8; g++)
+    {
+        var pupil = dam with { Rank=10, ActualMask=0, Stock=dam.Stock with { Pedigree=g, Colour=2 } };
+        int remaining = receiptOnly.CoversLeft(9);
+        var ticket = ChooseNextBird(pupil,[sire],covers:remaining).Step!.Lesson!.Value;
+        Check(ticket is { Experience:true, Skill:46 } && ticket.Generation==g &&
+            receiptOnly.Reserve(ticket,false,2420) && receiptOnly.Reserve(ticket,true,10), "buy one set for G"+g);
+        receiptOnly=Reload(receiptOnly);
+        SkillQuote Requote(int books, int water) => SkillQuote.Estimate(target,pupil,false,receiptOnly,water,10,
+            _=>false,_=>2420,TrainingGrades(pupil,[sire],remaining),books,true);
+        Check(Requote(0,1).Issue!=null && Requote(1,0).Issue!=null && Requote(1,1).Issue==null,
+            "transaction recorded but items not delivered: never buy twice");
+        receiptOnly.MarkTaught(ticket);
+        var adult = pupil with { Learned=46, Rank=40 };
+        var retired = adult.Certificate(target) with { SlotKey=(uint)(100+g) };
+        Check(ChooseNextBird(adult,[sire],covers:remaining).Step?.Kind==BreedingStepKind.Retire &&
+            ChooseNextBird(null,[retired,sire],covers:remaining).Step?.Number==g+1 &&
+            receiptOnly.ReservePair(false,3480), "retire and pair for G"+(g+1));
+        receiptOnly=Reload(receiptOnly);
+        remaining=receiptOnly.CoversLeft(9);
+        var fledgling = ready with { Pedigree=g+1, Colour=2, Ability=6 };
+        Check(ChooseNextBird(null,[proof],covers:remaining).Step?.Kind==BreedingStepKind.Wait &&
+            ChooseNextBird(null,[proof with {ReadyAt=now}],covers:remaining).Step?.Kind==BreedingStepKind.Collect &&
+            ChooseNextBird(null,[retired,fledgling],covers:remaining).Step?.Selected==fledgling,
+            "resume the paid receipt and register G"+(g+1));
+    }
+    Check(receiptOnly.CoversLeft(9)==1 && receiptOnly.ExperienceTaught==510 && receiptOnly.Mgp==8*2430 &&
+        ChooseNextBird(dam,[sire],covers:1).Step?.Lesson==lesson &&
+        ChooseNextBird(match,[sire],covers:0).Step?.Lesson is {Skill:58,Parent:false,Experience:false},
+        "switch to graduation lessons only at G9");
+}
+
 // The same winning bird must be kept for all 50 ranks, including the final feed.
 {
     var all = GoalTraining.Stats(true, []);

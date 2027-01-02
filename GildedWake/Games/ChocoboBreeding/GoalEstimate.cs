@@ -28,11 +28,11 @@ internal readonly record struct GoalEstimate(int Mgp, int Gil, int MaxMgp, int M
         if (step?.Kind == BreedingStepKind.BuyPermission)
             return new(buys > 0 ? permitPrice : 0, 0, maxMgp, maxGil, true);
         if (step is not { Kind: BreedingStepKind.Cover, Selected: { } a, Partner: { } b } ||
-            GoalPlanner.Evaluate(a, b, goal) is not { } pair)
+            GoalPlanner.Evaluate(a, b, choice.Promoting ? GoalPlanner.RaisePedigree : goal) is not { } pair)
             return new(0, 0, maxMgp, maxGil, true);
 
         // Sum P(reaching attempt i) up to the first success, remaining uses or the run limit.
-        var p = pair.Grade == 9 ? pair.Success : pair.Colour;
+        var p = pair.Grade == 9 ? pair.Success : pair.Inheritance;
         var attempts = Math.Min(covers, p > 0 ? pair.Uses : 1);
         var expected = p > 0 ? (1 - Math.Pow(1 - p, attempts)) / p : attempts;
         var fee = feeAt(Math.Max(a.Pedigree, b.Pedigree));

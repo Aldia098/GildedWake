@@ -15,7 +15,7 @@ internal static unsafe class RaceChocobo
     private const uint DressageType = 14;
     public const uint DressageManual = 9897; // Dressage III
     public const uint LetheWater = 9899;
-    private const uint CoveringQuest = 66112;
+    private const uint CoveringQuest = CoveringUnlock.Row;
     private const byte FeedCategory = 5;
     private const byte BestFeedGrade = 3;
     public const uint FirstForm = 9561; // Fledgling Chocobo Registration G1-M
@@ -44,8 +44,19 @@ internal static unsafe class RaceChocobo
 
     public static bool HasLearnedDressage => AbilityType(LearnedAbility) == DressageType;
 
-    public static string ManualAbilityName(uint manual) =>
-        AbilityName(Svc.Data.GetExcelSheet<RacingChocoboItem>().FirstOrDefault(row => row.Item.RowId == manual).Unknown0);
+    private static IReadOnlyDictionary<byte, uint> Manuals =>
+        field ??= Svc.Data.GetExcelSheet<RacingChocoboItem>()
+            .Where(row => row.Category == 6 && row.Item.RowId != 0 && KnownAbility(row.Unknown0) != 0)
+            .GroupBy(row => row.Unknown0).Where(g => g.Count() == 1)
+            .ToDictionary(g => g.Key, g => g.First().Item.RowId);
+
+    public static uint ManualFor(byte skill) => Manuals.GetValueOrDefault(skill);
+    public static byte ManualAbility(uint manual) => Manuals.FirstOrDefault(x => x.Value == manual).Key;
+
+    private static IReadOnlyDictionary<uint, HashSet<byte>> Families =>
+        field ??= Abilities.Keys.GroupBy(AbilityType).ToDictionary(g => g.Key, g => g.ToHashSet());
+
+    public static IReadOnlySet<byte>? Family(byte skill) => skill == 0 ? null : Families.GetValueOrDefault(AbilityType(skill));
 
     public static bool TryFindSlot(uint item, out InventoryType bag, out int slot)
     {
@@ -156,7 +167,8 @@ internal static unsafe class RaceChocobo
         }
     }
 
-    public static List<BreedingStep> GetSteps() => ChocoboBreedingPlan.GetSteps(GetOwn(), GetForms(), DateTime.Now, CanCover, C.ChocoboRacing.PermissionsPerPedigree);
+    public static List<BreedingStep> GetSteps() => ChocoboBreedingPlan.GetSteps(GetOwn(), GetForms(), DateTime.Now,
+        CanCover, C.ChocoboRacing.PermissionsPerPedigree);
 
     public static bool CanCover => QuestManager.IsQuestComplete(CoveringQuest);
 
@@ -176,6 +188,10 @@ internal static unsafe class RaceChocobo
         BreedingStepKind.UnlearnAbility => Loc.Format(GamesStrings.HaveTheRaceChocoboTrainerRemoveXWithY,
             AbilityName((byte)step.Number), ItemName(LetheWater)),
         BreedingStepKind.TeachDressage => Loc.Format(GamesStrings.TeachXForMoreRaceEXP, ItemName(DressageManual)),
+        BreedingStepKind.TeachTarget when step.Lesson is { Experience: true } growth =>
+            $"G{growth.Generation} 练级，学习「{AbilityName(growth.Skill)}」",
+        BreedingStepKind.TeachTarget when step.Lesson is { } lesson =>
+            $"{(lesson.Parent ? "退役前给亲鸟学习" : "给达标赛鸟学习")}「{AbilityName(lesson.Skill)}」",
         BreedingStepKind.Race => Loc.Format(GamesStrings.RaceUntilRankX, step.Number),
         BreedingStepKind.Train => Loc.Format(GamesStrings.UseYourXTrainingSessionsWithGrade3Feed, step.Number),
         BreedingStepKind.Retire => GamesStrings.RetireYourChocoboAtTheRaceChocoboTrainer,
@@ -200,8 +216,15 @@ internal static unsafe class RaceChocobo
 
     public static string ItemName(uint itemId) => Svc.Data.GetExcelSheet<Item>().GetRowOrDefault(itemId)?.Name.ToString() ?? itemId.ToString();
 
-    public static string AbilityName(byte ability) =>
-        ability != 0 && Svc.Data.GetExcelSheet<ChocoboRaceAbility>().GetRowOrDefault(ability) is { } row ? row.Name.ToString() : "-";
+    // Unlike the race hotbar, inheritance includes passives and distinguishes every tier.
+    public static IReadOnlyDictionary<byte, string> Abilities =>
+        field ??= Svc.Data.GetExcelSheet<ChocoboRaceAbility>()
+            .Where(row => row.RowId is > 0 and <= byte.MaxValue && row.ChocoboRaceAbilityType.RowId != 0 && !row.Name.IsEmpty)
+            .ToDictionary(row => (byte)row.RowId, row => row.Name.ToString());
+
+    public static string AbilityName(byte ability) => Abilities.GetValueOrDefault(ability, "-");
+
+    private static byte KnownAbility(byte id) => Abilities.ContainsKey(id) ? id : (byte)0;
 
     public static string FormatDate(DateTime date) => date.ToString("g", CultureInfo.CurrentCulture);
 
@@ -324,10 +347,10 @@ internal static unsafe class RaceChocobo
             if (actual.Values[i] == 3) mask |= 1 << i;
         }
         var stock = new BreedingForm(0, FormKind.Retired, m->IsFemale, m->GetPedigreeLevel(), 10,
-            m->AbilityHereditary, SireStars: Stars(m->FatherParameters), DamStars: Stars(m->MotherParameters),
+            KnownAbility(m->AbilityHereditary), SireStars: Stars(m->FatherParameters), DamStars: Stars(m->MotherParameters),
             SlotKey: uint.MaxValue, Colour: ValidColour(m->Color),
             Identity: ((uint)(ushort)m->NameFirst << 16) | (ushort)m->NameLast);
-        return new(stock, m->Rank, mask);
+        return new(stock, m->Rank, mask, KnownAbility(m->AbilityLearned));
     }
 
     // The original chocobo palette runs from Snow White to Regal Purple.
@@ -356,7 +379,7 @@ internal static unsafe class RaceChocobo
         }
 
         return new(row.Item.RowId, kind, IsFemale(row), Pedigree(row), kind == FormKind.Fledgling ? 0 : kind == FormKind.Permission ? Math.Min(1, (int)slot->GetCondition()) : slot->GetCondition(),
-            (byte)Packed(slot, 4), SireStars: Stars(Packed(slot, 2)), DamStars: Stars(Packed(slot, 3)),
+            KnownAbility((byte)Packed(slot, 4)), SireStars: Stars(Packed(slot, 2)), DamStars: Stars(Packed(slot, 3)),
             Colour: ValidColour(slot->GetStain(0)), Identity: ((uint)Packed(slot, 0) << 16) | Packed(slot, 1));
     }
 

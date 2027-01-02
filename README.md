@@ -4,7 +4,7 @@
 
 一个面向 FF14 国服金碟游乐场的像素导览插件。点选地图上的七个区域，进入比赛、培养、小游戏或机遇任务。常用的子菜单可以单独收藏。
 
-**国服卫月 API 15 · v0.1.0.15**　[下载本地安装包](https://github.com/Aldia098/GildedWake/releases/latest/download/GildedWake.zip) · [版本记录](https://github.com/Aldia098/GildedWake/releases) · [离线预览](#浏览器预览) · [构建说明](#构建与检查)
+**国服卫月 API 15 · v0.1.0.16**　[下载本地安装包](https://github.com/Aldia098/GildedWake/releases/latest/download/GildedWake.zip) · [版本记录](https://github.com/Aldia098/GildedWake/releases) · [离线预览](#浏览器预览) · [构建说明](#构建与检查)
 
 ## 卫月安装
 
@@ -54,7 +54,18 @@ https://raw.githubusercontent.com/Aldia098/GildedWake/main/pluginmaster.json
 
 「收支明细」每页 5 条，每个范围只保留最近 50 条，可筛选收入或支出。累计总额和各项目局数会一直保留，直到手动重置。升级时会移除超出上限的旧明细。新增项目从升级后开始记账，旧版漏记的奖励无法补录。部分玩法按参加状态和结算前后的金碟币余额变化记账，没有识别到来源的变动不计入项目。
 
-在「陆行鸟广场 → 培养」选择按羽色和星级选育，选定配对后，「下一胎预估」会显示父母、登记全 4 星的概率、命中羽色的概率、本胎达标概率、预计配种费和预算上限。悬停可查看亲鸟证书或估算依据。配对需要先退役时，可先查看预估，允许退役仍需单独勾选。赛鸟满级且没有训练项目时，「返回比赛」只打开比赛页。
+最小化后，把鼠标移到黄色进度条上可以查看当前局数、操作阶段或剩余时间。「约剩」表示估算。没有可靠进度时，一段黄色光带来回移动。
+
+### 按羽色和星级选育
+
+1. 在「陆行鸟广场 → 培养」选择「按羽色和星级选育」。选好羽色和想要的先天、后天技能。想要满星就勾选「要求五项全 4 星」。不要求的技能选「不限技能」。
+2. 看一眼[技能下方的开关和费用](docs/images/native-breeding-growth.png)。勾选后，先用背包里的教材和遗忘水，只补买缺少的部分。G9 前优先学习「经验值提高 III」练到 40 级。已能退役或已有合适的经验技能时会跳过购买。
+3. 升到 G9 后才按目标筛选。没有目标先天技能来源时，可让准备退役的亲鸟先学习，再传给下一代。选到符合羽色、星级和先天技能的赛鸟后，为它学习指定的后天技能。两次换技能分别计费，每轮各限一次。
+4. 在「配种与补证」设置次数上限，查看「下一胎预估」和配种费用。**退役无法撤销**，更换当前赛鸟需要单独确认。开始后只保留达标的赛鸟继续练到 50 级。配种结果有随机性，次数用完会暂停。
+
+中途退出后，用同一角色回到培养页，检查已用次数和费用，重新确认后点「继续配种与巡回」或「继续选育」。已有领鸟凭证时先等候或领鸟。接着上一轮跑时请保留原来的计数。
+
+「练当前赛鸟到 50 级」和「逐代提升血统至 G9」都不使用上述技能筛选。
 
 [赛鸟培养](docs/images/native-stable.png) · [训练偏好](docs/images/native-train.png) · [全部功能](docs/images/native-menu.png) · [时间表](docs/images/native-timeline.png) · [设置](docs/images/native-settings.png) · [比赛设置](docs/images/native-race-full.png) · [巡回安排](docs/images/native-tour.png) · [游乐机街](docs/images/native-arcade-desk.png) · [对照浏览器预览](docs/images/guide.png)
 

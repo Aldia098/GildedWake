@@ -23,18 +23,33 @@ public partial class PluginUI
     }
 
     private enum RaisingMode { OnlyRace, Breed, Pedigree }
+    private const string LessonReminder = "请先核对技能费用，再勾选先天、后天技能下方的开关。";
+    private const string GrowingNote = "G9 前练到 40 级退役配种，达到 G9 后再筛选羽色、星级和技能。";
     private static readonly string[] RaisingNames = ["练当前赛鸟到 50 级", "按羽色和星级选育", "逐代提升血统至 G9"];
     private sealed record TrainingPlan(Flag Enabled, string[] Attributes, Func<int, Flag> Select, string Focus,
         int Remaining, int Price, string? Next);
     private sealed record CoverPlan(Flag Wait, Count Covers, Flag Buy, Count Permits);
     private sealed record PedigreePlan(Count Compare, Flag DiscardExtra, Flag DiscardOld);
     private sealed record StablePlan(RaisingMode Mode, Pick Strategy, TrainingPlan Training, Feathers Colours, Flag Perfect,
-        CoverPlan? Cover, PedigreePlan? Pedigree, Registration Tag, bool Keep, string? Note, string? Blocker, Key Start, Key? TrainOnly);
+        CoverPlan? Cover, PedigreePlan? Pedigree, Registration Tag, bool Keep, string? Note, string? Blocker, Key Start, Key? TrainOnly,
+        Heredity? Skill = null, Heredity? Learned = null, StablePrice[]? Lessons = null,
+        Flag? ApproveLessons = null, Key? ResetPlan = null);
     private readonly record struct ParentInfo(string Label, string Coat, uint? Tint, Func<string> Details);
-    private sealed record PairInfo(ParentInfo Father, ParentInfo Mother, string Stars, string Colour, string Success, string Help);
+    private sealed record PairInfo(ParentInfo Father, ParentInfo Mother, string Stars, string Colour, string Success, string Help, string? Skill = null);
     private sealed record Forecast(PairInfo? Pair, string? Odds, string? Details);
     private sealed record Errand(Flag? Retire, string Description, Key? Action);
     private readonly record struct StablePrice(string Label, int? Gil = null, int? Mgp = null, string? Note = null);
+    private static StablePrice LessonPrice(string label, int total, int books, int bottles, bool leveling = false)
+    {
+        string items = (books, bottles) switch
+        {
+            (0, 0) => "背包道具够用",
+            (0, _) => $"买 {bottles} 瓶遗忘水",
+            (_, 0) => $"买 {books} 本教材",
+            _ => $"买 {books} 本教材、{bottles} 瓶遗忘水"
+        };
+        return new(label, Mgp: total, Note: (leveling ? "每代最多一次" : "本轮最多一次") + $" · {items}");
+    }
     private sealed record Estimate(Forecast? Forecast, string[] Advice, StablePrice[] Costs, string? Blocker, string? Consent,
         Flag? Approve, Key Start, Errand? Single);
     private sealed record Certificate(string Label, string? Coat, uint? Colour, string Status, string Sire, string Dam, string Ability, bool Selected);
@@ -104,7 +119,7 @@ public partial class PluginUI
 
         private void BreedingOptions(Form f, StablePlan plan)
         {
-            if (plan.Pedigree == null && plan.Cover is { } cover)
+            if (plan.Cover is { } cover && plan.Mode == RaisingMode.Breed)
             {
                 string what = $"最多 {cover.Covers.Value} 胎 · " + (cover.Buy.On ? $"可补 {cover.Permits.Value} 张" : "只用背包证书");
                 f.Foldout("CoverLimits", "配种与补证", what, body =>
@@ -138,11 +153,29 @@ public partial class PluginUI
                 f.Heading("培养目标");
                 f.Select("Mode", "培养方式", plan.Strategy);
                 if (plan.Mode == RaisingMode.Breed)
+                {
                     f.Columns(2, 210, (i, c) =>
                     {
                         if (i == 0) c.LinkField("Feather", "目标羽色", plan.Colours.Name, OpenColours, true, plan.Colours.Tint);
                         else c.Check("PerfectBird", "要求五项全 4 星", plan.Perfect, height: 41);
                     }, end: true);
+                    if (plan.Skill is { } skill && plan.Learned is { } learned)
+                        f.Columns(2, 210, (i, c) =>
+                        {
+                            if (i == 0) c.LinkField("Hereditary", "先天技能", skill.Name, () => OpenHeredity(false), true);
+                            else c.LinkField("Learned", "后天技能", learned.Name, () => OpenHeredity(true), true);
+                        });
+                    if (plan.Lessons is { Length: > 0 } prices)
+                    {
+                        int cap = prices.Sum(p => p.Mgp ?? 0);
+                        if (plan.ApproveLessons is { } approve)
+                            f.Check("ApproveLessons", cap > 0 ? "自动购换技能并购买缺少道具" : "自动更换后天技能（仅用背包道具）", approve);
+                        f.Text(cap > 0
+                            ? $"只换后天技能。优先用背包里的教材和遗忘水，最多花 {cap:N0} 金碟币。"
+                            : "只换后天技能。背包里的教材和遗忘水已够用，无需购买。", 14, finish.Sub, before: 4);
+                        foreach (var cost in prices) StableCost(f, cost);
+                    }
+                }
                 if (plan.Note is { } note) f.Text(note, 16, finish.Aqua);
                 var training = plan.Training;
                 f.Columns(plan.Keep ? 1 : 2, 214, (i, c) =>
@@ -152,12 +185,15 @@ public partial class PluginUI
                 });
                 if (plan.Keep && training.Enabled.On) TrainingPrefs(f, training);
                 BreedingOptions(f, plan);
+                if (plan.Mode == RaisingMode.Breed && plan.ResetPlan is { } reset) f.Actions(reset);
                 if (!plan.Keep) return;
                 if (plan.Blocker is { } warning) f.Text(warning, 15, finish.Sun, note: true);
                 if (plan.TrainOnly is { } once) f.Actions(once, plan.Start);
                 else f.Actions(plan.Start);
             });
             if (plan.Mode == RaisingMode.Breed) FeatherDialog(plan.Colours);
+            if (plan.Mode == RaisingMode.Breed && (selectLearned ? plan.Learned : plan.Skill) is { } selection)
+                HeredityDialog(selection);
             NameDialog(plan.Tag);
         }
 
@@ -219,11 +255,18 @@ public partial class PluginUI
                         LineText(p + new Vector2(x, 0), new(line.X - x, line.Y), parent.Coat, finish.Aqua, 16, stack ? 0 : 1);
                     });
                 });
-                f.Columns(3, 96, (i, c) =>
+                int count = pair.Skill == null ? 3 : 4;
+                f.Columns(count, 96, (i, c) =>
                 {
-                    var (label, amount) = i switch { 0 => ("登记全 4 星", pair.Stars), 1 => ("命中羽色", pair.Colour), _ => ("本胎达标", pair.Success) };
+                    var (label, amount) = i switch
+                    {
+                        0 => ("登记全 4 星", pair.Stars),
+                        1 => ("命中羽色", pair.Colour),
+                        2 when pair.Skill != null => ("命中技能", pair.Skill),
+                        _ => ("本胎达标", pair.Success)
+                    };
                     Stat(c, label, amount, pair.Help);
-                }, max: f.W < 312 ? 1 : 3);
+                }, max: count == 4 ? f.W < 420 ? 2 : 4 : f.W < 312 ? 1 : 3);
             }
             else if (value.Odds != null) f.Info("全 4 星预估", value.Odds);
             if (value.Details != null) f.Text(value.Details, 14);

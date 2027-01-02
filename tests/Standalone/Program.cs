@@ -43,6 +43,23 @@ foreach (var (id, route) in all)
     }
 }
 var end = all[576].Steps[255].Last();
+{
+    var manager = new QuestStep {Do="AcceptQuest", Zone=388, Object=1011030};
+    Check(CoveringUnlock.Contact(576,manager) && CoveringUnlock.Contact(576,end) &&
+        !CoveringUnlock.Contact(576,manager with { Object=1010465 }) && !CoveringUnlock.Contact(577,end), "Only the stable manager and Katering");
+    Check(CoveringUnlock.Approach(true,0) == null && CoveringUnlock.Approach(false,0) == 2.3f &&
+        CoveringUnlock.Approach(false,1) == 1.8f && CoveringUnlock.Approach(false,2) == 1.4f &&
+        CoveringUnlock.Approach(false,3) == null, "Re-approach until the client permits interaction with bounded retries");
+    uint[] list = [10147,10148,10149,10150,10151];
+    Check(CoveringUnlock.Reward(576,[],list) == 10147 && CoveringUnlock.Reward(576,[4,2],list) == 10150 &&
+        CoveringUnlock.Reward(576,[3],list) == 10151 && CoveringUnlock.Reward(576,[4],list) == 10149 &&
+        CoveringUnlock.Reward(576,[1],list) == 10148 && CoveringUnlock.Reward(577,[1],list) == 0 &&
+        CoveringUnlock.Reward(576,[2],[10147,10148,10149,10150,10150]) == 0, "Match all five optional feeds by selected attribute, default speed");
+    Check(CoveringUnlock.Option(10150,list)==3 && CoveringUnlock.Option(10150,[10147,10148,10149,10151,10150])==4 &&
+        CoveringUnlock.Option(10150,[10147,10148,10149,10150,10150]) == -1 && CoveringUnlock.Option(10150,[]) == -1 &&
+        CoveringUnlock.Option(10150,[10147,10148,10149,10150,0]) == -1 && CoveringUnlock.Option(0,list) == -1,
+        "Recheck the specific journal items and their actual order before completion");
+}
 Check(end.Matches(148, 1010472, end.Point!.Value) && !end.Matches(144, 1010472, end.Point.Value)
     && !end.Matches(148, 1010473, end.Point.Value) && !end.Matches(148, 1010472, end.Point.Value + new Vector3(0, 0, 11)),
     "Breeding unlock must match the right NPC in the right zone");

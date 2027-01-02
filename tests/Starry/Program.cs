@@ -541,8 +541,27 @@ public unsafe partial class PluginUI
                 Click("ResetGuide"); Click("ResetOK"); Check(!examples.Wide && examples.Palette == 0, "guide reset");
                 Page(NavItem.Timeline);
                 Click("FilterCliffhanger"); Check(examples.Hidden.SetEquals([NavItem.Cliffhanger]), "filter affected other event");
-                Click("FilterCliffhanger"); Click("Later"); Settle(); Check(clicks.ContainsKey("ShowEvent17"), "missing expanded timetable");
-                Click("Later"); Click("ShowEvent0"); Check(nav.Requested == NavItem.SliceIsRight, "schedule destination");
+                Click("FilterCliffhanger"); Settle();
+                var collapsed = view.SheetSize.Poster;
+                Click("Later"); Settle(); Check(clicks.ContainsKey("ShowEvent17"), "missing expanded timetable");
+                foreach (var (x, y, scale) in new[] { (1170,748,1f), (770,680,1f), (2268,1407,1.75f), (1170,748,1f) })
+                {
+                    width = x; height = y; Render.Density = uiScale = scale;
+                    targetScroll = 0; Settle();
+                    var sheet = view.SheetSize;
+                    Check(sheet.Poster == sheet.Body && sheet.Poster > collapsed && sheet.Space >= 42,
+                        $"schedule did not grow with all 18 rows {x} {sheet}");
+                    var filters = clicks["FilterCliffhanger"];
+                    var last = clicks["Later"];
+                    targetScroll = MathF.Max(0, last.At.Y + last.Size.Y + 104 * scale - height); Settle();
+                    var skyline = sceneArt.Single(t => t.Art == "promenade");
+                    float bottom = (skyline.End.Y - clicks["Later"].At.Y - clicks["Later"].Size.Y) / scale;
+                    Check(bottom is > 0 and < 26 && clicks["FilterCliffhanger"].Size == filters.Size, $"floating timetable skyline {x} {bottom}");
+                    if (x != 2268) Save($"Timeline-{x}-expanded");
+                }
+                Click("Later"); Settle();
+                Check(!clicks.ContainsKey("ShowEvent17") && view.SheetSize.Poster == collapsed, "timetable did not shrink");
+                Click("ShowEvent0"); Check(nav.Requested == NavItem.SliceIsRight, "schedule destination");
                 targetScroll = 0;
                 Click("Notify"); Click("Chime"); Settle(); Check(clicks.ContainsKey("ChimeName"), "sound selector");
                 Click("Notify"); Click("TournamentTimes"); Settle(); targetScroll = 10000; Capture("Timeline-tournamentTimes");
@@ -642,10 +661,55 @@ public unsafe partial class PluginUI
                 Check(examples.Cache.Single().Id == "b", "cache scope"); Click("ToDuel");
                 Check(nav.Requested == NavItem.TripleTriad, "back to duel");
                 Page(NavItem.ChocoboBreeding);
+                Check(!clicks.ContainsKey("Hereditary") && !clicks.ContainsKey("Learned"), "level-only should not filter skills");
                 Click("TrainingPrefs"); Capture("ChocoboBreeding-training"); Click("TrainingPrefs");
                 Click("Mode"); Click("ModeOption1"); examples.NeedPair = true;
                 Click("Feather"); Capture("ChocoboBreeding-color"); Click("OwnedColour2");
                 Check(examples.Colour == 2 && !examples.Review.Approved, "feather selection");
+                Click("Hereditary"); Settle();
+                Check(typeRuns.Any(t => t.Text == "选择先天技能"), "inheritance dialog");
+                Click("OwnedSkill"); Settle();
+                Check(!clicks.ContainsKey("Skill29") && clicks.ContainsKey("Skill30"), "only owned skills");
+                Click("Skill30"); Click("Learned"); Settle();
+                Check(typeRuns.Any(t => t.Text == "选择后天技能"), "learned dialog");
+                Click("Skill58"); Settle();
+                Check(examples.Inherited == 30 && examples.Learned == 58 && clicks.ContainsKey("ApproveLessons"), "separate slots");
+                Check(clicks["Learned"].At.Y + clicks["Learned"].Size.Y <= clicks["ApproveLessons"].At.Y &&
+                    clicks["ApproveLessons"].At.Y + clicks["ApproveLessons"].Size.Y <= clicks["AutoTrain"].At.Y,
+                    "skill permission belongs directly under the skills, before training");
+                Click("PerfectBird"); Settle();
+                targetScroll = 0; Capture("ChocoboBreeding-skills");
+                Check(typeRuns.Any(t => t.Text.Contains("自动购换技能并购买缺少道具")), "skill permission label");
+                examples.Growing = true; Settle();
+                targetScroll = 0; Capture("ChocoboBreeding-growth");
+                Check(typeRuns.Any(t => t.Text.Contains("8,910")) && typeRuns.Any(t => t.Text.Contains("经验值提高III")),
+                    "growth quote includes experience books, parent and winner");
+                foreach (var (x, y, scale) in new[] { (320,580,1f), (440,790,1f), (770,790,1f), (940,776,1f),
+                    (2268,1407,1.75f), (1170,748,1f) })
+                {
+                    width = x; height = y; Render.Density = uiScale = scale;
+                    targetScroll = 0; Settle();
+                    var lessonSwitch = clicks["ApproveLessons"];
+                    var trainingSwitch = clicks["AutoTrain"];
+                    Check(lessonSwitch.At.X >= 0 && lessonSwitch.At.X + lessonSwitch.Size.X <= width + 1 &&
+                        clicks["Learned"].At.Y + clicks["Learned"].Size.Y <= lessonSwitch.At.Y + 1 &&
+                        lessonSwitch.At.Y + lessonSwitch.Size.Y < trainingSwitch.At.Y,
+                        $"training and spending controls overlap at {x}");
+                    if (x is 320 or 770 or 2268)
+                    {
+                        targetScroll = Math.Max(0, lessonSwitch.At.Y - 180 * scale); Settle();
+                        Save($"ChocoboBreeding-{x}-growth");
+                    }
+                }
+                examples.Growing = false; Settle();
+                Click("ApproveLessons"); Check(examples.Toggles.Contains("lesson"), "skill spending consent");
+                Click("Mode"); Click("ModeOption2"); Settle();
+                Check(!clicks.ContainsKey("Hereditary") && !clicks.ContainsKey("Learned") && !clicks.ContainsKey("ApproveLessons") &&
+                    clicks.ContainsKey("PedigreeOptions"), "G9 must ignore saved selection skills");
+                targetScroll = 0; Capture("ChocoboBreeding-pedigree");
+                Click("Mode"); Click("ModeOption1"); Click("Learned"); Click("FreeSkill"); Settle();
+                Check(examples.Learned == 0 && examples.Inherited == 30 && !examples.Toggles.Contains("lesson"), "clear one slot");
+                Click("Hereditary"); Click("FreeSkill"); Click("PerfectBird"); Settle();
                 Click("CoverLimits"); Capture("ChocoboBreeding-costs");
                 Click("NameFirst"); Capture("ChocoboBreeding-firstName"); Click("Word" + chineseRows[0].Id);
                 Click("NameLast"); Capture("ChocoboBreeding-secondName"); Click("Word" + chineseRows[2].Id);
@@ -1167,7 +1231,9 @@ public unsafe partial class PluginUI
             }
             PreviewRect("Mode", 462, 200, 663, 42);
             PreviewRect("Feather", 386, 284, 364, 41);
-            PreviewRect("ToRace", 386, 443, 739, 46);
+            PreviewRect("Hereditary", 386, 369, 364, 41);
+            PreviewRect("Learned", 761, 369, 364, 41);
+            PreviewRect("ToRace", 386, 528, 739, 46);
             Click("ToRace"); Check(testRace.Last == "race", "finished link must navigate only");
             width = 1170; height = 748; Render.Density = uiScale = 1; io.AddMousePosEvent(-999, -999); Settle(); Save("native-stable");
             Click("PerfectBird"); Click("AutoTrain");
@@ -1494,6 +1560,16 @@ public unsafe partial class PluginUI
             Check(clicks.Count == 4 && clicks.ContainsKey("CloseWindow") && clicks.ContainsKey("RibbonSize") && clicks.ContainsKey("Restore") && clicks.ContainsKey("RibbonDrag"), "hidden guide still accepts input");
             for (int i = 0; i < 16; i++) Frame();
             Save("native-mini-idle");
+            CheckRibbonMeters(Check);
+            foreach (var sample in new[]{ (NavItem.SliceIsRight, 210, 270), (NavItem.AnyWayTheWindBlows, 36, 75), (NavItem.AirForceOne, 64, 180) })
+            {
+                var m = RibbonMeter.Countdown(sample.Item2, sample.Item3, "剩余", "")!.Value;
+                strip = new(sample.Item1, "进行中", m.Label, m.Value);
+                Settle();
+                Save("live-meter-" + strip.Art);
+            }
+            strip = new(NavItem.CuffACur, "前往街机", "");
+            Settle(); Save("live-meter-working");
             io.AddMousePosEvent(-999, -999);
             view.TraceText = (text, p, size) => typeRuns.Add((text, (int)p.X, (int)p.Y, (int)size));
             foreach (float scale in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })

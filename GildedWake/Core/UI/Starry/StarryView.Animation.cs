@@ -162,6 +162,26 @@ public partial class PluginUI
             float skyHeight = skyWidth * 2;
             var bottom = pos + new Vector2(edge, height - edge);
             var top = bottom - new Vector2(0, MathF.Floor(Math.Min(skyHeight, space)));
+            // A narrow two-column timetable can be much taller than the 1:2
+            // painting. Extend the sky without stretching or tiling the buildings.
+            float extra = (space - skyHeight) / Unit;
+            if (extra > 18)
+            {
+                float w = skyWidth / Unit;
+                for (int i = 1; i * 4 < extra - 5; i++)
+                {
+                    float x = 6 + ((i * 89 + i * i * 47) % 997) * (w - 12) / 997;
+                    float y = 4 * i + (i * 13 % 7) - 3;
+                    var star = Vector2.Round(top + new Vector2(x, -y) * Unit);
+                    uint tint = i % 11 == 0 ? finish.Sun : i % 7 == 0 ? finish.Aqua : finish.Sub;
+                    byte light = (byte)(48 + i * 37 % 64);
+                    Fill(star, new(Unit), tint, light);
+                    if (i % 11 != 0) continue;
+                    float r = !Calm && (SceneClock / 360 + i) % 6 == 0 ? 2 : 1;
+                    Fill(star - new Vector2(r, 0) * Unit, new Vector2(2 * r + 1, 1) * Unit, tint, light);
+                    Fill(star - new Vector2(0, r) * Unit, new Vector2(1, 2 * r + 1) * Unit, tint, light);
+                }
+            }
             var drawList = ImGui.GetWindowDrawList();
             drawList.PushClipRect(top, bottom + new Vector2(skyWidth, 0), true);
             Art("promenade", bottom - new Vector2(0, skyHeight), new(skyWidth, skyHeight), 214,

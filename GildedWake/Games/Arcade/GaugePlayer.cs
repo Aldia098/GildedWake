@@ -14,6 +14,7 @@ internal sealed unsafe class GaugePlayer(GoldSaucerArcadeMachine machine, uint[]
         if (GetHitZone(window) == bestHitZone && (!waitsForReady || IsReady(window)))
         {
             SendButtonEvent(window, buttonNodeId, AtkEventType.ButtonPress, 0);
+            RibbonStage = 2;
         }
     }
 

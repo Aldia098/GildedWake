@@ -23,6 +23,7 @@ internal enum BreedingStepKind
     Cover,
     UnlearnAbility,
     TeachDressage,
+    TeachTarget,
     Race,
     Train,
     Retire,
@@ -75,7 +76,8 @@ internal sealed record BreedingStep(
     uint MateSlot = 0,
     BreedingForm? Selected = null,
     BreedingForm? Partner = null,
-    GoalTraining? Training = null);
+    GoalTraining? Training = null,
+    Lesson? Lesson = null);
 
 internal static class ChocoboBreedingPlan
 {

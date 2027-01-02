@@ -83,6 +83,8 @@ internal static unsafe partial class TriadBattlehallCup
             _ => GamesStrings.WaitingForAnOpponent
         };
 
+    internal static (int Done, int Total)? RoundProgress => matchesLeft is { } n ? (played, played + n) : null;
+
     public static string Progress => matchesLeft is { } left
         ? Loc.Format(GamesStrings.CupProgressXPlayedXWonXPointsXLeft, played, won, points, left)
         : string.Empty;

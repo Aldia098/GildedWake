@@ -42,11 +42,13 @@ internal static unsafe class StableErrand
     private const uint TrainTalk = 721123;
     private const uint TeachTalk = 721124;
     private const uint UnlearnTalk = 721125;
+    private const string ForgetDialogue = "custom/002/CmnGscChocoboRaceForgetAbility_00229";
     private const uint RetireTalk = 721128;
     private const uint RegisterTalk = 721126;
     private const uint CoverTalk = 721131;
     private const uint CollectTalk = 721132;
     private const uint CommenceTrainingText = 9038;
+    private const uint LearnAbilityText = 9039;
     private const uint SelectFeedText = 9042;
     private const uint SelectManualText = 9045;
     private const uint SelectChocoboText = 9074;
@@ -66,6 +68,7 @@ internal static unsafe class StableErrand
     private static int wantedCount;
     private static int buyAmount;
     private static BreedingStep errand = new(BreedingStepKind.Done);
+    private static StableAction? confirmedSkill;
     private static bool playersTurn;
     private static bool retireAutomatically;
     private static int budget;
@@ -105,7 +108,7 @@ internal static unsafe class StableErrand
     public static bool IsAtTrainer =>
         Svc.ClientState.TerritoryType == ChocoboSquare && ObjectHelper.FindNearestByBaseId(Trainer) is { } npc && ObjectHelper.IsInInteractRange(npc);
 
-    public static int PriceOf(uint item) => Offers[item].Price;
+    public static int PriceOf(uint item) => Offers.TryGetValue(item, out var offer) ? offer.Price : 0;
 
     public static int FeedPriceLimit(int[] stats)
     {
@@ -137,6 +140,17 @@ internal static unsafe class StableErrand
         cost = 0;
         switch (step.Kind)
         {
+            case BreedingStepKind.TeachTarget when step.Lesson is { } lesson:
+                var book = RaceChocobo.ManualFor(lesson.Skill);
+                if (book == 0) return false;
+                if (Count(book) == 0 && (cost = PriceOf(book)) <= 0) return false;
+                if (lesson.Previous != 0 && Count(RaceChocobo.LetheWater) == 0)
+                {
+                    int water = PriceOf(RaceChocobo.LetheWater);
+                    if (water <= 0) return false;
+                    cost += water;
+                }
+                return true;
             case BreedingStepKind.UnlearnAbility:
             case BreedingStepKind.TeachDressage:
                 cost = MissingPrice(RaceChocobo.DressageManual) +
@@ -202,6 +216,7 @@ internal static unsafe class StableErrand
         ChocoboRacingSession.DisableConflictingModules("Breeding", BreedingRun.IsOwnedByGateRunner && BreedingRun.IsBusy);
 
         errand = step;
+        confirmedSkill = null;
         StarTracker.Begin(step);
         playersTurn = false;
         retireAutomatically = retire;
@@ -211,6 +226,7 @@ internal static unsafe class StableErrand
             BreedingStepKind.BuyFirstForm => RaceChocobo.FirstForm,
             BreedingStepKind.BuyPermission => RaceChocobo.PermissionId(step.Number, step.Female),
             BreedingStepKind.Register => step.FormId,
+            BreedingStepKind.TeachTarget when step.Lesson is { } lesson => RaceChocobo.ManualFor(lesson.Skill),
             BreedingStepKind.Train when step.Training is { } t => RaceChocobo.FeedId(t.Stat),
             _ => RaceChocobo.DressageManual
         };
@@ -316,6 +332,22 @@ internal static unsafe class StableErrand
                 (goalPaymentSent && EzThrottler.Throttle("Saucy.Stable.RefreshProof", 200)))
                 RaceChocobo.RefreshForms();
         }
+        // The water/manual count may update before the learned slot does.
+        // Wait for the trainer's result instead of buying or confirming twice.
+        if (confirmedSkill is { } sent)
+        {
+            var learned = RaceChocobo.LearnedAbility;
+            if (sent == StableAction.Unlearn ? learned != 0 : learned != RaceChocobo.ManualAbility(wantedItem))
+            {
+                if (IsBusy())
+                {
+                    if (!SelectYesnoHelper.IsVisible()) LeaveNpc();
+                }
+                else if (EzThrottler.Throttle("Saucy.Stable.RefreshAbility", 1500)) RaceChocobo.Request();
+                return;
+            }
+            confirmedSkill = null;
+        }
         var action = NextAction();
         if (GoalRun.Active && action != StableAction.Done && !goalPaymentSent && !ValidateTarget(action))
         {
@@ -377,6 +409,8 @@ internal static unsafe class StableErrand
 
     private static bool ValidateTarget(StableAction action) => action switch
     {
+        StableAction.BuyLethe or StableAction.BuyManual or StableAction.Unlearn or StableAction.Teach =>
+            errand.Lesson != null && buyAmount == 1 && GoalRun.CanTeach(errand, action),
         StableAction.Register => errand.Selected is { } form && RaceChocobo.Progress.Rank == 0 && RaceChocobo.CheckSlot(form),
         StableAction.Cover => errand.Selected is { } a && errand.Partner is { } b && a.SlotKey != b.SlotKey &&
             RaceChocobo.CheckSlot(a) && RaceChocobo.CheckSlot(b) && RaceChocobo.HasSpace(GoalRun.RequiredSlots(errand)),
@@ -392,6 +426,8 @@ internal static unsafe class StableErrand
     {
         return errand.Kind switch
         {
+            BreedingStepKind.TeachTarget when errand.Lesson is { } lesson =>
+                lesson.Action(RaceChocobo.LearnedAbility, Count(RaceChocobo.LetheWater) > 0, Count(wantedItem) > 0),
             BreedingStepKind.Retire when !retireAutomatically => StableAction.OpenRetiring,
             BreedingStepKind.Retire => RaceChocobo.Progress.Rank == 0 ? StableAction.Done : StableAction.Retire,
             BreedingStepKind.Train => NextTrainingAction(),
@@ -499,7 +535,7 @@ internal static unsafe class StableErrand
         {
             StableAction.Cover => CoveringWindow.Handle(errand),
             StableAction.Register => NamingWindow.Handle() || (picking && IsBusy() && PickFromBags(SelectChocoboText)),
-            StableAction.Teach => picking && IsBusy() && HandleTeaching(),
+            StableAction.Teach => picking && IsBusy() && Svc.Targets.Target?.BaseId == Trainer && HandleTeaching(),
             StableAction.Retire => IsBusy() && Svc.Targets.Target?.BaseId == Trainer && HandleFarewell(),
             StableAction.Train => picking && IsBusy() && Svc.Targets.Target?.BaseId == Trainer && HandleTraining(),
             _ => false
@@ -568,22 +604,37 @@ internal static unsafe class StableErrand
             StableAction.Cover => CoveringWindow.HasCommenced && Digits(prompt) == $"{budget}",
             StableAction.Register => (!GoalRun.Active || exactRegistrationSelected) && NamingWindow.IsAskingAbout(prompt),
             StableAction.Retire => RaceChocobo.Progress.Rank >= ChocoboBreedingPlan.RetireRank && RetireDialogue.IsAskingToRetire(prompt),
-            StableAction.Unlearn => NamesAbility(prompt, RaceChocobo.AbilityName(RaceChocobo.LearnedAbility)),
-            StableAction.Teach => NamesAbility(prompt, RaceChocobo.ManualAbilityName(wantedItem)),
+            StableAction.Unlearn => TrainerAbility.CanForget(errand, RaceChocobo.LearnedAbility,
+                errand.Lesson?.Skill ?? 0, prompt, SelectYesnoHelper.MatchesText(prompt,
+                    Svc.Data.GetExcelSheet<Lumina.Excel.RawRow>(name: ForgetDialogue).GetRow(1).ReadStringColumn(1)),
+                RaceChocobo.ItemName(RaceChocobo.LetheWater), RaceChocobo.Abilities),
+            StableAction.Teach => picking && SelectYesnoHelper.MatchesText(prompt, Svc.Data.GetExcelSheet<Addon>().GetRow(LearnAbilityText).Text) &&
+                TrainerAbility.CanTeach(errand, RaceChocobo.LearnedAbility,
+                RaceChocobo.ManualAbility(wantedItem), prompt, RaceChocobo.Abilities),
             StableAction.Train => (errand.Training == null || selectedFeedCount > 0 && selectedFeedCount == Count(wantedItem)) &&
                 SelectYesnoHelper.MatchesText(prompt, Svc.Data.GetExcelSheet<Addon>().GetRow(CommenceTrainingText).Text),
-            _ => Numbers(prompt).Contains($"{purchasePrice}")
+            _ => purchaseAt != 0 && purchaseItem == ItemToBuy(action) && Numbers(prompt).Contains($"{purchasePrice}")
         };
         // Discarding the manual asks with the same ability name in the question.
         if (SelectYesnoHelper.IsBlockedSystemPrompt(yesno) || !isExpected)
         {
-            Svc.Log.Warning($"[ChocoboBreeding] Left a question unanswered: {prompt}");
+            if (EzThrottler.Throttle("Saucy.Stable.UnexpectedQuestion", 10000))
+                Svc.Log.Warning($"[ChocoboBreeding] Left a question unanswered ({action}): {prompt}");
             return;
         }
 
         if (!SelectYesnoHelper.PressYes(yesno)) return;
-        if (GoalRun.Active && action is StableAction.Cover or StableAction.Register or StableAction.Retire
-            or StableAction.BuyPermission or StableAction.BuyFeed or StableAction.Train)
+        if (action is StableAction.Unlearn or StableAction.Teach) confirmedSkill = action;
+        if (GoalRun.Active && action == StableAction.Teach && errand.Lesson is { } lesson)
+            GoalRun.MarkTaught(lesson);
+        if (GoalRun.Active && action is StableAction.Cover or StableAction.BuyPermission or StableAction.BuyManual or StableAction.BuyLethe &&
+            !GoalRun.RecordCharge(errand, action, action == StableAction.Cover ? budget : purchasePrice))
+        {
+            Fail("unable to confirm the current selection budget");
+            return;
+        }
+        if (GoalRun.Active && action is StableAction.Cover or StableAction.Register or StableAction.Retire or
+            StableAction.BuyPermission or StableAction.BuyFeed or StableAction.Train or StableAction.BuyManual or StableAction.BuyLethe)
             goalPaymentSent = true;
         if (action == StableAction.Cover)
         {
@@ -600,11 +651,6 @@ internal static unsafe class StableErrand
 
     private static IEnumerable<string> Numbers(string text) =>
         Regex.Matches(Regex.Replace(text, @"(?<=\d)[.,\u00A0\u202F ](?=\d{3})", string.Empty), @"\d+").Select(match => match.Value);
-
-    private static bool NamesAbility(string prompt, string ability) =>
-        ability.Length >= 3 && WithoutSpaces(prompt).Contains(WithoutSpaces(ability), StringComparison.OrdinalIgnoreCase);
-
-    private static string WithoutSpaces(string text) => string.Concat(text.Where(character => !char.IsWhiteSpace(character)));
 
     private static bool HandleTeaching()
     {
@@ -637,10 +683,10 @@ internal static unsafe class StableErrand
                     Fail("wrong registration slot");
                     return true;
                 }
-                if (errand.Training != null && (!RaceChocobo.TryFindSlot(wantedItem, out var bagId, out var feedSlot) ||
+                if ((errand.Training != null || errand.Lesson != null) && (!RaceChocobo.TryFindSlot(wantedItem, out var bagId, out var feedSlot) ||
                     context->TargetInventoryId != bagId || context->TargetInventorySlotId != feedSlot))
                 {
-                    Fail("wrong training feed slot");
+                    Fail("wrong training item slot");
                     return true;
                 }
                 var selectedItem = SelectEntry(context, menu, Svc.Data.GetExcelSheet<Addon>().GetRow(entryText).Text.ToString());
@@ -686,7 +732,7 @@ internal static unsafe class StableErrand
     {
         var price = Offers[item].Price;
         var total = price * buyAmount;
-        if (GoalRun.Active && (Svc.Targets.Target?.BaseId != Trader || item != wantedItem ||
+        if (GoalRun.Active && (Svc.Targets.Target?.BaseId != Trader || item != ItemToBuy(lastAction) ||
             !ValidateTarget(lastAction) || total > budget))
         {
             Fail("the shop, budget or planned purchase changed");
@@ -755,6 +801,21 @@ internal static unsafe class StableErrand
     {
         if (Count(purchaseItem) > purchaseCount)
         {
+            // Some shop rows deliver immediately without a second prompt.
+            if (GoalRun.Active && errand.Training == null)
+            {
+                if (purchaseItem != ItemToBuy(lastAction) || Count(purchaseItem) != purchaseCount + 1 ||
+                    !goalPaymentSent && !GoalRun.RecordCharge(errand, lastAction, purchasePrice))
+                {
+                    Fail("unexpected breeding purchase");
+                    return false;
+                }
+                if (errand.Lesson != null)
+                {
+                    GoalRun.LessonPaid(lastAction == StableAction.BuyLethe, purchasePrice);
+                    goalPaymentSent = false;
+                }
+            }
             if (errand.Training != null)
             {
                 if (purchaseItem != wantedItem || Count(purchaseItem) != purchaseCount + 1)

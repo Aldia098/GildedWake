@@ -18,18 +18,27 @@ internal static unsafe class RetireDialogue
     {
         var plain = -1;
         var praise = -1;
+        var filtered = GoalRun.Active && (GoalRun.Target.SkillFilter || GoalRun.Current?.Promoting == true);
+        var own = filtered ? RaceChocobo.ReadAdult() : null;
+        // An active skill plan requires the exact named praise option, not
+        // whichever entry with the shared prefix happens to come last.
+        byte wanted = own == null ? (byte)0 : own.Certificate(GoalRun.Target).Ability;
         var entries = new AddonMaster.SelectString(menu).Entries;
         for (var i = 0; i < entries.Length; i++)
         {
             if (Matches(entries[i].Text, PraisingFarewell))
             {
-                praise = i;
+                if (wanted == 0 || TrainerAbility.Named(entries[i].Text, RaceChocobo.Abilities) == wanted)
+                    praise = i;
             }
             else if (Matches(entries[i].Text, PlainFarewell))
             {
                 plain = i;
             }
         }
+
+        if (filtered && own == null) return false;
+        if (wanted != 0) return praise >= 0 && SelectStringHelper.TrySelectEntry(menu, praise);
 
         // Any learned ability replaces the plain farewell with the praising one, so it can be the only way to retire.
         var pick = GoalRun.Active

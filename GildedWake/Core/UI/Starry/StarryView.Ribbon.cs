@@ -6,10 +6,11 @@ namespace Saucy;
 
 public partial class PluginUI
 {
-    // A snapshot from the same sessions used by the full panels. No timers drive progress.
+    // Progress comes from the session or its clock, never the art loop.
     private readonly record struct RibbonStatus(NavItem Item, string Detail, string Readout,
         float? Progress = null, string Extra = "", int? Place = null, float? Stamina = null,
-        bool Training = false, bool East = false, bool Waiting = false, bool Won = false, bool Held = false)
+        bool Training = false, bool East = false, bool Waiting = false, bool Won = false, bool Held = false,
+        string MeterHint = "")
     {
         public float Fraction => Progress is float p && float.IsFinite(p) ? Math.Clamp(p, 0, 1) : 0;
         public string Art => Item switch
@@ -410,6 +411,29 @@ public partial class PluginUI
                 Solid(baseLine + new Vector2(0, bar - u), new(filled, u), 0xB56249);
                 Solid(baseLine + new Vector2(Math.Max(0, filled - 6 * u), 0), new(Math.Min(4 * u, filled), bar), 0xFFE789);
                 Solid(baseLine + new Vector2(Math.Max(0, filled - 2 * u), -2 * u), new(Math.Min(3 * u, filled), bar + 2 * u), 0xFFF5C8);
+            }
+            var light = RibbonLight.For(state, SceneClock, Calm);
+            if (light.Length > 0)
+            {
+                float x = MathF.Round(w * light.Start);
+                float span = MathF.Round(w * (light.Start + light.Length)) - x;
+                for (int n = 0; n < 7; n++)
+                {
+                    float left = MathF.Round(span * n / 7);
+                    float right = MathF.Round(span * (n + 1) / 7);
+                    if (right <= left) continue;
+                    var atLight = baseLine + new Vector2(x + left, 0);
+                    var alpha = (byte)(245 - 55 * Math.Abs(3 - n));
+                    Fill(atLight, new(right - left, bar), light.Pending ? 0xF6A342u : 0xFFE17Bu, alpha);
+                    Fill(atLight, new(right - left, Math.Min(bar, u * 2)), 0xFFF1A0, alpha);
+                }
+            }
+            if (state.Item is not (NavItem.Home or NavItem.ChocoboRacing) &&
+                ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(baseLine - new Vector2(0, 3 * u), baseLine + new Vector2(w, bar)))
+            {
+                string hint = !string.IsNullOrEmpty(state.MeterHint) ? state.MeterHint :
+                    state.Progress != null ? state.Readout : "进行中，尚无可计算的总进度";
+                if (!string.IsNullOrEmpty(hint)) ImGui.SetTooltip(hint);
             }
             for (int i = 1; i <= 10; i++)
                 Fill(baseLine + new Vector2(MathF.Round(w * i / 10 - 2 * u), 0), new(MathF.Round(2 * u), bar), Shadow, 209);

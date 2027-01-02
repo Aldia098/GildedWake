@@ -15,6 +15,10 @@ public unsafe partial class MinerManager
     private const string StartMenuThrottleKey = "Saucy.FinerMiner.StartMenu";
 
     public bool IsInActiveMinigame => HasMinerMinigameUi();
+    private uint initialSwings;
+    internal (int Done, int Total)? SwingProgress =>
+        initialSwings is > 0 and <= 100 && LastSwingsLeft <= initialSwings && Environment.TickCount64 - LastSeenTick <= NewGameGapMs
+            ? ((int)(initialSwings - LastSwingsLeft), (int)initialSwings) : null;
 
     private static bool HasMinerMinigameUi() =>
         (TryGetAddonByName<AtkUnitBase>("MiniGameAimg", out var aimg) && IsAddonReady(aimg)) ||
@@ -92,6 +96,7 @@ public unsafe partial class MinerManager
                         {
                             PluginLog.Debug("Finer Miner - GAME RESET");
                             Reset();
+                            initialSwings = reader.SwingsLeft;
                             PreviousHealth = GetHealth(addon);
                         }
 

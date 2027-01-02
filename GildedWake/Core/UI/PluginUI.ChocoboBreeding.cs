@@ -62,13 +62,15 @@ public unsafe partial class PluginUI
         : null, GamesStrings.DiscardOldFormsNowHelp);
     }
 
-    private static Errand? SingleStep()
+    private static Errand? SingleStep(bool skillFilter)
     {
         if (!RaceChocobo.AreBagsLoaded || BreedingRun.IsRunning || StableErrand.IsRunning ||
             ChocoboBreedingPlan.SingleAction(RaceChocobo.GetSteps()) is not { } step) return null;
         if (step.Kind == BreedingStepKind.UnlockCovering)
             return new(null, RaceChocobo.UnlockCoveringText, new("UnlockCovering", "引导完成配种解锁任务",
                 ParkQuest.IsRunning ? null : () => RaceChocobo.TryStartCoveringQuest()));
+        // The legacy one-off command does not retain the reviewed pairing.
+        if (skillFilter) return null;
 
         Flag? retire = step.Kind == BreedingStepKind.Retire ?
             new(RaceCfg.RetireAutomatically, on => EditGoal(() => RaceCfg.RetireAutomatically = on), GamesStrings.AnswerTheRetiringQuestionsForMeHelp)

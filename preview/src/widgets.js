@@ -44,11 +44,37 @@ function plan(){
  `<div class="note">示例背包没有携带目标羽色的亲鸟。${s.buy?'先补购一张 9 级配种证，取得证书后重新计算。':'请换一种羽色，或开启自动补证。'}</div>`;
  return match+`<div class="row sub tiny">本次上限　${cash(s.covers*fixture.fee,true)}${cash(max)}</div>`;
 }
+function skillField(key,label,other){
+ const group=i=>breedingSkills[i].replace(/[IV]+$/,'');
+ return field(label,`<span class="choice"><select data-key="${key}" aria-label="${label}">${breedingSkills.map((name,i)=>
+  i&&group(i)===group(s[other])?'':`<option value="${i}" ${i===s[key]?'selected':''}>${name}</option>`).join('')}</select></span>`)
+}
+// This offline sample has a G9 racer and no spare books or water.
+// In game the price and stock come from the character and the shop.
+function sampleLessons(){
+ const lessons=[];
+ function add(title,id){
+  const name=breedingSkills[id],tier=(name.match(/(II|III|IV|V)$/)||[])[0]||'';
+  const prices=/^(加重|失控)耐性/.test(name)?{'':425,II:800,III:1260,IV:1610,V:2420}:{'':425,II:1610,III:2420};
+  const book=({'道具变换':800,'超级冲刺':1610,'起跑冲刺':0})[name]??prices[tier];
+  lessons.push({title,name,cost:book?book+10:0});
+ }
+ if(s.hereditary&&!skills.includes(breedingSkills[s.hereditary]))add('G9 退役时传承',s.hereditary);
+ if(s.learned&&(raising()||breedingSkills[s.learned]!==skills[1]))add('达标后学习',s.learned);
+ return lessons
+}
 function breed(){
 
  const target=s.mode===1,needs=raising();
+ const lessons=target?sampleLessons():[],blocked=lessons.some(x=>!x.cost);
+ const price=lessons.reduce((sum,x)=>sum+x.cost,0);
+ const permission=blocked?'<div class="note">起跑冲刺的教材需要自备，示例背包里没有。</div>':lessons.length?
+  check('allowLessons','自动购换技能并购买缺少道具')+
+  '<div class="sub tiny">只换后天技能。优先用背包里的教材和遗忘水，示例最多花 '+number(price)+' 金碟币。</div>'+
+  lessons.map(x=>'<div class="row sub">'+x.title+' · '+x.name+cash(x.cost)+'</div>').join(''):'';
  const choose=field('培养方式',pick('mode',modes))+(target?
-  grid([field('目标羽色',btn(feather(s.colour)+navArrow(),'dialog:color','goal-btn')),check('perfect','要求五项全 4 星')]):'');
+  grid([field('目标羽色',btn(feather(s.colour)+navArrow(),'dialog:color','goal-btn')),check('perfect','要求五项全 4 星')])+
+  grid([skillField('hereditary','先天技能','learned'),skillField('learned','后天技能','hereditary')])+permission:'');
  let settings=`<div class="row">${check('train',needs?'达标后自动训练':'自动训练（3 级饲料）')}${needs?check('wait','等雏鸟时参加机遇任务'):''}</div>`;
  if(needs){
   settings+=fold('costs','配种与补证','最多 '+s.covers+' 胎 · '+(s.buy?'可补 '+s.permits+' 张':'只用背包证书'),
@@ -60,7 +86,8 @@ function breed(){
     '<div class="row sub tiny">预计还可训练 '+feedCount()+' 次 · 饲料最多 '+cash(feedCount()*feedUnit)+'<span>按示例每份 1,345 金碟币估算</span></div>':'';
  }
  const modeNote=s.mode===2?'当前赛鸟已达 G9，直接练到 50 级。':target&&!needs?'当前赛鸟已经达标，保留赛鸟并继续练级。':'';
- const startBtn=btn(needs?'预演配种与巡回':s.train?'开始训练并练级':'开始练级','start:raise','gold',needs&&!pair()&&!s.buy?'disabled':'');
+ const startBtn=btn(needs?'预演配种与巡回':s.train?'开始训练并练级':'开始练级','start:raise','gold',
+  blocked||lessons.length&&!s.allowLessons||needs&&!pair()&&!s.buy?'disabled':'');
  return sheet('egg','赛鸟培养',needs?'配对与巡回':'训练与练级',sec(heading('培养目标'),choose+(modeNote?`<div class="mint">${modeNote}</div>`:'')+settings+
   (s.mode===2?pedigreeOptions():'')+(!needs?actions(startBtn):'')))+
   (needs?sec(tag('下一胎预估',btn('背包证书 × '+fixture.forms.length+navArrow(),'dialog:forms','plain')),plan()+actions(btn('巡回安排','page:3'),startBtn)+'<small class="sub">预演到领鸟结束，保留当前赛鸟。实机更换赛鸟前需另外确认退役。</small>'):summary()+sec(heading('背包证书',btn('查看 '+fixture.forms.length+' 张'+navArrow(),'dialog:forms','plain')),'<small class="sub">只查看证书。选育时自动挑选合适的双亲。</small>'));

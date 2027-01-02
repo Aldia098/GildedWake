@@ -107,6 +107,25 @@ public unsafe partial class PluginUI
         public bool Finished, NeedPair, RetiringPair, OneFeed, Blocked, Busy;
         public uint First, LastName;
         public byte Colour;
+        public byte Inherited, Learned;
+        public bool Growing;
+        private Heredity SkillField(bool learned)
+        {
+            InheritedSkill[] choices = [
+                new(3, "陆行鸟冲刺III", false), new(6, "陆行鸟治疗III", true), new(29, "体力消耗降低II", false),
+                new(30, "体力消耗降低III", true), new(46, "经验值提高III", true), new(52, "模仿", false),
+                new(54, "模仿III", true), new(58, "超级冲刺", true), new(66, "减速休息II", false)
+            ];
+            var current = learned ? Learned : Inherited;
+            return new(current, current == 0 ? "不限技能" : choices.Single(c => c.Id == current).Name,
+                () => choices, id =>
+                {
+                    if (learned) Learned = id;
+                    else Inherited = id;
+                    Review.Reset();
+                    Toggles.Remove("lesson");
+                });
+        }
         public readonly RetirementReview Review = new();
         public bool EmptyForecast;
         public Plumage[] Dyes = [];
@@ -154,10 +173,17 @@ public unsafe partial class PluginUI
                     i => { Colour = i; Review.Reset(); }), TestFlag("perfect"),
                 keep ? null : new(TestFlag("wait", true), Value("covers", 4, 1, 40), TestFlag("buy"), Value("buys", 12, 1, 40)),
                 Mode != RaisingMode.Pedigree ? null : new(Value("compare", 8, 1, 20), TestFlag("discard"), TestFlag("old")), tag,
-                keep, Finished ? "已练到 50 级，保留当前参赛鸟。" : Mode == RaisingMode.Pedigree && keep ? "当前赛鸟已达 G9，直接练到 50 级。" : null,
+                keep, Growing ? GrowingNote :
+                    Finished ? "已练到 50 级，保留当前参赛鸟。" : Mode == RaisingMode.Pedigree && keep ? "当前赛鸟已达 G9，直接练到 50 级。" : null,
                 Blocked ? "暂时不能训练。" : null, Finished ? new("ToRace", "返回比赛", () => Touch("race"), true)
                     : new("Raise", train.Enabled.On ? "开始训练并练级" : "开始练级", Blocked ? null : () => Touch("start"), true),
-                OneFeed && !Blocked ? new("TrainNow", "只训练一次", () => Touch("once")) : null);
+                OneFeed && !Blocked ? new("TrainNow", "只训练一次", () => Touch("once")) : null,
+                SkillField(false), SkillField(true),
+                Inherited == 30 && Learned == 58 ? [
+                    .. Growing ? new[] { LessonPrice("G9 前练级 · 经验值提高III", 4860, 2, 2, true) } : Array.Empty<StablePrice>(),
+                    LessonPrice("G9 退役时传承 · 体力消耗降低III", 2430, 1, 1),
+                    LessonPrice("达标后学习 · 超级冲刺", 1620, 1, 1)
+                ] : null, Inherited == 30 && Learned == 58 ? TestFlag("lesson") : null);
             view.StableDesk(plan);
             var docs = new Documents(Forms.Length, () => Forms.Select((row, i) => row with { Selected = !keep && i < 2 }).ToArray(), null, null);
             if (keep)
@@ -175,10 +201,11 @@ public unsafe partial class PluginUI
                 var consent = Review.Bind($"{Colour}/{Numbers.GetValueOrDefault("covers", 4)}/{Toggles.Contains("perfect")}/{RetiringPair}");
                 StablePrice[] costs = [new("预计配种费", RetiringPair ? 3480 : 9071, Note: "按这对亲鸟估算，不含传送费"),
                     new("本次上限", RetiringPair ? 41760 : 13920, RetiringPair ? 35400 : 0)];
+                bool consentMissing = plan.ApproveLessons is { On:false };
                 view.ReviewPair(new(new(pair, null, null),
-                    RetiringPair ? ["下一步　在陆行鸟广场的竞赛陆行鸟训练师处让你的陆行鸟退役。此操作无法撤销。"] : [],
+                    consentMissing ? [LessonReminder] : RetiringPair ? ["下一步　在陆行鸟广场的竞赛陆行鸟训练师处让你的陆行鸟退役。此操作无法撤销。"] : [],
                     costs, null, "未达标的新鸟会在 40 级后永久退役。达标后练到 50 级并保留。", consent,
-                    new("StartGoal", "开始配种与巡回", consent.On ? () => Touch("startPair") : null, true),
+                    new("StartGoal", "开始配种与巡回", consent.On && !consentMissing ? () => Touch("startPair") : null, true),
                     new(null, "下一步", new("SingleErrand", "前往", () => Touch("single")))), docs);
             }
         }

@@ -30,6 +30,7 @@ internal static class BreedingRun
     private static long verifyUntil;
     private static bool mayBuyFirstForm;
     private static FledglingWait? waiting;
+    internal static FledglingWait? ActiveWait => IsRunning ? waiting : null;
     private static bool triedCleanup;
     private static long questActiveAt;
     private static bool startedByGateRunner;
@@ -461,9 +462,10 @@ internal static class BreedingRun
             return;
         }
 
-        if (step.Kind == BreedingStepKind.UnlockCovering && RaceChocobo.TryStartCoveringQuest())
+        if (step.Kind == BreedingStepKind.UnlockCovering)
         {
-            questActiveAt = Environment.TickCount64;
+            if (RaceChocobo.TryStartCoveringQuest()) questActiveAt = Environment.TickCount64;
+            else StopWith(RaceChocobo.UnlockCoveringText);
             return;
         }
 

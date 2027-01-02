@@ -13,8 +13,11 @@
     <Compile Include="../../GildedWake/Games/ChocoboRacing/RacePace.cs" />
     <Compile Include="../../GildedWake/Games/ChocoboRacing/RaceRoute.cs" />
     <Compile Include="../../GildedWake/Games/ChocoboBreeding/ChocoboBreedingPlan.cs" />
+    <Compile Include="../../GildedWake/Games/ChocoboBreeding/TrainerAbility.cs" />
+    <Compile Include="../../GildedWake/Games/ChocoboBreeding/SelectionProgress.cs" />
     <Compile Include="../../GildedWake/Games/ChocoboBreeding/FledglingWait.cs" />
     <Compile Include="../../GildedWake/Games/ChocoboBreeding/GoalPlanner.cs" />
+    <Compile Include="../../GildedWake/Games/ChocoboBreeding/GoalPlanner.Growth.cs" />
     <Compile Include="../../GildedWake/Games/ChocoboBreeding/GoalEstimate.cs" />
     <Compile Include="../../GildedWake/Games/ChocoboBreeding/GoalTraining.cs" />
     <Compile Include="../../GildedWake/Games/ChocoboBreeding/StarOdds.cs" />

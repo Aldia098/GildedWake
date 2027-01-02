@@ -40,13 +40,21 @@ internal static class StarOdds
     internal static Forecast? ForPlan(GoalPlanner.Decision choice, GoalPlanner.Adult? own,
         IReadOnlyList<BreedingForm> forms, IReadOnlyList<BreedingStarRecord> history, GoalPlanner.Goal goal)
     {
-        if (choice.AfterRetirement == null) return ForDisplay(choice.Step, forms, history, goal);
+        var objective = choice.Promoting ? GoalPlanner.RaisePedigree : goal;
+        if (choice.AfterRetirement == null) return ForDisplay(choice.Step, forms, history, objective);
         if (own == null || goal.LevelOnly || forms.Any(f => f.Kind == FormKind.Proof) ||
-            choice.Step is not { Kind: BreedingStepKind.Race or BreedingStepKind.Retire } step ||
+            choice.Step is not { Kind: BreedingStepKind.Race or BreedingStepKind.Retire or BreedingStepKind.TeachTarget } step ||
             choice.AfterRetirement is not { Kind: BreedingStepKind.Cover } cover) return null;
         if (step.Kind == BreedingStepKind.Retire &&
             (step.Selected == null || !GoalPlanner.Same(step.Selected, own.Stock))) return null;
-        return PairForecast(cover.Selected, cover.Partner, forms, goal, own.Stock);
+        var cert = own.Certificate(goal);
+        if (step.Kind == BreedingStepKind.TeachTarget)
+        {
+            if (step.Lesson is not { Parent: true } order || order.Skill != goal.Ability ||
+                step.Selected == null || !GoalPlanner.Same(step.Selected, own.Stock)) return null;
+            cert = cert with { Ability = order.Skill };
+        }
+        return PairForecast(cover.Selected, cover.Partner, forms, objective, cert);
     }
 
     // Live progress is limited to the immediate action and recorded receipts.

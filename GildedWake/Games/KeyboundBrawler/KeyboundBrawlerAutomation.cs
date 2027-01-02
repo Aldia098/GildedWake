@@ -74,6 +74,8 @@ internal static unsafe class KeyboundBrawlerAutomation
     private static long rewardUntil;
 
     internal static bool ScanFailed => scanAttempted && useWordActionAddress == 0;
+    internal static float? WordProgress => pendingEntityId != 0 && pendingTypingDurationMs > 0
+        ? Math.Clamp(1f - (pendingReadyAt - Environment.TickCount64) / (float)pendingTypingDurationMs, 0, 1) : null;
     internal static string BrawlerStatus { get; private set; } = "Looking for entry NPC";
 
     internal static bool KeyboundBrawlerAutoQueue;

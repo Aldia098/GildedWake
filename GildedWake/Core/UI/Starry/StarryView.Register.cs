@@ -12,6 +12,8 @@ public partial class PluginUI
         Func<IReadOnlyList<(uint Id, string Text)>> Words, Action<bool, uint> Set);
     private readonly record struct Plumage(byte Id, string Name, uint Tint, bool Owned);
     private sealed record Feathers(byte Current, string Name, uint? Tint, Func<Plumage[]> List, Action<byte> Set);
+    private readonly record struct InheritedSkill(byte Id, string Name, bool Available);
+    private sealed record Heredity(byte Current, string Name, Func<InheritedSkill[]> List, Action<byte> Set);
 
     private sealed partial class StarryView
     {
@@ -19,6 +21,9 @@ public partial class PluginUI
         private string wordQuery = "", featherQuery = "";
         private bool prefix;
         private bool ownedOnly;
+        private string skillQuery = "";
+        private bool availableSkills;
+        private bool selectLearned;
         private void NameFields(Form f, Registration tag)
         {
             void Choose(bool first)
@@ -107,6 +112,39 @@ public partial class PluginUI
                     SelectBox("WordPage", "", new(nameList.Pages == 0 ? "—" : nameList.PageLabel(i), nameList.Labels, JumpTo), center, mid, centered: true);
                 });
             }, fixedHeight: 592, padding: frameSize.X < 660 * Unit ? new(13, 16) : new(23, 21), titleGap: 11);
+        }
+
+        private void OpenHeredity(bool learned)
+        {
+            selectLearned = learned;
+            skillQuery = "";
+            availableSkills = false;
+            Present("Heredity");
+        }
+
+        private void HeredityDialog(Heredity selection)
+        {
+            if (activeDialog != "Heredity" && pendingDialog != "Heredity") return;
+            void Select(byte id) { selection.Set(id); Dismiss(); }
+            var query = skillQuery.Trim();
+            var matches = Array.FindAll(selection.List(), s => (!availableSkills || s.Available) &&
+                s.Name.Contains(query, StringComparison.OrdinalIgnoreCase));
+            Dialog("Heredity", selectLearned ? "选择后天技能" : "选择先天技能", f =>
+            {
+                if (matches.Length == 0) f.Text("没有匹配的技能。", note: true);
+                f.Columns(matches.Length, 154, (i, c) =>
+                {
+                    var skill = matches[i];
+                    c.Row(40, (p, s) => ChoiceTile("Skill" + skill.Id, skill.Name, skill.Id == selection.Current, () => Select(skill.Id), p, s));
+                }, gutter: 8, max: 4);
+            }, 780, header: f =>
+            {
+                FilterRow(f, "Skills", "搜索技能名称", skillQuery, q => skillQuery = q, new("FreeSkill", "不限技能", () => Select(0)));
+                f.Check("OwnedSkill", selectLearned ? "只看当前已学或背包中有教材的技能" : "只看当前赛鸟或证书已有的技能", new(availableSkills,
+                    v => { availableSkills = v; resetDialogScroll = true; }), small: true, height: 26);
+                f.Text(selectLearned ? "羽色、星级和先天达标后才学。已排除与先天同类的技能。" :
+                    "按技能等级精确匹配。已排除与后天同类的技能。", 14);
+            }, withButtons: false, listHeight: MathF.Round(frameSize.Y / Unit * .47f));
         }
 
         private void OpenColours()

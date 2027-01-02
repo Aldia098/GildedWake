@@ -29,6 +29,9 @@ internal sealed unsafe partial class ParkQuest
     private readonly QuestStep issuer;
     private readonly uint targetEnd;
     private readonly bool choiceReward;
+    private readonly uint selectedFeed;
+    private long rewardSelectedAt;
+    private int approachAttempts;
     private readonly string? dialogueSheet;
     private int sequence = -1, index;
     private long changedAt, next, interactedAt, seenWindowAt, routeStartedAt;
@@ -48,6 +51,9 @@ internal sealed unsafe partial class ParkQuest
         issuer = new() { Do = "AcceptQuest", Zone = loc.Territory.RowId, At = [loc.X, loc.Y, loc.Z], Object = quest.IssuerStart.RowId };
         targetEnd = quest.TargetEnd.RowId;
         choiceReward = quest.OptionalItemReward.Any(r => r.RowId != 0);
+        selectedFeed = CoveringUnlock.Reward(id,
+            C.ChocoboRacing.TrainRecommendedStats ? [] : C.ChocoboRacing.TrainedStats,
+            quest.OptionalItemReward.Select(r => r.RowId));
         dialogueSheet = QuestText.SheetName(quest.Id.ToString());
     }
 
@@ -155,6 +161,8 @@ internal sealed unsafe partial class ParkQuest
         index = pos;
         changedAt = now;
         reached = observing = clickedJournal = choseQuest = false;
+        approachAttempts = 0;
+        rewardSelectedAt = 0;
         actor = 0;
         interactedAt = seenWindowAt = 0;
         handOff = null;
@@ -171,6 +179,11 @@ internal sealed unsafe partial class ParkQuest
             Svc.Objects.LocalPlayer == null || !Svc.PlayerState.IsLoaded || QuestManager.Instance() == null) return;
         if (Completed(id))
         {
+            if (id == CoveringUnlock.Id && actor != 0 && TalkHelper.IsVisible() && OwnEvent())
+            {
+                TalkHelper.TryAdvance("GildedWake.Quest.Dialogue");
+                return;
+            }
             Svc.Chat.Print($"金碟夜航　已完成《{name}》。");
             Stop();
             return;
@@ -294,8 +307,19 @@ internal sealed unsafe partial class ParkQuest
             npc = Svc.Objects.Where(obj => obj.IsValid() && obj.IsTargetable && step.Matches(zone, obj.BaseId, obj.Position))
                 .MinBy(obj => Vector3.DistanceSquared(obj.Position, point));
 
+        bool contact = CoveringUnlock.Contact(id, step);
         var near = zone == step.Zone && (npc == null ? Vector3.Distance(player.Position, point) <= 2.4f :
-            ObjectHelper.GetHorizontalEdgeDistance(npc) <= 2.6f && MathF.Abs(npc.Position.Y - player.Position.Y) < 3f);
+            contact ? ObjectHelper.IsInInteractRange(npc) :
+                ObjectHelper.GetHorizontalEdgeDistance(npc) <= 2.6f && MathF.Abs(npc.Position.Y - player.Position.Y) < 3f);
+        if (contact && npc != null && CoveringUnlock.Approach(near, approachAttempts) is { } radius)
+        {
+            if (MappingTheRealm.IsPathing() || reached && now - changedAt < 600) return;
+            status = $"正在靠近{npc.Name}";
+            routeStartedAt = now;
+            approachAttempts++;
+            walk = MappingTheRealm.PathToArea(zone, npc.Position, radius, Stop);
+            return;
+        }
         if (!near && !reached)
         {
             if (MappingTheRealm.IsPathing()) return;
@@ -320,7 +344,11 @@ internal sealed unsafe partial class ParkQuest
         }
         if (!near || npc == null && !(step.Ground && step.Do == "UseItem"))
         {
-            if (now - changedAt > 15000) Fail("没有找到匹配的任务目标，已保留进度。");
+            if (now - changedAt > 15000)
+            {
+                Svc.Log.Warning($"[夜航] 任务 {id} 进度 {sequence}，区域 {zone}/{step.Zone}，目标 {step.Object}，可见 {npc != null}，距离 {Vector3.Distance(player.Position, npc?.Position ?? point):F2}，靠近 {approachAttempts} 次。");
+                Fail(npc == null ? "没有找到匹配的任务目标，已保留进度。" : "未能靠近任务目标，已保留进度。");
+            }
             return;
         }
 

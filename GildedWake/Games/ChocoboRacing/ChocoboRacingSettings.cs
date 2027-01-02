@@ -27,7 +27,11 @@ public class ChocoboRacingSettings
 
     public Dictionary<ulong, List<ChocoboBreeding.BreedingStarRecord>> StarHistory { get; set; } = [];
     public byte GoalColour { get; set; }
-    public bool GoalRequirePerfect { get; set; }
+    public bool GoalRequirePerfect { get; set; } = true;
+    // Exact ChocoboRaceAbility rows, including tier. Zero preserves old plans.
+    public byte GoalAbility { get; set; }
+    public byte GoalLearned { get; set; }
+    public Dictionary<ulong, ChocoboBreeding.SelectionProgress> BreedingPlans { get; set; } = [];
     // null preserves existing pedigree automation without opting leveling into feed purchases.
     public bool? AutoTrain { get; set; }
     public int GoalCoverLimit { get; set; } = 12;

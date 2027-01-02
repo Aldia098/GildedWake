@@ -52,7 +52,13 @@ const goals=['跑够指定场数','拿到指定胜场','练到 40 级'];
 const modes=['练当前赛鸟到 50 级','按羽色和星级选育','逐代提升血统至 G9'];
 const skills=['超级冲刺','陆行鸟康复'];
 const selectableSkills=fixture.skills.filter(x=>x!=='超级冲刺');
+const breedingSkills=['不限技能',...fixture.skills,'体力消耗降低','加重耐性','失控耐性','体力恢复量提高','经验值提高',
+ '起跑冲刺','陆行鸟重生','弱化耐性','减速休息'].flatMap(name=>{
+ const n=['不限技能','道具变换','超级冲刺','起跑冲刺'].includes(name)?1:['加重耐性','失控耐性'].includes(name)?5:3;
+ return ['','II','III','IV','V'].slice(0,n).map(tier=>name+tier)
+});
 const initial=()=>({
+ hereditary:0,learned:0,allowLessons:false,
  page:0, light:false, calm:matchMedia('(prefers-reduced-motion:reduce)').matches, readable:false, hints:true,
  track:0, type:0, count:5, wins:3, steer:true, dynamic:true, use:true, sprint:0, pace:47, lanes:false, laneMin:1, laneMax:8, delay:1,ping:0,learn:true,raceLogs:false,
  abilities:selectableSkills.map(()=>true),items:fixture.items.map(()=>true),
@@ -77,7 +83,7 @@ const pair=()=>fixture.plans[s.colour+'-'+Number(s.perfect)];
 const rating=()=>s.baseRating;
 const division=(value=rating())=>fixture.ranks.find(row=>row.min<=value&&value<=row.max)?.label??'分组待确认';
 const xp=()=>Math.min(s.exp/s.threshold,1);
-const raising=()=>s.mode===1 && s.colour!==s.coat && s.colour!==0;
+const raising=()=>s.mode===1 && (s.colour!==s.coat && s.colour!==0 || s.hereditary!==0 && breedingSkills[s.hereditary]!==skills[0] || breedingSkills[s.learned]===skills[0]);
 const goalText=()=>s.type===2?goals[2]:s.type===0?'跑够 '+s.count+' 场':'拿到 '+s.wins+' 胜';
 const effectiveTrack=()=> (s.run?.phase==='queue'||raceActive()) ? (s.run.course??s.run.track) : s.track;
 const raceName=(course=effectiveTrack())=>tracks[course].replace('（无报酬）','');

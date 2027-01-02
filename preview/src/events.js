@@ -47,7 +47,7 @@ function action(cmd){
  case 'pause':s.run.paused=!s.run.paused;s.run.frozenClock=performance.now()-stageStamp;lastUpdate=performance.now();break;
  case 'mini':case 'solo':s[a]=i;s.open='';loadArcade();break;
  case 'targetStat':s.trainStats=s.trainStats.includes(i)?s.trainStats.filter(x=>x!==i):s.trainStats.concat(i).sort((x,y)=>x-y);break;
- case 'color':s.colour=i;dismiss();break;
+ case 'color':s.colour=i;s.allowLessons=false;dismiss();break;
  case 'fold':s.open=s.open===k?'':k;break;
  case 'wordPrev':wordPage(book.page-1,'wordPrev');return;
  case 'wordNext':wordPage(book.page+1,'wordNext');return;
@@ -72,6 +72,7 @@ function action(cmd){
  const [min,max]=({pace:[0,100],delay:[1,60],laneMin:[1,s.laneMax],laneMax:[s.laneMin,8],covers:[1,12],permits:[1,40],tickets:[1,s.raffleLeft],minDelay:[100,2000],maxDelay:[s.minDelay,2000],nextDelay:[0,60],minutes:[1,1440]})[k]||[1,99];
  const step=['minDelay','maxDelay'].includes(k)?10:k==='minutes'?5:1;
  s[k]=Math.max(min,Math.min(max,s[k]+(a==='inc'?step:-step)));
+ if(k==='covers'||k==='permits')s.allowLessons=false;
  if(k==='rounds')s.playCounts[counterId()]=s.rounds;
  if(k==='minDelay')s.maxDelay=Math.max(s.minDelay,s.maxDelay);break}
  default:return
@@ -95,6 +96,7 @@ document.addEventListener('change',ev=>{
  if(!key)return;
  const value=x.type==='checkbox'?x.checked:x.type==='number'?toLimit(x):+x.value;
  if(guideSetting(key,value)){draw();return}
+ if(['mode','perfect','hereditary','learned','buy','covers','permits'].includes(key))s.allowLessons=false;
  if(key==='arcadeLimit')s.stops[s.mini]=value;
  else if(key==='gateMove')s.gateMove[s.solo]=value;
  else if(key.startsWith('gate'))s.gate[+key.slice(-1)]=value;

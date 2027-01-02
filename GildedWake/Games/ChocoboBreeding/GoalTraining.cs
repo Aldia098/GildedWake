@@ -30,6 +30,20 @@ internal sealed record GoalTraining(int Stat, int Percent, int Sessions)
         return Math.Min(remaining, capacity);
     }
 
+    internal static (int Units, int Total) EstimateFeed(IReadOnlyList<int> percents, int[] stats, int sessions,
+        Func<int, int> owned, Func<int, int> price)
+    {
+        var plan = ChocoboBreedingPlan.PlanTraining(percents, stats, sessions);
+        int units = 0, total = 0;
+        foreach (int stat in stats)
+        {
+            int missing = Math.Max(0, plan[stat] - owned(stat));
+            units += missing;
+            total += missing * price(stat);
+        }
+        return (units, total);
+    }
+
     internal static string? PurchaseBlocker(int cost, int unitCap, int remaining, bool hasRoom, bool affordable)
     {
         if (cost == 0) return null;

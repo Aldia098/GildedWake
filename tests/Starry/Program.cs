@@ -258,11 +258,11 @@ public unsafe partial class PluginUI
                 int Logical(float n) => (int)MathF.Round(n / uiScale);
                 view.TraceText = (text, p, size) => typeRuns.Add((text, Logical(p.X), Logical(p.Y), Logical(size)));
                 var priorDisplay = io.DisplaySize;
+                // Keep the 45px browser margins when resizing on the same page, too.
+                void FitViewport() => io.DisplaySize = new(width + 90 * uiScale, priorDisplay.Y);
                 void Page(NavItem item)
                 {
-                    // Match test-native.cjs. The browser leaves a 45px margin
-                    // around the guide on each side of the viewport.
-                    io.DisplaySize = new(width + 90 * uiScale, priorDisplay.Y);
+                    FitViewport();
                     current = item;
                     targetScroll = 0;
                     nav.Select(item);
@@ -364,11 +364,13 @@ public unsafe partial class PluginUI
                     float scroll = pageScroll;
                     width = 2268; height = 1407;
                     Render.Density = uiScale = 1.75f;
+                    FitViewport();
                     Settle();
                     targetScroll = label == "Timeline-tournamentTimes" ? 10000 : scroll * uiScale;
                     SaveState(label);
                     width = 1170; height = 748;
                     Render.Density = uiScale = 1;
+                    FitViewport();
                     Settle();
                     targetScroll = scroll;
                     Settle();
@@ -547,6 +549,7 @@ public unsafe partial class PluginUI
                 foreach (var (x, y, scale) in new[] { (1170,748,1f), (770,680,1f), (2268,1407,1.75f), (1170,748,1f) })
                 {
                     width = x; height = y; Render.Density = uiScale = scale;
+                    FitViewport();
                     targetScroll = 0; Settle();
                     var sheet = view.SheetSize;
                     Check(sheet.Poster == sheet.Body && sheet.Poster > collapsed && sheet.Space >= 42,
@@ -682,12 +685,34 @@ public unsafe partial class PluginUI
                 Check(typeRuns.Any(t => t.Text.Contains("自动购换技能并购买缺少道具")), "skill permission label");
                 examples.Growing = true; Settle();
                 targetScroll = 0; Capture("ChocoboBreeding-growth");
-                Check(typeRuns.Any(t => t.Text.Contains("8,910")) && typeRuns.Any(t => t.Text.Contains("经验值提高III")),
-                    "growth quote includes experience books, parent and winner");
+                Check(typeRuns.Count(t => t.Text == "预计花费") == 1 && typeRuns.Count(t => t.Text == "41,190 金碟币") == 1 &&
+                    !typeRuns.Any(t => t.Text.Contains("遗忘水") || t.Text.Contains("达标后学习") ||
+                        t.Text.Contains("4,860") || t.Text.Contains("13,920") || t.Text.Contains("8,910")),
+                    "one total without inline itemization, duplicated caps or a second price next to the switch");
+                var sampleBill = BreedingBill(9071, 2950, 13920, 35400, [new("后天", Mgp: 1620)]);
+                Check(sampleBill.Gil == 9071 && sampleBill.Mgp == 4570 && sampleBill.Details!.Lines[1] is { Label: "补证", Mgp: 2950 },
+                    "add only anticipated purchases, never spending caps or the other currency");
+                Check(BreedingBill(null, 2950, 13920, 35400, []).Details!.Lines[0] is { Label: "配种", Gil: null } &&
+                    BreedingBill(0, 0, 0, 0, [new("后天", Mgp: 0)]).Details!.Lines is [{ Label: "后天", Mgp: 0 }],
+                    "a missing pair and a kept bird have different costs");
+                examples.BooksInBag = true; Settle();
+                Check(typeRuns.Any(t => t.Text == "32,280 金碟币") && typeRuns.Any(t => t.Text == "自动更换后天技能") &&
+                    clicks.ContainsKey("ApproveLessons"), "stocked lessons still require skill consent without a purchase");
+                Capture("ChocoboBreeding-stocked");
+                examples.NeedPair = false;
+                examples.Toggles.Add("autoTrain"); Settle();
+                Check(typeRuns.Any(t => t.Text == "无需购买") && !typeRuns.Any(t => t.Text.Contains("9,071")),
+                    "a kept bird using stored supplies adds no breeding, training or purchase costs");
+                examples.NeedPair = true;
+                examples.Toggles.Remove("autoTrain");
+                examples.BooksInBag = false;
+                io.AddMousePosEvent(-999, -999);
+                trackIcons = true;
                 foreach (var (x, y, scale) in new[] { (320,580,1f), (440,790,1f), (770,790,1f), (940,776,1f),
                     (2268,1407,1.75f), (1170,748,1f) })
                 {
                     width = x; height = y; Render.Density = uiScale = scale;
+                    FitViewport();
                     targetScroll = 0; Settle();
                     var lessonSwitch = clicks["ApproveLessons"];
                     var trainingSwitch = clicks["AutoTrain"];
@@ -695,12 +720,38 @@ public unsafe partial class PluginUI
                         clicks["Learned"].At.Y + clicks["Learned"].Size.Y <= lessonSwitch.At.Y + 1 &&
                         lessonSwitch.At.Y + lessonSwitch.Size.Y < trainingSwitch.At.Y,
                         $"training and spending controls overlap at {x}");
-                    if (x is 320 or 770 or 2268)
-                    {
-                        targetScroll = Math.Max(0, lessonSwitch.At.Y - 180 * scale); Settle();
-                        Save($"ChocoboBreeding-{x}-growth");
-                    }
+                    targetScroll = Math.Max(0, view.BillTrace.At.Y - height * .52f); Settle();
+                    var bill = view.BillTrace;
+                    var title = typeRuns.Single(t => t.Text == "预计花费");
+                    var price = typeRuns.Single(t => t.Text == "41,190 金碟币");
+                    var coins = typeRuns.Single(t => t.Text == "9,071 金币");
+                    var coin = sceneArt.Single(a => a.Art == "mgp" && a.At.Y >= bill.At.Y && a.End.Y <= bill.At.Y + bill.Size.Y);
+                    Check(Logical(coin.End.X) < title.X && Logical(coin.End.X - coin.At.X) == 20 &&
+                        Math.Abs(Logical((coin.At.Y + coin.End.Y) / 2) - title.Y - title.Size / 2f) <= 2,
+                        $"one coin before the cost label at {x}");
+                    Check(bill.At.Y > clicks["AutoTrain"].At.Y && bill.At.Y + bill.Size.Y <= clicks["ApproveRetire"].At.Y + 1 &&
+                        price.X < Logical(width) && (price.X > coins.X || price.Y > coins.Y) &&
+                        (x < 770 || Math.Abs(title.Y - price.Y) <= 1), $"summary position at {x}");
+                    Check(bill.Hovered == null, "expense breakdown must be hidden initially");
+                    if (x is 320 or 770 or 1170 or 2268) Save($"Pair-costs-{x}");
+                    io.AddMousePosEvent(bill.At.X + bill.Size.X * .7f, bill.At.Y + bill.Size.Y / 2); Settle();
+                    var note = view.BillTrace.Hovered;
+                    var popup = view.BillPopup;
+                    Check(note != null && new[] { "费用明细", "4,860", "2,430", "1,620", "32,280", "13,920" }
+                        .All(part => typeRuns.Any(t => t.Text.Contains(part))) &&
+                        typeRuns.Any(t => t.Text.Contains("体力消耗降低III")) && !typeRuns.Any(t => t.Text == "III") &&
+                        popup.At.X >= 0 && popup.At.Y >= 0 &&
+                        (popup.At.Y + popup.Size.Y < bill.At.Y || popup.At.Y > bill.At.Y + bill.Size.Y) &&
+                        popup.At.X + popup.Size.X <= width + 1 && popup.At.Y + popup.Size.Y <= height + 1,
+                        $"hover includes each expense at {x}: {popup}");
+                    if (x is 320 or 1170 or 2268) Save($"Pair-hover-{x}");
+                    io.AddMousePosEvent(bill.At.X, bill.At.Y - 5); Settle();
+                    Check(view.BillTrace == bill && !typeRuns.Any(t => t.Text == "费用明细"),
+                        "leaving the summary must dismiss the breakdown without moving the form");
+                    io.AddMousePosEvent(-999, -999);
                 }
+                targetScroll = 0; Settle();
+                trackIcons = false;
                 examples.Growing = false; Settle();
                 Click("ApproveLessons"); Check(examples.Toggles.Contains("lesson"), "skill spending consent");
                 Click("Mode"); Click("ModeOption2"); Settle();
@@ -716,13 +767,13 @@ public unsafe partial class PluginUI
                 Check(examples.First == chineseRows[0].Id && examples.LastName == chineseRows[2].Id, "name controls");
                 Click("CoverLimits"); Click("SeeForms"); Capture("ChocoboBreeding-forms"); Click("BackToStable");
                 targetScroll = 100000; Settle();
-                foreach (string label in new[] { "56.25%", "50%", "28.13%", "9,071", "13,920", "本胎达标" })
+                foreach (string label in new[] { "56.25%", "50%", "28.13%", "9,071 金币", "本胎达标" })
                     Check(typeRuns.Any(item => item.Text == label), $"missing estimate {label}");
-                Check(stripInk.Count(x => x.Art == "gil") == 2 && stripInk.Any(x => x.Art == "mgp"), "missing price icons");
+                Check(stripInk.Any(x => x.Art == "mgp") && !typeRuns.Any(t => t.Text.Contains("13,920")), "one forecast without a duplicate cap");
                 Save("Pair-forecast");
                 examples.RetiringPair = true; examples.Numbers["covers"] = 12;
                 examples.Toggles.Add("buy"); Settle(); targetScroll = 100000; Settle();
-                foreach (string label in new[] { "素雪白", "橡果棕", "3,480", "41,760", "35,400" })
+                foreach (string label in new[] { "素雪白", "橡果棕", "3,480 金币" })
                     Check(typeRuns.Any(item => item.Text == label), $"missing retirement estimate {label}");
                 Save("Pair-retirement");
                 width = 440; Settle(); targetScroll = 100000; Settle(); Save("Pair-compact");
@@ -1247,6 +1298,11 @@ public unsafe partial class PluginUI
             testRace.Blocked = true; Settle(); Click("Raise");
             Check(testRace.Last == "once" && !clicks.ContainsKey("TrainNow"), "blocked start");
             testRace.OneFeed = false; testRace.Blocked = false; testRace.Mode = RaisingMode.Breed; testRace.NeedPair = true; testRace.Colour = 2;
+            testRace.Busy = true; Settle();
+            Check(stripInk.Count(x => x.Art == "gil") == 1 && stripInk.Any(x => x.Art == "mgp") &&
+                clicks.ContainsKey("StopStable") && !clicks.ContainsKey("StartGoal"),
+                "active breeding retains the paid amounts and both currency icons");
+            Click("StopStable"); Check(!testRace.Busy, "return from spending to estimate");
             io.AddMousePosEvent(-999, -999); Settle(); Save("native-mate");
             Check(clicks["SeeForms"].At.Y < height - 30, "forecast certificate link");
             Click("SeeForms"); Settle(); Check(clicks.ContainsKey("BackToStable"), "forecast forms popup");

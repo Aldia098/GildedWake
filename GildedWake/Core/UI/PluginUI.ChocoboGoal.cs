@@ -116,12 +116,21 @@ public unsafe partial class PluginUI
         previewAt = 0;
     }
 
-    private static StablePrice[] GoalCosts(GoalPlanner.Decision choice, GoalPlanner.Goal goal, int covers, int buys, bool running = false)
+    private static StablePrice[] GoalCosts(GoalPlanner.Decision choice, GoalPlanner.Goal goal, int covers, int buys,
+        StablePrice[]? plannedItems = null)
     {
         var price = buys == 0 ? 0 : PermitPrice();
         if (buys > 0 && price <= 0) return [new(Text("Price"))];
         var cost = GoalEstimate.Calculate(choice, goal, covers, buys, price, RaceChocobo.FeeAt);
         var step = choice.AfterRetirement ?? choice.Step;
+        if (plannedItems != null)
+        {
+            // The reference already includes the first permit. A spending limit
+            // or a payment made on an earlier run is never part of the subtotal.
+            var reference = GoalEstimate.PromotionReference(step, covers, buys, price, RaceChocobo.FeeAt(9));
+            int? gil = reference?.Gil ?? (cost.Gil > 0 ? cost.Gil : (int?)null);
+            return [BreedingBill(gil, reference?.Mgp ?? cost.Mgp, cost.MaxGil, cost.MaxMgp, plannedItems)];
+        }
         var lines = new List<StablePrice>();
         if (step?.Kind == BreedingStepKind.Cover)
         {
@@ -137,9 +146,6 @@ public unsafe partial class PluginUI
                 lines.Add(new(Text("PlanCost"), reference.Gil, reference.Mgp));
         }
         else lines.Add(new(Text("PendingCost")));
-        if (!running)
-            lines.Add(new(Text(goal.SkillFilter || choice.Promoting || RaceCfg.AutoTrain == true ? "BreedCap" : "Cap"), cost.MaxGil, cost.MaxMgp,
-                step?.Kind == BreedingStepKind.Cover ? null : "不含传送费"));
         return [.. lines];
     }
 
@@ -155,7 +161,8 @@ public unsafe partial class PluginUI
     }
 
     private static Estimate ReviewGoal(GoalPlanner.Adult? own, IReadOnlyList<BreedingForm> forms, GoalPlanner.Goal goal,
-        GoalPlanner.Decision choice, int covers, int buys, string? blocker, SkillQuote quote, bool confirmed, bool resume)
+        GoalPlanner.Decision choice, int covers, int buys, string? blocker, SkillQuote quote, bool confirmed, bool resume,
+        StablePrice[] plannedItems)
     {
         var step = choice.Step;
         var next = choice.AfterRetirement ?? step;
@@ -178,7 +185,7 @@ public unsafe partial class PluginUI
                 advice.Add(Text("First") + "　" + reason);
             }
         }
-        StablePrice[] prices = step == null || stalePair ? [] : GoalCosts(choice, goal, covers, buys);
+        StablePrice[] prices = step == null || stalePair ? [] : GoalCosts(choice, goal, covers, buys, plannedItems);
         bool available = blocker == null && step != null;
         if (available && !confirmed) advice.Add(LessonReminder);
         var approve = ReviewRetirement(own, next, prices, available);

@@ -29,6 +29,23 @@
 .folded .field:has(>.guide-number):not(.gr>.field){display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,32%);align-items:center;gap:12px}
 .folded .field:has(>.guide-number):not(.gr>.field) .guide-number{width:100%;min-width:0}
 .gr>.field>.guide-number,.folded .guide-number{font-variant-numeric:tabular-nums}
+.breeding-bill,.bill-title,.bill-amount{display:flex;align-items:center;gap:8px}
+.breeding-bill{position:relative;flex-wrap:wrap;justify-content:space-between;min-height:44px;padding:10px 12px;background:var(--low);border:1px solid var(--thin);cursor:help}
+.bill-title i{display:grid;place-items:center;height:18px;width:17px;color:var(--mint);border:1px solid var(--thin);font:inherit;font-size:14px}
+.bill-amount{flex-wrap:wrap;justify-content:flex-end;margin-left:auto;white-space:nowrap;column-gap:26px}
+.bill-gil{color:#ff9588}
+.bill-gil+span{position:relative}
+.bill-gil+span:before{content:"";position:absolute;left:-13px;top:12%;height:76%;width:1px;background:var(--thin)}
+.breeding-bill:is(:hover,:focus-visible),.breeding-bill:is(:hover,:focus-visible) i{border-color:var(--mint)}
+#bill-tip{display:none;position:absolute;bottom:calc(100% + 6px);right:0;width:min(440px,100%);padding:10px 14px;line-height:1.7;background:var(--low);border:2px solid var(--line);box-shadow:3px 3px #100d20;z-index:5;font-size:14px;pointer-events:none}
+.bill-item{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.bill-item:first-child{border-bottom:1px solid var(--thin);padding-bottom:4px;margin-bottom:4px}
+.bill-item>span:last-child{white-space:nowrap}
+.bill-sub{display:inline-block}
+.bill-sub:before{content:" · ";white-space:pre}
+@media(max-width:490px){.bill-sub{display:block;color:var(--sub)}.bill-sub:before{content:none}}
+.bill-limit{display:block;margin-top:5px;padding-top:5px;border-top:1px solid var(--thin);font-size:13px}
+.breeding-bill:is(:hover,:focus-visible) #bill-tip{display:block}
 
 /* The main window keeps its title and grip outside the scrolling content. */
 #guide-frame{display:contents}

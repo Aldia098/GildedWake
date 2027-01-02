@@ -44,22 +44,6 @@ public unsafe partial class PluginUI
         return new(selected, name, List, Set);
     }
 
-    private static StablePrice[] LessonPrices(SkillQuote quote)
-    {
-        var prices = new List<StablePrice>();
-        void Add(LessonLimit limit, string label)
-        {
-            if (limit.Skill == 0) return;
-            prices.Add(LessonPrice($"{label} · {RaceChocobo.AbilityName(limit.Skill)}", limit.Total,
-                limit.Manual > 0 ? 1 : 0, limit.Water > 0 ? 1 : 0));
-        }
-        if (quote.Experience is { Skill: > 0 } xp)
-            prices.Add(LessonPrice("G9 前练级 · 经验值提高III", xp.Total, xp.Books, xp.Bottles, leveling: true));
-        Add(quote.Parent, "G9 退役时传承");
-        Add(quote.Final, "达标后学习");
-        return [.. prices];
-    }
-
     private static Key? ResumePlan(GoalPlanner.Goal goal, SelectionProgress? saved, ref string? note)
     {
         if (!goal.Selection || SavedPlan is not { } last) return null;
@@ -96,6 +80,30 @@ public unsafe partial class PluginUI
             stats.Length == 5 ? Text("Balanced") : string.Join(" · ", stats.Select(i => titles[i])),
             enabled ? TrainingLimit(finalBird, stats) : 0, enabled ? StableErrand.FeedPriceLimit(stats) : 0,
             next == null ? null : FeedNote(next));
+    }
+
+    private static StablePrice[] SelectionItems(SkillQuote quote, TrainingPlan training, bool keep)
+    {
+        var items = new List<StablePrice>(4);
+        void Lesson(string stage, LessonLimit lesson)
+        {
+            if (lesson.Skill == 0) return;
+            var parts = new List<string>(2);
+            if (lesson.Manual > 0 && lesson.Books > 0) parts.Add($"教材 × {lesson.Books}");
+            if (lesson.Water > 0 && lesson.Bottles > 0) parts.Add($"遗忘水 × {lesson.Bottles}");
+            items.Add(new($"{stage} · {RaceChocobo.AbilityName(lesson.Skill)}", Mgp: lesson.Total,
+                Note: parts.Count == 0 ? null : string.Join("、", parts)));
+        }
+        Lesson("G9 前练级", quote.Experience);
+        Lesson("退役前传承", quote.Parent);
+        Lesson("达标后学习", quote.Final);
+        if (training.Enabled.On && training.Remaining > 0 && training.Price > 0 && RaceChocobo.AreBagsLoaded)
+        {
+            var feed = GoalTraining.EstimateFeed(keep ? RaceChocobo.StatPercents : new int[5], ConfiguredStats,
+                training.Remaining, i => StableErrand.Count(RaceChocobo.FeedId(i)), i => StableErrand.PriceOf(RaceChocobo.FeedId(i)));
+            items.Add(new("达标后训练", Mgp: feed.Total, Note: feed.Units > 0 ? $"3 级饲料 × {feed.Units}" : null));
+        }
+        return [.. items];
     }
 
     private static string? FeedNote(GoalTraining order)
@@ -144,8 +152,7 @@ public unsafe partial class PluginUI
         var choice = pedigree ? null : EvaluateGoal(own, goal, keep, goal.LevelOnly ? [] : forms, left, permits, quote, out blocker);
         bool finished = choice?.Reason == GoalPlanner.Reason.Finished;
         bool train = RaceCfg.AutoTrain ?? (pedigree && RaceChocobo.TrainedStats.Count > 0);
-        string? note = choice?.Promoting == true ? GrowingNote :
-            finished ? Text("Finished") : !keep || own == null ? null :
+        string? note = finished ? Text("Finished") : !keep || own == null ? null :
             raisingMode == RaisingMode.Pedigree ? "当前赛鸟已达 G9，直接练到 50 级。" :
             choice?.Reason == GoalPlanner.Reason.TeachFinal ? Text("TeachFinal") :
             raisingMode == RaisingMode.Breed ? "当前赛鸟已经达标，保留赛鸟并继续练级。" : null;
@@ -172,6 +179,7 @@ public unsafe partial class PluginUI
         }
 
         var training = Training(train, keep ? own : null, feed);
+        StablePrice[] items = goal.Selection && quote.Issue == null ? SelectionItems(quote, training, keep) : [];
         var raceButton = GoToRaces();
         var plan = new StablePlan(raisingMode,
             new(RaisingNames[(int)raisingMode], RaisingNames, i => { raisingMode = (RaisingMode)i; ResetGoalPreview(); }),
@@ -188,7 +196,8 @@ public unsafe partial class PluginUI
             finished || ChocoboRacingSession.IsEnabled ? raceButton : new("Raise", start, canStart ? () => Raise(false) : null, true),
             canStart && feed != null && own?.Rank < ChocoboBreedingPlan.MaxRank ? new("TrainNow", Text("TrainNow"), () => Raise(true)) : null,
             ReadHeredity(goal, false, own, forms), ReadHeredity(goal, true, own, forms),
-            quote.Required && quote.Issue == null ? LessonPrices(quote) : null, approve, reset);
+            quote.Required && quote.Issue == null ? quote.Total : null, approve, reset,
+            keep && items.Length > 0 && !finished ? BreedingBill(0, 0, 0, 0, items) : null);
         view.StableDesk(plan);
 
         // Recompute after an edit, before offering any spending or retirement action.
@@ -197,7 +206,7 @@ public unsafe partial class PluginUI
         {
             var step = pedigree ? BreedingRun.UpcomingStep : choice?.AfterRetirement ?? choice?.Step;
             var review = pedigree ? ReviewPedigree(own, forms, step) :
-                ReviewGoal(own, forms, goal, choice!, left, permits, blocker, quote, confirmed, saved != null);
+                ReviewGoal(own, forms, goal, choice!, left, permits, blocker, quote, confirmed, saved != null, items);
             view.ReviewPair(review, RaceChocobo.AreBagsLoaded ? ReadDocuments(forms, step) : null);
             return;
         }
@@ -244,7 +253,7 @@ public unsafe partial class PluginUI
                 if (!growing && (Target.Colour != 0 || Target.Ability == 0))
                     lines.Add("目标羽色　" + (Target.Colour == 0 ? Text("Any") : ColourLabel(Target.Colour)));
                 if (Current is { Step.Kind: not (BreedingStepKind.Race or BreedingStepKind.Wait) } current)
-                    quote = GoalCosts(current, Target, CoversLeft, PurchasesLeft, true);
+                    quote = GoalCosts(current, Target, CoversLeft, PurchasesLeft);
                 quote = [.. quote, new(Text("Spent"), SpentGil, SpentMgp)];
                 lines.Add(Loc.Format(Text("Remaining"), CoversLeft, PurchasesLeft));
             }

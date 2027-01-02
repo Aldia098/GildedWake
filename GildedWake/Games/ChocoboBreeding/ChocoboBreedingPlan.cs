@@ -111,8 +111,22 @@ internal static class ChocoboBreedingPlan
             BreedingStepKind.UnlockCovering or BreedingStepKind.UnlearnAbility or BreedingStepKind.TeachDressage or
             BreedingStepKind.Retire);
 
-    public static int NextTrainedStat(IReadOnlyList<int> percents, IEnumerable<int> stats) =>
-        stats.Where(stat => percents[stat] < FullStat).OrderBy(stat => percents[stat]).ThenBy(stat => stat).FirstOrDefault(-1);
+    public static int NextTrainedStat(IReadOnlyList<int> percents, IEnumerable<int> stats)
+    {
+        // The preview can ask for 50 sessions per frame. A single pass keeps
+        // the same tie-break as sorting by percentage and then stat index.
+        int next = -1, lowest = FullStat;
+        foreach (int stat in stats)
+        {
+            int level = percents[stat];
+            if (level < lowest || (level == lowest && stat < next))
+            {
+                next = stat;
+                lowest = level;
+            }
+        }
+        return next;
+    }
 
     public static int[] PlanTraining(IReadOnlyList<int> percents, IReadOnlyCollection<int> stats, int sessions)
     {

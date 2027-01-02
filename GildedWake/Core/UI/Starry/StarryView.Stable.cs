@@ -23,8 +23,7 @@ public partial class PluginUI
     }
 
     private enum RaisingMode { OnlyRace, Breed, Pedigree }
-    private const string LessonReminder = "请先核对技能费用，再勾选先天、后天技能下方的开关。";
-    private const string GrowingNote = "G9 前练到 40 级退役配种，达到 G9 后再筛选羽色、星级和技能。";
+    private const string LessonReminder = "请先勾选技能下方的开关。";
     private static readonly string[] RaisingNames = ["练当前赛鸟到 50 级", "按羽色和星级选育", "逐代提升血统至 G9"];
     private sealed record TrainingPlan(Flag Enabled, string[] Attributes, Func<int, Flag> Select, string Focus,
         int Remaining, int Price, string? Next);
@@ -32,24 +31,13 @@ public partial class PluginUI
     private sealed record PedigreePlan(Count Compare, Flag DiscardExtra, Flag DiscardOld);
     private sealed record StablePlan(RaisingMode Mode, Pick Strategy, TrainingPlan Training, Feathers Colours, Flag Perfect,
         CoverPlan? Cover, PedigreePlan? Pedigree, Registration Tag, bool Keep, string? Note, string? Blocker, Key Start, Key? TrainOnly,
-        Heredity? Skill = null, Heredity? Learned = null, StablePrice[]? Lessons = null,
-        Flag? ApproveLessons = null, Key? ResetPlan = null);
+        Heredity? Skill = null, Heredity? Learned = null, int? SkillCap = null,
+        Flag? ApproveLessons = null, Key? ResetPlan = null, StablePrice? KeptPrice = null);
     private readonly record struct ParentInfo(string Label, string Coat, uint? Tint, Func<string> Details);
     private sealed record PairInfo(ParentInfo Father, ParentInfo Mother, string Stars, string Colour, string Success, string Help, string? Skill = null);
     private sealed record Forecast(PairInfo? Pair, string? Odds, string? Details);
     private sealed record Errand(Flag? Retire, string Description, Key? Action);
-    private readonly record struct StablePrice(string Label, int? Gil = null, int? Mgp = null, string? Note = null);
-    private static StablePrice LessonPrice(string label, int total, int books, int bottles, bool leveling = false)
-    {
-        string items = (books, bottles) switch
-        {
-            (0, 0) => "背包道具够用",
-            (0, _) => $"买 {bottles} 瓶遗忘水",
-            (_, 0) => $"买 {books} 本教材",
-            _ => $"买 {books} 本教材、{bottles} 瓶遗忘水"
-        };
-        return new(label, Mgp: total, Note: (leveling ? "每代最多一次" : "本轮最多一次") + $" · {items}");
-    }
+    private readonly record struct StablePrice(string Label, int? Gil = null, int? Mgp = null, string? Note = null, BillDetails? Details = null);
     private sealed record Estimate(Forecast? Forecast, string[] Advice, StablePrice[] Costs, string? Blocker, string? Consent,
         Flag? Approve, Key Start, Errand? Single);
     private sealed record Certificate(string Label, string? Coat, uint? Colour, string Status, string Sire, string Dam, string Ability, bool Selected);
@@ -59,7 +47,7 @@ public partial class PluginUI
 
     private sealed partial class StarryView
     {
-        private void TrainingPrefs(Form f, TrainingPlan plan)
+        private void TrainingPrefs(Form f, TrainingPlan plan, bool showPrice = true)
         {
             f.Foldout("TrainingPrefs", "训练偏好", plan.Focus, body =>
             {
@@ -90,7 +78,7 @@ public partial class PluginUI
                 body.Text("优先补所选属性中最低的一项。全部取消时均衡训练五项。", 14);
                 if (plan.Next is { } next) body.Text(next, 15, finish.Aqua);
             });
-            if (plan.Price > 0)
+            if (showPrice && plan.Price > 0)
             {
                 string summary = $"预计还可训练 {plan.Remaining} 次 · 饲料最多";
                 string estimate = $"{plan.Remaining * plan.Price:N0} 金碟币";
@@ -131,7 +119,7 @@ public partial class PluginUI
                     }, end: true);
                     if (cover.Buy.On) body.Number("Permits", "最多补证", cover.Permits);
                     NameFields(body, plan.Tag);
-                    if (plan.Training.Enabled.On) TrainingPrefs(body, plan.Training);
+                    if (plan.Training.Enabled.On) TrainingPrefs(body, plan.Training, showPrice: false);
                 });
             }
             if (plan.Pedigree is { } successive)
@@ -151,7 +139,9 @@ public partial class PluginUI
             Sheet(NavItem.ChocoboBreeding, plan.Keep ? "训练与练级" : "配对与巡回", f =>
             {
                 f.Heading("培养目标");
-                f.Select("Mode", "培养方式", plan.Strategy);
+                f.Select("Mode", "培养方式", plan.Mode == RaisingMode.Breed
+                    ? plan.Strategy with { Hint = "G9 前学经验值提高 III，练到 40 级退役配种。\n到 G9 后再筛选羽色、星级和技能。" }
+                    : plan.Strategy);
                 if (plan.Mode == RaisingMode.Breed)
                 {
                     f.Columns(2, 210, (i, c) =>
@@ -165,16 +155,9 @@ public partial class PluginUI
                             if (i == 0) c.LinkField("Hereditary", "先天技能", skill.Name, () => OpenHeredity(false), true);
                             else c.LinkField("Learned", "后天技能", learned.Name, () => OpenHeredity(true), true);
                         });
-                    if (plan.Lessons is { Length: > 0 } prices)
-                    {
-                        int cap = prices.Sum(p => p.Mgp ?? 0);
-                        if (plan.ApproveLessons is { } approve)
-                            f.Check("ApproveLessons", cap > 0 ? "自动购换技能并购买缺少道具" : "自动更换后天技能（仅用背包道具）", approve);
-                        f.Text(cap > 0
-                            ? $"只换后天技能。优先用背包里的教材和遗忘水，最多花 {cap:N0} 金碟币。"
-                            : "只换后天技能。背包里的教材和遗忘水已够用，无需购买。", 14, finish.Sub, before: 4);
-                        foreach (var cost in prices) StableCost(f, cost);
-                    }
+                    if (plan.SkillCap is { } cap)
+                        f.Check("ApproveLessons", cap > 0 ? "自动购换技能并购买缺少道具" : "自动更换后天技能",
+                            (plan.ApproveLessons ?? default) with { Hint = "只换后天技能，优先使用背包里的教材和遗忘水。" });
                 }
                 if (plan.Note is { } note) f.Text(note, 16, finish.Aqua);
                 var training = plan.Training;
@@ -183,10 +166,11 @@ public partial class PluginUI
                     if (i == 0) c.Check("AutoTrain", plan.Keep ? "自动训练（3 级饲料）" : "达标后自动训练", training.Enabled);
                     else if (plan.Cover is { } cover) c.Check("WaitAtGate", "等雏鸟时参加机遇任务", cover.Wait);
                 });
-                if (plan.Keep && training.Enabled.On) TrainingPrefs(f, training);
+                if (plan.Keep && training.Enabled.On) TrainingPrefs(f, training, showPrice: plan.Mode != RaisingMode.Breed);
                 BreedingOptions(f, plan);
                 if (plan.Mode == RaisingMode.Breed && plan.ResetPlan is { } reset) f.Actions(reset);
                 if (!plan.Keep) return;
+                if (plan.KeptPrice is { } price) StableCost(f, price);
                 if (plan.Blocker is { } warning) f.Text(warning, 15, finish.Sun, note: true);
                 if (plan.TrainOnly is { } once) f.Actions(once, plan.Start);
                 else f.Actions(plan.Start);
@@ -274,6 +258,11 @@ public partial class PluginUI
 
         private void StableCost(Form f, StablePrice price)
         {
+            if (price.Details != null)
+            {
+                DrawBill(f, price);
+                return;
+            }
             if (price.Gil == null && price.Mgp == null)
             {
                 f.Text(price.Label, 15, finish.Sun);

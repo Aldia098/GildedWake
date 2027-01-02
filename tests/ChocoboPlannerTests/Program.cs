@@ -525,6 +525,13 @@ Check(PlanGoal(pedigreeGoal, [parent, permit, proof, proof]).Step == null, "conf
     Check(GoalTraining.Limit(29, 10, [100, 100, 97, 100, 98], custom) == 2 &&
         GoalTraining.Next([20, 15, 100, 40, 100], custom, 7) == null, "cap custom stats and leave other sessions alone");
     Check(GoalTraining.Next([60, 12, 70, 70, 62], custom, 2)?.Stat == 4, "train lowest chosen attribute");
+    Check(ChocoboBreedingPlan.NextTrainedStat([90, 50, 50, 50, 100], [4, 3, 2, 1]) == 1 &&
+        ChocoboBreedingPlan.NextTrainedStat([100, 100, 0, 0, 0], [1, 0]) == -1, "lowest stat id wins ties, skip full stats");
+    Check(GoalTraining.EstimateFeed([97, 94, 100, 100, 100], [0, 1], 50, i => i == 0 ? 8 : 1,
+        i => i == 0 ? 1100 : 1345) == (1, 1345), "deduct only matching feed and stop at the stat cap");
+    Check(GoalTraining.EstimateFeed(new int[5], all, 50, _ => 1, _ => 1345) == (45, 60525) &&
+        GoalTraining.EstimateFeed(new int[5], all, 50, _ => 10, _ => 1345) == (0, 0),
+        "forecast excludes training supplies already in the inventory");
     Check(firstFeed.Confirmed(0, 14, 1, 0) && !firstFeed.Confirmed(1, 14, 1, 0) &&
         !firstFeed.Confirmed(0, 11, 1, 0) && !firstFeed.Confirmed(0, 14, 1, 1) && !firstFeed.Confirmed(0, 14, 2, 0),
         "only a single confirmed session, attribute and feed change allow progress");

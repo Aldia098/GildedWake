@@ -109,6 +109,7 @@ public unsafe partial class PluginUI
         public byte Colour;
         public byte Inherited, Learned;
         public bool Growing;
+        public bool BooksInBag;
         private Heredity SkillField(bool learned)
         {
             InheritedSkill[] choices = [
@@ -152,6 +153,12 @@ public unsafe partial class PluginUI
 
         private void Stable()
         {
+            if (Busy && NeedPair)
+            {
+                view.StableStatus(new("配种与巡回", false, "等待领鸟", [], [new("已花费", 3480, 2950)], null, 0, 0,
+                    new("StopStable", "停止", () => Busy = false, Stop: true)));
+                return;
+            }
             if (Busy)
             {
                 view.StableStatus(new("自动训练和比赛", true, "训练进行中", ["最高速度 · 体力　已训练 2 次"], [], null, 2690, 32280,
@@ -168,22 +175,30 @@ public unsafe partial class PluginUI
             });
             var train = new TrainingPlan(TestFlag("autoTrain", !Finished), ["最高速度", "加速力", "体力", "持久力", "适应力"],
                 i => TestFlag("stat" + i, i is 0 or 2 or 3), "最高速度 · 体力 · 持久力", 24, 1345, null);
+            var items = new List<StablePrice>();
+            bool skills = Mode == RaisingMode.Breed && Inherited == 30 && Learned == 58;
+            if (skills)
+            {
+                if (Growing) items.Add(new("G9 前练级 · 经验值提高III", Mgp: BooksInBag ? 0 : 4860,
+                    Note: BooksInBag ? null : "教材 × 2、遗忘水 × 2"));
+                items.Add(new("退役前传承 · 体力消耗降低III", Mgp: BooksInBag ? 0 : 2430, Note: BooksInBag ? null : "教材 × 1、遗忘水 × 1"));
+                items.Add(new("达标后学习 · 超级冲刺", Mgp: BooksInBag ? 0 : 1620, Note: BooksInBag ? null : "教材 × 1、遗忘水 × 1"));
+            }
+            int lessons = items.Sum(item => item.Mgp ?? 0);
+            if (Mode == RaisingMode.Breed && train.Enabled.On)
+                items.Add(new("达标后训练", Mgp: train.Remaining * train.Price, Note: "3 级饲料 × 24"));
             var plan = new StablePlan(Mode, new(RaisingNames[(int)Mode], RaisingNames, i => { Mode = (RaisingMode)i; Review.Reset(); }),
                 train, new(Colour, Colour == 0 ? "不限羽色" : Dyes.Single(d => d.Id == Colour).Name, Colour == 0 ? null : Dyes.Single(d => d.Id == Colour).Tint, () => Dyes,
                     i => { Colour = i; Review.Reset(); }), TestFlag("perfect"),
                 keep ? null : new(TestFlag("wait", true), Value("covers", 4, 1, 40), TestFlag("buy"), Value("buys", 12, 1, 40)),
                 Mode != RaisingMode.Pedigree ? null : new(Value("compare", 8, 1, 20), TestFlag("discard"), TestFlag("old")), tag,
-                keep, Growing ? GrowingNote :
-                    Finished ? "已练到 50 级，保留当前参赛鸟。" : Mode == RaisingMode.Pedigree && keep ? "当前赛鸟已达 G9，直接练到 50 级。" : null,
+                keep, Finished ? "已练到 50 级，保留当前参赛鸟。" : Mode == RaisingMode.Pedigree && keep ? "当前赛鸟已达 G9，直接练到 50 级。" : null,
                 Blocked ? "暂时不能训练。" : null, Finished ? new("ToRace", "返回比赛", () => Touch("race"), true)
                     : new("Raise", train.Enabled.On ? "开始训练并练级" : "开始练级", Blocked ? null : () => Touch("start"), true),
                 OneFeed && !Blocked ? new("TrainNow", "只训练一次", () => Touch("once")) : null,
                 SkillField(false), SkillField(true),
-                Inherited == 30 && Learned == 58 ? [
-                    .. Growing ? new[] { LessonPrice("G9 前练级 · 经验值提高III", 4860, 2, 2, true) } : Array.Empty<StablePrice>(),
-                    LessonPrice("G9 退役时传承 · 体力消耗降低III", 2430, 1, 1),
-                    LessonPrice("达标后学习 · 超级冲刺", 1620, 1, 1)
-                ] : null, Inherited == 30 && Learned == 58 ? TestFlag("lesson") : null);
+                skills ? lessons : null, skills ? TestFlag("lesson") : null,
+                KeptPrice: keep && items.Count > 0 ? BreedingBill(0, 0, 0, 0, [.. items]) : null);
             view.StableDesk(plan);
             var docs = new Documents(Forms.Length, () => Forms.Select((row, i) => row with { Selected = !keep && i < 2 }).ToArray(), null, null);
             if (keep)
@@ -199,8 +214,8 @@ public unsafe partial class PluginUI
                     : new PairInfo(new("父鸟　G9 · #1", "橡果棕", 0x925A1C, () => "父鸟证书"),
                         new("母鸟　G9 · #2", "苍白灰", 0xADAAA4, () => "母鸟证书"), "56.25%", "50%", "28.13%", "登记与羽色概率");
                 var consent = Review.Bind($"{Colour}/{Numbers.GetValueOrDefault("covers", 4)}/{Toggles.Contains("perfect")}/{RetiringPair}");
-                StablePrice[] costs = [new("预计配种费", RetiringPair ? 3480 : 9071, Note: "按这对亲鸟估算，不含传送费"),
-                    new("本次上限", RetiringPair ? 41760 : 13920, RetiringPair ? 35400 : 0)];
+                StablePrice[] costs = [BreedingBill(RetiringPair ? 3480 : 9071, 0,
+                    RetiringPair ? 41760 : 13920, RetiringPair ? 35400 : 0, [.. items])];
                 bool consentMissing = plan.ApproveLessons is { On:false };
                 view.ReviewPair(new(new(pair, null, null),
                     consentMissing ? [LessonReminder] : RetiringPair ? ["下一步　在陆行鸟广场的竞赛陆行鸟训练师处让你的陆行鸟退役。此操作无法撤销。"] : [],

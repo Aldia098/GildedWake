@@ -214,6 +214,7 @@ async function measure(browser, [w, h, scale]) {
   const lessons = await page.evaluate(() => {
     s = initial();
     s.mode = 1;
+    s.train = false;
     go('ChocoboBreeding');
     const field = key => document.querySelector('#main [data-key="' + key + '"]');
     const set = (name, value) => {
@@ -227,7 +228,12 @@ async function measure(browser, [w, h, scale]) {
     const after = field('train').closest('label').getBoundingClientRect();
     const before = field('learned').getBoundingClientRect();
     const disabled = () => document.querySelector('#main [data-act="start:raise"]').disabled;
-    const quote = document.querySelector('#main').innerText.includes('4,050');
+    const amount = document.querySelector('#main .breeding-bill');
+    const price = amount.getBoundingClientRect();
+    const coin = amount.querySelector('img').getBoundingClientRect();
+    const quote = amount.querySelector('.bill-amount').textContent.includes('4,050 金碟币') && coin.width === 20 && coin.height === 20 &&
+      !document.querySelector('#main').innerText.includes('达标后学习') &&
+      price.top >= after.bottom - 1 && amount.querySelector('.bill-title').textContent.startsWith('预计花费');
     const separate = !Array.from(field('learned').options).some(x => x.text.startsWith('体力消耗降低'));
     const guarded = disabled();
     field('allowLessons').click();
@@ -241,6 +247,23 @@ async function measure(browser, [w, h, scale]) {
       before.bottom <= above.top + 1 && above.bottom <= after.top + 1];
   });
   assert.deepEqual(lessons, Array(8).fill(true), 'Skill approval at ' + w);
+  await page.evaluate(() => {
+    s = initial(); s.mode = 1; s.train = true;
+    s.hereditary = breedingSkills.indexOf('体力消耗降低III');
+    s.learned = breedingSkills.indexOf('超级冲刺');
+    go('ChocoboBreeding');
+    document.querySelector('#main .breeding-bill').scrollIntoView({block:'center'});
+  });
+  await page.mouse.move(1, 1);
+  const bill = page.locator('#main .breeding-bill'), tip = bill.locator('#bill-tip');
+  assert.equal(await tip.isVisible(), false);
+  const beforeBill = await bill.boundingBox();
+  await bill.hover();
+  assert.equal(await tip.isVisible(), true);
+  assert.match(await tip.innerText(), /退役前传承[\s\S]*达标后学习[\s\S]*达标后训练/);
+  await page.mouse.move(1, 1);
+  assert.equal(await tip.isVisible(), false);
+  assert.deepEqual(await bill.boundingBox(), beforeBill);
   await page.close();
   assert.ok(typeChecks >= 240, 'Insufficient typography coverage at ' + w + ' (' + typeChecks + ')');
   assert.deepEqual(errors, [], 'Guide geometry changed at ' + w + ' ' + errors.join('\n'));

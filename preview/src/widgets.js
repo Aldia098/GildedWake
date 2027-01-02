@@ -36,13 +36,37 @@ function fold(id,name,label,content){
  const active=s.open===id;
  return `<div class="fold">${btn(`${icon('arrow',12)} ${name}${sp}<span class="sub">${label}</span>`,'fold:'+id,active?'expanded':'','aria-expanded="'+active+'"')}${active?'<div class="folded stack">'+content+'</div>':''}</div>`;
 }
-function plan(){
- const b=pair(),max=s.buy?s.permits*2950:0;
+function breedingBill(items,b=null,needs=false){
+ const gil=b?b.costs[s.covers-1]:0, permit=needs&&!b&&s.buy&&s.permits?2950:0;
+ const mgp=permit+items.reduce((sum,item)=>sum+item.cost,0);
+ const lines=[], limits=[];
+ function line(label,value,tint='yellow'){
+  const parts=label.split(' · ');
+  lines.push('<span class="bill-item"><span>'+parts[0]+(parts.length>1?'<span class="bill-sub">'+parts[1]+'</span>':'')+
+   '</span><span class="'+tint+'">'+value+'</span></span>');
+ }
+ if(gil)line('配种',number(gil)+' 金币','bill-gil');
+ else if(needs)line('配种','待配对');
+ if(permit)line('补证',number(permit)+' 金碟币');
+ for(const item of items)line(item.label,item.cost?number(item.cost)+' 金碟币':'使用背包道具');
+ if(needs){
+  limits.push('配种 '+number(s.covers*fixture.fee)+' 金币');
+  if(s.buy)limits.push('补证 '+number(s.permits*2950)+' 金碟币');
+ }
+ const heading='<span class="bill-item"><span class="mint">费用明细</span>'+(needs?'<span class="sub">不含传送费</span>':'')+'</span>';
+ const limit=limits.length?'<span class="bill-limit sub">本轮上限　'+limits.join(' · ')+'</span>':'';
+ const amount=(gil?'<span class="bill-gil">'+number(gil)+' 金币</span>':'')+
+  (mgp?'<span class="yellow">'+number(mgp)+' 金碟币</span>':gil?'':'<span class="yellow">'+(needs?'待配对':'无需购买')+'</span>');
+ return '<div class="breeding-bill" tabindex="0" aria-describedby="bill-tip"><span class="bill-title">'+img('mgp',20)+
+  '预计花费<i aria-hidden="true">?</i></span><span class="bill-amount">'+amount+'</span>'+
+  '<span role="tooltip" id="bill-tip">'+heading+lines.join('')+limit+'</span></div>';
+}
+function plan(items=[]){
+ const b=pair();
  const match=b?grid([info('父鸟　G9 · #'+b.slotF,feather(b.father)),info('母鸟　G9 · #'+b.slotM,feather(b.mother))])+
- grid([stat('登记全 4 星',pct(b.star)),stat('命中羽色',pct(b.hue)),stat('本胎达标',pct(b.p))],'three')+
- `<div class="row"><span class="sub">预计配种费</span><span class="yellow">${cash(b.costs[s.covers-1],true)}</span>${sp}<span class="sub tiny">按这对亲鸟估算，不含传送费</span></div>`:
+ grid([stat('登记全 4 星',pct(b.star)),stat('命中羽色',pct(b.hue)),stat('本胎达标',pct(b.p))],'three'):
  `<div class="note">示例背包没有携带目标羽色的亲鸟。${s.buy?'先补购一张 9 级配种证，取得证书后重新计算。':'请换一种羽色，或开启自动补证。'}</div>`;
- return match+`<div class="row sub tiny">本次上限　${cash(s.covers*fixture.fee,true)}${cash(max)}</div>`;
+ return match+breedingBill(items,b,true);
 }
 function skillField(key,label,other){
  const group=i=>breedingSkills[i].replace(/[IV]+$/,'');
@@ -53,25 +77,25 @@ function skillField(key,label,other){
 // In game the price and stock come from the character and the shop.
 function sampleLessons(){
  const lessons=[];
- function add(title,id){
+ function add(id,stage){
   const name=breedingSkills[id],tier=(name.match(/(II|III|IV|V)$/)||[])[0]||'';
   const prices=/^(加重|失控)耐性/.test(name)?{'':425,II:800,III:1260,IV:1610,V:2420}:{'':425,II:1610,III:2420};
   const book=({'道具变换':800,'超级冲刺':1610,'起跑冲刺':0})[name]??prices[tier];
-  lessons.push({title,name,cost:book?book+10:0});
+  lessons.push({label:stage+' · '+name,cost:book?book+10:0});
  }
- if(s.hereditary&&!skills.includes(breedingSkills[s.hereditary]))add('G9 退役时传承',s.hereditary);
- if(s.learned&&(raising()||breedingSkills[s.learned]!==skills[1]))add('达标后学习',s.learned);
+ if(s.hereditary&&!skills.includes(breedingSkills[s.hereditary]))add(s.hereditary,'退役前传承');
+ if(s.learned&&(raising()||breedingSkills[s.learned]!==skills[1]))add(s.learned,'达标后学习');
  return lessons
 }
 function breed(){
 
  const target=s.mode===1,needs=raising();
- const lessons=target?sampleLessons():[],blocked=lessons.some(x=>!x.cost);
- const price=lessons.reduce((sum,x)=>sum+x.cost,0);
+ const lessons=target?sampleLessons():[],blocked=lessons.some(item=>!item.cost);
+ const items=blocked?[]:lessons.slice();
+ const feeds=needs?Math.min(50,34*eligible().length):feedCount();
+ if(target&&s.train&&feeds)items.push({label:'达标后训练 · 3 级饲料 × '+feeds,cost:feeds*feedUnit});
  const permission=blocked?'<div class="note">起跑冲刺的教材需要自备，示例背包里没有。</div>':lessons.length?
-  check('allowLessons','自动购换技能并购买缺少道具')+
-  '<div class="sub tiny">只换后天技能。优先用背包里的教材和遗忘水，示例最多花 '+number(price)+' 金碟币。</div>'+
-  lessons.map(x=>'<div class="row sub">'+x.title+' · '+x.name+cash(x.cost)+'</div>').join(''):'';
+  check('allowLessons','自动购换技能并购买缺少道具'):'';
  const choose=field('培养方式',pick('mode',modes))+(target?
   grid([field('目标羽色',btn(feather(s.colour)+navArrow(),'dialog:color','goal-btn')),check('perfect','要求五项全 4 星')])+
   grid([skillField('hereditary','先天技能','learned'),skillField('learned','后天技能','hereditary')])+permission:'');
@@ -83,14 +107,15 @@ function breed(){
   settings+=s.train?fold('training','训练偏好',eligible().map(i=>attributes[i]).join(' · '),
     '<div class="filters">'+attributes.map((n,i)=>btn(n,'targetStat:'+i,s.trainStats.includes(i)?'on':'','aria-pressed="'+s.trainStats.includes(i)+'"')).join('')+'</div>'+
     '<p class="tiny sub">优先补所选属性中最低的一项。全部取消时均衡训练五项。</p>')+
-    '<div class="row sub tiny">预计还可训练 '+feedCount()+' 次 · 饲料最多 '+cash(feedCount()*feedUnit)+'<span>按示例每份 1,345 金碟币估算</span></div>':'';
+    (target?'':'<div class="row sub tiny">预计还可训练 '+feedCount()+' 次 · 饲料最多 '+cash(feedCount()*feedUnit)+'<span>按示例每份 1,345 金碟币估算</span></div>'):'';
+  if(target&&items.length)settings+=breedingBill(items);
  }
  const modeNote=s.mode===2?'当前赛鸟已达 G9，直接练到 50 级。':target&&!needs?'当前赛鸟已经达标，保留赛鸟并继续练级。':'';
  const startBtn=btn(needs?'预演配种与巡回':s.train?'开始训练并练级':'开始练级','start:raise','gold',
   blocked||lessons.length&&!s.allowLessons||needs&&!pair()&&!s.buy?'disabled':'');
  return sheet('egg','赛鸟培养',needs?'配对与巡回':'训练与练级',sec(heading('培养目标'),choose+(modeNote?`<div class="mint">${modeNote}</div>`:'')+settings+
   (s.mode===2?pedigreeOptions():'')+(!needs?actions(startBtn):'')))+
-  (needs?sec(tag('下一胎预估',btn('背包证书 × '+fixture.forms.length+navArrow(),'dialog:forms','plain')),plan()+actions(btn('巡回安排','page:3'),startBtn)+'<small class="sub">预演到领鸟结束，保留当前赛鸟。实机更换赛鸟前需另外确认退役。</small>'):summary()+sec(heading('背包证书',btn('查看 '+fixture.forms.length+' 张'+navArrow(),'dialog:forms','plain')),'<small class="sub">只查看证书。选育时自动挑选合适的双亲。</small>'));
+  (needs?sec(tag('下一胎预估',btn('背包证书 × '+fixture.forms.length+navArrow(),'dialog:forms','plain')),plan(items)+actions(btn('巡回安排','page:3'),startBtn)+'<small class="sub">预演到领鸟结束，保留当前赛鸟。实机更换赛鸟前需另外确认退役。</small>'):summary()+sec(heading('背包证书',btn('查看 '+fixture.forms.length+' 张'+navArrow(),'dialog:forms','plain')),'<small class="sub">只查看证书。选育时自动挑选合适的双亲。</small>'));
 }
 function log(limit=12,rows=s.results){
  const entries=rows.slice(0,limit);

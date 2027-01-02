@@ -3,7 +3,7 @@
     "Author": "Aldia098",
     "Name": "金碟夜航 · GildedWake",
     "InternalName": "GildedWake",
-    "AssemblyVersion": "0.1.0.16",
+    "AssemblyVersion": "0.1.0.17",
     "Description": "从导览图进入赛鸟比赛与培养、机遇巡回、九宫幻卡、街机、多玛方城战、魔光键影和仙人彩。内置寻路、机遇走位、雇员续派和任务引导。\n/gwake 打开面板，/gwake status 查看状态，/gwake stop 停止任务。\n请避免同时开启多个控制同一玩法的插件。",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/Aldia098/GildedWake",
@@ -21,13 +21,13 @@
     "LoadPriority": 0,
     "Punchline": "一张像素导览图，串起金碟游乐场的七个区域。",
     "AcceptsFeedback": true,
-    "Changelog": "赛鸟选育可分别选择先天和后天技能，G9 前自动学习经验值提高 III，支持中断后继续。修复遗忘技能确认、首次配种任务、最小化进度条和时间表展开后的留白。",
-    "IconUrl": "https://raw.githubusercontent.com/Aldia098/GildedWake/v0.1.0.16/GildedWake/Icon.png",
+    "Changelog": "赛鸟选育支持指定先天、后天技能和中断续跑，G9 前按需学习经验值提高 III。预计花费汇总为一行，鼠标移上去可查看明细。修复遗忘确认、首次配种任务、最小化进度条和时间表留白。",
+    "IconUrl": "https://raw.githubusercontent.com/Aldia098/GildedWake/v0.1.0.17/GildedWake/Icon.png",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.16/GildedWake.zip",
-    "DownloadLinkUpdate": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.16/GildedWake.zip",
-    "DownloadLinkTesting": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.16/GildedWake.zip",
-    "LastUpdate": 1798883575
+    "DownloadLinkInstall": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.17/GildedWake.zip",
+    "DownloadLinkUpdate": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.17/GildedWake.zip",
+    "DownloadLinkTesting": "https://github.com/Aldia098/GildedWake/releases/download/v0.1.0.17/GildedWake.zip",
+    "LastUpdate": 1798885167
   }
 ]
